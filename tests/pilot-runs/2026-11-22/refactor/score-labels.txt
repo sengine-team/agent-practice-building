@@ -1,0 +1,2 @@
+A=tests/pilot-runs/2026-11-22/refactor/guided-after-output.txt
+B=tests/pilot-runs/2026-11-22/refactor/control-output.txt

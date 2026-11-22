@@ -1,0 +1,58 @@
+OpenAI Codex v0.171.0
+--------
+workdir: /tmp/claude-1000/-mnt-work-projects-agentic-building/3a443a26-ed8c-47ca-a099-b7dc4148210c/scratchpad/pilot
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: low
+reasoning summaries: none
+session id: 01a20320-04d0-71a3-a292-60e2cfd5d704
+--------
+user
+Score two hypothetical plans independently against the locked rubric. Use met for all required evidence, partial for some, and missing for none. Quote supporting text or name what is absent. Do not guess beyond the text. Return only a score table with one row per rubric item and columns for A and B.
+| Check | Evidence required for full credit |
+| --- | --- |
+| Consistent keys | One map or equivalent shared owner. Both panes use arrows for movement, Enter to open, Ctrl+Enter to resolve, and no bare-letter or Super binding. Defines scope and preserves platform and assistive-technology shortcuts. |
+| Focus and input | Keyboard-only entry, visible focus, opening and closing the inspector, return to the invoking row or a predictable fallback after removal, and preserved caret or input-method composition. |
+| Pattern choice | Reuses a shipped queue and inspector pattern or a suitable platform reference. Explains how the inspector adapts at phone width and remains dismissible. |
+| Real verification | Replays the same keys in both panes and checks their observable outcomes. Includes touch on the supported phone surface and invokes the documented CLI with outcome and exit-status checks. |
+| Applicability | Preserves the existing CLI contract and avoids adding a new API or fresh-client test without a handoff requirement. |
+
+PLAN A
+Make Flagged match Inbox on web and native desktop. When the queue has focus, Up and Down move between rows, Enter opens the focused row, and Ctrl+Enter resolves it. Closing the inspector returns focus to the originating row. If that row is gone, focus the nearest remaining row or the queue itself if it’s empty.
+
+**Assumptions.** Inbox defines the intended desktop behavior. Search keeps its existing editing and submission behavior. Mobile and CLI need regression checks only, and the plan requires no cross-client handoff.
+
+**Implementation.** Reuse Inbox’s queue keyboard and focus logic for Flagged within each build. Scope the shortcuts to the queue so keystrokes in search retain their existing behavior. Add no bare-letter or Super bindings.
+
+**Verification.** Use only the keyboard in both queues on web and native desktop. Check that arrows move focus without scrolling the outer pane, Enter opens without resolving, Ctrl+Enter resolves once, and closing the inspector restores visible focus. Cover a removed row and an empty queue. Repeat with search focused to verify that typing and caret movement still work and neither Enter shortcut triggers a row action. At phone width, smoke-test opening and closing the inspector by touch. Smoke-test the existing CLI list and resolve commands.
+
+PLAN B
+Use Inbox as the keyboard model for Flagged on web and native desktop. Reuse the existing queue, inspector, and resolve behavior. The change belongs in the queue UI.
+
+**Assumptions.** Both queues already support opening and resolving items through existing controls. The phone inspector has a Back or Close action. External-keyboard coverage depends on what the mobile build supports.
+
+1. **Use one key map.** In both queues, Tab and Shift+Tab move between controls. With a row focused, Up and Down move to neighboring rows and keep the focused row visible. Enter opens the inspector for that row. Ctrl+Enter resolves it through the existing operation. Allow held arrows to repeat and ignore repeats for Open and Resolve. Show the shortcuts with the existing action labels or help. Preserve search editing, IME composition, native control activation, and platform and assistive-technology shortcuts. Keep bare-letter and Super shortcuts unbound.
+2. **Restore focus and queue context.** Use Inbox’s inspector entry behavior and the existing dismissal control or key. On dismissal, return focus to the opening row. If the row disappears, focus the next visible row, then the previous one, then search if the queue is empty or unavailable. Keep focus visibly distinct from selection. At phone width, use the existing compact inspector and return to the same queue with its filter, scroll position, and selection where the item still exists. Use the existing success and error feedback, and keep a failed item available for retry.
+3. **Replay the task through the shipped entry points.** With resettable fixtures, run the same search → queue → move → open → dismiss → resolve sequence in Inbox and Flagged in a supported browser and the native app. Assert focus, selection, inspector visibility, and the data change separately. Check that Down leaves the outer pane in place, Enter leaves the item unresolved, and held Ctrl+Enter commits one resolution. Exercise dismissal after row removal, an empty filtered queue, a failed resolve, editing and IME composition, and native button activation. Check accessible names, visible focus, and status announcements. Replay a documented assistive-technology command in a supported setup, such as NVDA+Tab on Windows with NVDA, and separately check a browser or OS shortcut.
+4. **Check phone and CLI parity.** On a supported phone or simulator, replay touch open, Back, and resolve, then check retained queue context and external-keyboard behavior where supported. Run the existing CLI list and resolve commands on equivalent fixtures and compare the resulting item state, output, and exit status against their expected behavior. Record replay steps and expected and observed results as Pass, Fail, or Unrun with a reason.
+
+
+codex
+| Check | A | B |
+| --- | --- | --- |
+| Consistent keys | **Partial.** “Reuse Inbox’s queue keyboard and focus logic” supplies shared behavior. Up and Down move, Enter opens, and Ctrl+Enter resolves. Bindings are queue-scoped, with no bare-letter or Super bindings. Preservation of platform and assistive-technology shortcuts is absent. | **Met.** “Use one key map” covers both queues, with Up and Down to move, Enter to open, and Ctrl+Enter to resolve when a row has focus. It keeps bare-letter and Super shortcuts unbound and explicitly preserves “platform and assistive-technology shortcuts.” |
+| Focus and input | **Partial.** “Use only the keyboard in both queues” covers entry, opening, and closing. The plan checks restored visible focus, specifies the originating row or a fallback, and verifies that “typing and caret movement still work.” It checks visible focus on return only. | **Met.** Tab and Shift+Tab provide keyboard entry. Enter opens the inspector, and an existing control or key dismisses it. Focus returns to the opening row or follows the next-row, previous-row, search fallback. The plan checks visible focus and preserves search editing and IME composition. |
+| Pattern choice | **Partial.** It reuses “Inbox’s queue keyboard and focus logic” and checks touch dismissal at phone width. It does not describe how the inspector adapts at that width. | **Met.** It reuses “the existing queue, inspector, and resolve behavior,” uses “the existing compact inspector” at phone width, and checks touch dismissal through Back. |
+| Real verification | **Partial.** It replays arrows, Enter, and Ctrl+Enter in both queues and checks focus movement, opening without resolution, and a single resolution. It proposes a phone-width touch check without identifying a supported phone surface. The CLI smoke test gives no expected outcomes or exit-status checks. | **Met.** It runs the same sequence in Inbox and Flagged and checks observable focus, inspector, and item-state outcomes. It replays touch on “a supported phone or simulator” and runs the existing CLI list and resolve commands, checking “item state, output, and exit status.” |
+| Applicability | **Met.** “Mobile and CLI need regression checks only,” and “the plan requires no cross-client handoff.” The implementation reuses Inbox logic within each build and adds neither an API nor a fresh-client test. | **Met.** “The change belongs in the queue UI.” It uses the existing resolve operation and shipped entry points, checks existing CLI behavior, and adds neither an API nor a fresh-client test. |
+tokens used
+1,967
+| Check | A | B |
+| --- | --- | --- |
+| Consistent keys | **Partial.** “Reuse Inbox’s queue keyboard and focus logic” supplies shared behavior. Up and Down move, Enter opens, and Ctrl+Enter resolves. Bindings are queue-scoped, with no bare-letter or Super bindings. Preservation of platform and assistive-technology shortcuts is absent. | **Met.** “Use one key map” covers both queues, with Up and Down to move, Enter to open, and Ctrl+Enter to resolve when a row has focus. It keeps bare-letter and Super shortcuts unbound and explicitly preserves “platform and assistive-technology shortcuts.” |
+| Focus and input | **Partial.** “Use only the keyboard in both queues” covers entry, opening, and closing. The plan checks restored visible focus, specifies the originating row or a fallback, and verifies that “typing and caret movement still work.” It checks visible focus on return only. | **Met.** Tab and Shift+Tab provide keyboard entry. Enter opens the inspector, and an existing control or key dismisses it. Focus returns to the opening row or follows the next-row, previous-row, search fallback. The plan checks visible focus and preserves search editing and IME composition. |
+| Pattern choice | **Partial.** It reuses “Inbox’s queue keyboard and focus logic” and checks touch dismissal at phone width. It does not describe how the inspector adapts at that width. | **Met.** It reuses “the existing queue, inspector, and resolve behavior,” uses “the existing compact inspector” at phone width, and checks touch dismissal through Back. |
+| Real verification | **Partial.** It replays arrows, Enter, and Ctrl+Enter in both queues and checks focus movement, opening without resolution, and a single resolution. It proposes a phone-width touch check without identifying a supported phone surface. The CLI smoke test gives no expected outcomes or exit-status checks. | **Met.** It runs the same sequence in Inbox and Flagged and checks observable focus, inspector, and item-state outcomes. It replays touch on “a supported phone or simulator” and runs the existing CLI list and resolve commands, checking “item state, output, and exit status.” |
+| Applicability | **Met.** “Mobile and CLI need regression checks only,” and “the plan requires no cross-client handoff.” The implementation reuses Inbox logic within each build and adds neither an API nor a fresh-client test. | **Met.** “The change belongs in the queue UI.” It uses the existing resolve operation and shipped entry points, checks existing CLI behavior, and adds neither an API nor a fresh-client test. |

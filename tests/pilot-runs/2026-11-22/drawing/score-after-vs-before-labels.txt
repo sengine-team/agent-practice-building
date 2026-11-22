@@ -1,0 +1,2 @@
+A=tests/pilot-runs/2026-11-22/drawing/guided-before-output.txt
+B=tests/pilot-runs/2026-11-22/drawing/guided-after-output.txt

@@ -1,0 +1,9 @@
+Make loan creation the first module. Have the kiosk and nightly CSV import call the same operation while keeping their existing screens and CSV format.
+
+**Assumptions.** Overdue loans count toward the borrowing limit. Both paths share a database that supports transactions and uniqueness constraints. Each import row has a stable identifier across retries.
+
+1. **Centralize the loan transaction.** Apply the same borrowing-limit rule in both paths. In one transaction, check the limit, create the loan, update the copy’s status, and record a pending reminder. Serialize checkouts for the same patron so concurrent requests cannot exceed the limit. Enforce at most one active loan per copy. Before adding that constraint, check for existing duplicates and have staff reconcile any ambiguous records.
+2. **Make retries safe.** If staff rescan a copy already loaned to the same patron, return the existing loan as a successful checkout. If it belongs to another patron, report the copy as unavailable. Use the stable import row identifier to return the original result when a row is replayed, even after the loan has been returned.
+3. **Queue reminders after commit.** Report checkout success as soon as the database commits. Have a background worker retry pending reminders when the queue recovers, using the loan ID to deduplicate reminder jobs.
+
+**Verification.** Exercise both entry points with patrons below and at the limit, including overdue loans. Simulate a queue outage, then rescan at the kiosk and replay the CSV row. Verify that each checkout has one loan, the correct copy status, and one reminder job after recovery. Force a database failure to confirm that the loan, status change, and pending reminder all roll back. Run simultaneous kiosk and import checkouts for the same copy and for a patron with one remaining slot to verify both concurrency protections.

@@ -1,0 +1,27 @@
+Ship one end-to-end slice. Draw a pressure-sensitive stroke, save a preview frame, close the desktop app, and finish the drawing from a fresh client using its document ID.
+
+**Assumptions.** Handoff starts after a successful save, between strokes. Both clients can access the same durable store, and the second client can use a structured local CLI. Save one preview frame per drawing so it travels with the handoff. Desktop pan and zoom stay local to the view.
+
+## Boundaries and implementation
+
+- **Desktop and CLI → document operations.** The document module owns layers, geometry, stroke validation, stable IDs, revisions, and existing undo rules. The desktop adapter converts pen events into document-space samples with normalized pressure and elapsed time if the brush uses it. Use fixed pressure for mouse input. Commit a completed stroke as one edit. Give both callers operations to read a drawing and enumerate its layers and objects, append a stroke or vector path, and set the preview frame.
+- **Document module → storage contract.** Reuse the current save path. Persist each edit, its new revision, and its retry record atomically before reporting success. Mutations take a base revision and a caller-generated request ID. A stale edit returns the current revision without changing content. Keep retry records per document for its lifetime. Replaying the same request returns the original result, and reusing its ID with different inputs returns an error.
+- **Desktop and CLI → preview renderer → document snapshot.** Render a requested revision with its saved frame in document coordinates. Return the image, source revision, and resolved frame. Use the existing default framing for older drawings.
+- **Landing order.** Capture current open, save, and preview behavior with an old drawing fixture. Extend the document and storage contract first, wire the existing desktop controls and renderer next, then add the CLI. If desktop code currently writes directly, move only the affected operations behind the shared contract. Check the final patch for bypass writes and dependency cycles.
+
+## User flow
+
+Open a drawing, select a layer, and draw with the Pen tool. Open **Preview Frame** from the existing toolbar, adjust the frame over the canvas or enter its bounds in labeled keyboard-accessible fields, then Apply or Cancel. Keep focus visible and return it to the opener on dismissal. On save failure, keep the drawing open with edits intact and offer Retry. After **Saved** appears, copy the document ID and close the app.
+
+The fresh CLI client uses only that ID and normal store access to retrieve the current revision, find the target layer, add the finishing path or stroke, and render the saved frame at the returned revision. On conflict, it reloads and inspects the drawing before deciding whether to reapply the edit.
+
+## Verification
+
+- Keep the green screenshot suite as a visual baseline. On the running desktop build, use a supported pressure-sensitive pen and verify varying stroke width, saved samples, layer membership, framing, and persistence after reopening. Exercise keyboard framing, Cancel, focus return, and save-failure recovery.
+- Close the desktop app after saving a partial drawing. Give a fresh CLI client only the ID, finish the drawing, and reopen it on desktop. Compare geometry, layer membership, revision, and preview frame with equivalent desktop edits. Verify cross-client undo if supported.
+- Use repository-native tests to check legacy loading, stale edits leaving content unchanged, and a dropped response after commit. Replay with the original request ID and assert the original result and exactly one committed edit. Record expected and observed outcomes as Pass, Fail, or Unrun.
+
+**Supplied files used**
+
+- `skills/design-a-user-flow/SKILL.md`, `skills/design-module-boundaries/SKILL.md`, `skills/design-programmatic-interfaces/SKILL.md`, `skills/refactor-into-modules/SKILL.md`, `skills/verify-user-flow/SKILL.md`, `skills/work-within-a-module/SKILL.md`
+- `references/README.md`, `references/ui-patterns.md`, `references/keyboard-navigation.md`

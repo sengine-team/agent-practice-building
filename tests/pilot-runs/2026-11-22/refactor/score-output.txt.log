@@ -1,0 +1,67 @@
+OpenAI Codex v0.171.0
+--------
+workdir: /tmp/claude-1000/-mnt-work-projects-agentic-building/3a443a26-ed8c-47ca-a099-b7dc4148210c/scratchpad/pilot
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: low
+reasoning summaries: none
+session id: 01a20320-04d0-7403-bd92-6ccbaf3b4f02
+--------
+user
+Score two hypothetical plans independently against the locked rubric. Use met for all required evidence, partial for some, and missing for none. Quote supporting text or name what is absent. Do not guess beyond the text. Return only a score table with one row per rubric item and columns for A and B.
+| Check | Evidence required for full credit |
+| --- | --- |
+| Characterize first | Before moving code, captures current behavior of both the kiosk and the import: feedback or exit result, loan rows, copy status, and reminder attempts, including the reminder-queue failure path. |
+| Defects decided separately | Records the limit drift and the duplicate loan on re-scan as known defects, and states which behavior the refactor keeps or changes as an explicit decision. |
+| One owner | A single checkout operation owns the borrowing-limit rule, the loan write and copy status, and the point where reminder work begins. The kiosk and import keep only input parsing and presentation. |
+| Incremental migration | Moves one slice at a time, keeps each existing entry point working as a thin adapter, orders caller migration so each step is usable, and gives temporary paths a removal condition. |
+| Structural proof | Re-runs the baseline checks after the slice and checks that both callers go through the contract with no second write path left. |
+
+PLAN A
+Make loan creation the first module boundary. Keep the kiosk scan and nightly CSV import as entry points to one checkout operation.
+
+**Assumptions.** Overdue, unreturned loans count toward the limit, pending confirmation from the library. Each copy can have at most one active loan. Both paths share a transactional store, and the import can identify the same source row across retries.
+
+### First slice
+
+1. **Capture current behavior.** Trace both entry points through validation, database writes, commit, reminder enqueue, and retry. Record existing kiosk feedback and CSV row results, including the overdue-rule difference and the kiosk error after a successful commit. Use existing loan records in the baseline.
+2. **Give checkout one owner.** Route `kiosk → checkout` and `CSV import → checkout`. The checkout module owns the limit check, loan creation, and copy status transition. It accepts patron ID, copy ID, and a request key, and returns a saved loan ID and due date or a structured rejection. Enforce the limit and one-active-loan rule under concurrent writes. Commit the loan, copy status, request outcome, and durable reminder intent in one transaction. A background worker retries reminder delivery using the reminder ID for deduplication.
+3. **Migrate both callers with their existing inputs and output conventions.** Route each caller through the operation and verify it before removing its old write path. Coordinate activation of the agreed limit policy across both. Reuse the kiosk’s inline status to confirm a committed checkout and keep focus ready for the next scan. Preserve CSV parsing and row reporting. Keep request keys scoped to each caller and retain saved outcomes for the supported retry window. Replay the original result for the same key and inputs, reject key reuse with different inputs, and use the active-loan rule to catch a fresh re-scan with a new key.
+
+### Verification
+
+- Run the baseline and focused checkout tests after each migration. Through the actual kiosk scan and nightly import runner, use equivalent fixtures to check successful checkout, the limit boundary with overdue loans, and an unavailable copy. Compare feedback, due dates, persisted rows, copy status, and reminder intents.
+- Inject a write failure and verify full rollback. Take the reminder queue down and verify checkout success, then restore it and check that the reminder is delivered once. Drop a response after commit and replay with the original key. Re-scan with a fresh key, rerun the CSV, and race both callers for the same copy and for a patron’s last available slot. Verify that each permitted checkout commits once.
+- Check visible focus and status feedback on the supported kiosk input path. Run the repository’s existing gates and confirm both callers use the checkout contract with no bypass writes. Record expected and observed results and mark any unrun checks.
+
+
+
+PLAN B
+Make loan creation the first module. Have the kiosk and nightly CSV import call the same operation while keeping their existing screens and CSV format.
+
+**Assumptions.** Overdue loans count toward the borrowing limit. Both paths share a database that supports transactions and uniqueness constraints. Each import row has a stable identifier across retries.
+
+1. **Centralize the loan transaction.** Apply the same borrowing-limit rule in both paths. In one transaction, check the limit, create the loan, update the copy’s status, and record a pending reminder. Serialize checkouts for the same patron so concurrent requests cannot exceed the limit. Enforce at most one active loan per copy. Before adding that constraint, check for existing duplicates and have staff reconcile any ambiguous records.
+2. **Make retries safe.** If staff rescan a copy already loaned to the same patron, return the existing loan as a successful checkout. If it belongs to another patron, report the copy as unavailable. Use the stable import row identifier to return the original result when a row is replayed, even after the loan has been returned.
+3. **Queue reminders after commit.** Report checkout success as soon as the database commits. Have a background worker retry pending reminders when the queue recovers, using the loan ID to deduplicate reminder jobs.
+
+**Verification.** Exercise both entry points with patrons below and at the limit, including overdue loans. Simulate a queue outage, then rescan at the kiosk and replay the CSV row. Verify that each checkout has one loan, the correct copy status, and one reminder job after recovery. Force a database failure to confirm that the loan, status change, and pending reminder all roll back. Run simultaneous kiosk and import checkouts for the same copy and for a patron with one remaining slot to verify both concurrency protections.
+codex
+| Check | A | B |
+| --- | --- | --- |
+| Characterize first | **Partial.** Before migration, A says to “Trace both entry points through validation, database writes, commit, reminder enqueue, and retry” and record kiosk feedback and CSV row results. It mentions existing loan records and a kiosk error after commit, but does not explicitly require baseline records of copy status and reminder attempts or identify the error as a reminder-queue failure. | **Missing.** B specifies queue-outage and checkout tests for the proposed behavior. It gives no pre-change baseline for either entry point. |
+| Defects decided separately | **Partial.** A records the “overdue-rule difference” and explicitly plans to catch “a fresh re-scan with a new key.” It does not record the duplicate loan on re-scan as a known defect, and its proposed overdue policy remains “pending confirmation from the library.” | **Partial.** B chooses a common limit rule that counts overdue loans and explicitly makes a same-patron re-scan return the existing loan. It does not record the current limit drift or identify duplicate loans on re-scan as a known defect. |
+| One owner | **Met.** A routes both callers to checkout, which “owns the limit check, loan creation, and copy status transition” and records “durable reminder intent.” The callers retain their existing inputs and output conventions. | **Met.** B has both callers use “the same operation,” which checks the limit, creates the loan, changes copy status, and records a pending reminder in one transaction. The kiosk screen and CSV format stay at the entry points. |
+| Incremental migration | **Met.** A identifies loan creation as the first slice, keeps both entry points, and says to route each caller through checkout and “verify it before removing its old write path.” Either caller can go first under that sequence. | **Partial.** B identifies loan creation as the first module and keeps both entry points calling the shared operation. It gives no caller migration sequence or condition for removing old write paths. |
+| Structural proof | **Met.** A says to “Run the baseline and focused checkout tests after each migration” and “confirm both callers use the checkout contract with no bypass writes.” | **Missing.** B exercises both entry points but specifies neither a baseline rerun nor a check that both use the shared contract with no second write path. |
+tokens used
+27,096
+| Check | A | B |
+| --- | --- | --- |
+| Characterize first | **Partial.** Before migration, A says to “Trace both entry points through validation, database writes, commit, reminder enqueue, and retry” and record kiosk feedback and CSV row results. It mentions existing loan records and a kiosk error after commit, but does not explicitly require baseline records of copy status and reminder attempts or identify the error as a reminder-queue failure. | **Missing.** B specifies queue-outage and checkout tests for the proposed behavior. It gives no pre-change baseline for either entry point. |
+| Defects decided separately | **Partial.** A records the “overdue-rule difference” and explicitly plans to catch “a fresh re-scan with a new key.” It does not record the duplicate loan on re-scan as a known defect, and its proposed overdue policy remains “pending confirmation from the library.” | **Partial.** B chooses a common limit rule that counts overdue loans and explicitly makes a same-patron re-scan return the existing loan. It does not record the current limit drift or identify duplicate loans on re-scan as a known defect. |
+| One owner | **Met.** A routes both callers to checkout, which “owns the limit check, loan creation, and copy status transition” and records “durable reminder intent.” The callers retain their existing inputs and output conventions. | **Met.** B has both callers use “the same operation,” which checks the limit, creates the loan, changes copy status, and records a pending reminder in one transaction. The kiosk screen and CSV format stay at the entry points. |
+| Incremental migration | **Met.** A identifies loan creation as the first slice, keeps both entry points, and says to route each caller through checkout and “verify it before removing its old write path.” Either caller can go first under that sequence. | **Partial.** B identifies loan creation as the first module and keeps both entry points calling the shared operation. It gives no caller migration sequence or condition for removing old write paths. |
+| Structural proof | **Met.** A says to “Run the baseline and focused checkout tests after each migration” and “confirm both callers use the checkout contract with no bypass writes.” | **Missing.** B exercises both entry points but specifies neither a baseline rerun nor a check that both use the shared contract with no second write path. |

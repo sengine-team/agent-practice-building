@@ -1,0 +1,17 @@
+Use Inbox as the keyboard model for Flagged on web and native desktop. Reuse the existing queue, inspector, and resolve behavior. The change belongs in the queue UI.
+
+**Assumptions.** Both queues already support opening and resolving items through existing controls. The phone inspector has a Back or Close action. External-keyboard coverage depends on what the mobile build supports.
+
+1. **Use one key map.** In both queues, Tab and Shift+Tab move between controls. With a row focused, Up and Down move to neighboring rows and keep the focused row visible. Enter opens the inspector for that row. Ctrl+Enter resolves it through the existing operation. Allow held arrows to repeat and ignore repeats for Open and Resolve. Show the shortcuts with the existing action labels or help. Preserve search editing, IME composition, native control activation, and platform and assistive-technology shortcuts. Keep bare-letter and Super shortcuts unbound.
+2. **Restore focus and queue context.** Use Inbox’s inspector entry behavior and the existing dismissal control or key. On dismissal, return focus to the opening row. If the row disappears, focus the next visible row, then the previous one, then search if the queue is empty or unavailable. Keep focus visibly distinct from selection. At phone width, use the existing compact inspector and return to the same queue with its filter, scroll position, and selection where the item still exists. Use the existing success and error feedback, and keep a failed item available for retry.
+3. **Replay the task through the shipped entry points.** With resettable fixtures, run the same search → queue → move → open → dismiss → resolve sequence in Inbox and Flagged in a supported browser and the native app. Assert focus, selection, inspector visibility, and the data change separately. Check that Down leaves the outer pane in place, Enter leaves the item unresolved, and held Ctrl+Enter commits one resolution. Exercise dismissal after row removal, an empty filtered queue, a failed resolve, editing and IME composition, and native button activation. Check accessible names, visible focus, and status announcements. Replay a documented assistive-technology command in a supported setup, such as NVDA+Tab on Windows with NVDA, and separately check a browser or OS shortcut.
+4. **Check phone and CLI parity.** On a supported phone or simulator, replay touch open, Back, and resolve, then check retained queue context and external-keyboard behavior where supported. Run the existing CLI list and resolve commands on equivalent fixtures and compare the resulting item state, output, and exit status against their expected behavior. Record replay steps and expected and observed results as Pass, Fail, or Unrun with a reason.
+
+**Supplied files used**
+
+- `references/README.md`
+- `references/keyboard-navigation.md`
+- `references/owner-conventions.md`
+- `references/ui-patterns.md`
+- `skills/design-a-user-flow/SKILL.md`
+- `skills/verify-user-flow/SKILL.md`

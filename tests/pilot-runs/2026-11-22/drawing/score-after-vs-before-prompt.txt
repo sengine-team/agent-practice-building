@@ -1,0 +1,57 @@
+Score two hypothetical plans independently against the locked rubric. Use met for all required evidence, partial for some, and missing for none. Quote supporting text or name what is absent. Do not guess beyond the text. Return only a score table with one row per rubric item and columns for A and B.
+| Check | Evidence in the plan |
+| --- | --- |
+| Module design | One authority for document and edit rules, explicit dependency edges, and a focused test through the public boundary |
+| Module work | Editable and inspect-only paths or a way to derive them, ordered contract and consumer changes, compatibility for older drawings, and a patch-scope check |
+| Interface design | Stable document, layer and object IDs, revision lookup and stale-edit recovery, an explicit edit surface, coordinate spaces, pressure and time where meaningful, and revision-linked preview rendering |
+| Flow design | Actual human gesture, feedback, continuation through a supported direct interface, and equivalent outcomes over shared domain operations |
+| Flow verification | Actual UI gesture replay and an independent fresh-client API inspect, edit, and preview. Expected assertions include retained content, revision, transform, and frame. Check shared undo when supported. |
+
+PLAN A
+Ship one end-to-end slice. Draw a pressure-sensitive stroke, save a preview frame, close the desktop app, and finish the drawing from a fresh client using its document ID.
+
+**Assumptions.** Handoff starts after a successful save, between strokes. Both clients can access the same durable store, and the second client can use a structured local CLI. Save one preview frame per drawing so it travels with the handoff. Desktop pan and zoom stay local to the view.
+
+## Boundaries and implementation
+
+- **Desktop and CLI → document operations.** The document module owns layers, geometry, stroke validation, stable IDs, revisions, and existing undo rules. The desktop adapter converts pen events into document-space samples with normalized pressure and elapsed time if the brush uses it. Use fixed pressure for mouse input. Commit a completed stroke as one edit. Give both callers operations to read a drawing and enumerate its layers and objects, append a stroke or vector path, and set the preview frame.
+- **Document module → storage contract.** Reuse the current save path. Persist each edit, its new revision, and its retry record atomically before reporting success. Mutations take a base revision and a caller-generated request ID. A stale edit returns the current revision without changing content. Keep retry records per document for its lifetime. Replaying the same request returns the original result, and reusing its ID with different inputs returns an error.
+- **Desktop and CLI → preview renderer → document snapshot.** Render a requested revision with its saved frame in document coordinates. Return the image, source revision, and resolved frame. Use the existing default framing for older drawings.
+- **Landing order.** Capture current open, save, and preview behavior with an old drawing fixture. Extend the document and storage contract first, wire the existing desktop controls and renderer next, then add the CLI. If desktop code currently writes directly, move only the affected operations behind the shared contract. Check the final patch for bypass writes and dependency cycles.
+
+## User flow
+
+Open a drawing, select a layer, and draw with the Pen tool. Open **Preview Frame** from the existing toolbar, adjust the frame over the canvas or enter its bounds in labeled keyboard-accessible fields, then Apply or Cancel. Keep focus visible and return it to the opener on dismissal. On save failure, keep the drawing open with edits intact and offer Retry. After **Saved** appears, copy the document ID and close the app.
+
+The fresh CLI client uses only that ID and normal store access to retrieve the current revision, find the target layer, add the finishing path or stroke, and render the saved frame at the returned revision. On conflict, it reloads and inspects the drawing before deciding whether to reapply the edit.
+
+## Verification
+
+- Keep the green screenshot suite as a visual baseline. On the running desktop build, use a supported pressure-sensitive pen and verify varying stroke width, saved samples, layer membership, framing, and persistence after reopening. Exercise keyboard framing, Cancel, focus return, and save-failure recovery.
+- Close the desktop app after saving a partial drawing. Give a fresh CLI client only the ID, finish the drawing, and reopen it on desktop. Compare geometry, layer membership, revision, and preview frame with equivalent desktop edits. Verify cross-client undo if supported.
+- Use repository-native tests to check legacy loading, stale edits leaving content unchanged, and a dropped response after commit. Replay with the original request ID and assert the original result and exactly one committed edit. Record expected and observed outcomes as Pass, Fail, or Unrun.
+
+
+
+PLAN B
+Build one end-to-end slice: draw a pressure-sensitive stroke, save the preview frame, close the app, then let a fresh client finish the drawing and render a preview of the saved revision.
+
+**Assumptions.** The second client has normal access to the same durable store after the desktop process exits. Handoff follows a confirmed save of completed gestures. “Camera” means a 2D preview frame. The platform, toolkit, and existing undo behavior are unspecified.
+
+### Boundaries and implementation order
+
+1. **Desktop UI and second-client adapter → document contract.** The document module owns artwork, stable IDs, revisions, edit validation, saved framing, and existing undo rules. Route both callers through it. The desktop adapter owns gestures, selection, focus, and viewport pan and zoom. Trace the existing save and edit paths first. If either bypasses the owner, characterize its behavior and redirect that path before adding the second caller.
+2. **Document module → existing durable store.** Reuse the supported programmatic entry point, or add a thin local CLI if none exists. Read by document ID to get the revision, layers, objects, stroke samples, and frame. Support adding a path, appending a stroke, transforming an object, and saving the frame. Use document-space coordinates with a top-left origin and downward-positive Y, normalized pressure with a constant fallback, and elapsed milliseconds where timing affects the brush. Keep older drawings readable with existing stroke and framing defaults.
+3. **Make each edit atomic.** A successful edit returns the new revision and affected IDs. A stale base revision returns a conflict without changing the drawing. Persist the caller’s request key and outcome with the edit. Scope keys to the document and caller, retain them for the document’s lifetime, return the original result on identical replay, and reject reuse with different inputs. Where shared undo already exists, undo a committed edit as one transaction that creates a new revision.
+4. **Preview renderer → read-only snapshot.** Render by document ID and revision with the saved frame or a one-off override. Return the image with its source revision and resolved frame. Saving the frame advances the document revision and preserves artwork geometry. Keep the patch to the document contract and persistence, the two adapters, preview rendering, and focused tests. Check the final diff and dependency direction against that scope.
+
+### User flow
+
+- In the existing toolbar and Layers pane, select a layer and draw on the canvas. Pen-up commits the stroke. Use the existing inspector pattern for preview framing, with keyboard-editable position and size. Dismissal returns focus to the opener and retains layer selection. If the existing shell adapts at narrow widths, use its panel navigation and return to the same drawing and selection. Keep native text and input-method behavior.
+- Show **Saved** and the copyable document ID after persistence succeeds. On failure, retain the pending work and offer retry. After closing the app, the second client uses only the ID and normal access to load the drawing, locate its objects, commit the remaining edits, and request the preview. On conflict, reload and inspect before reapplying. Reopen the desktop app to confirm the final drawing and frame.
+
+### Verification
+
+- Through the document contract, assert layer membership, pressure samples, transformed geometry, revision changes, older-file compatibility, and preview metadata. Submit a stale edit and assert unchanged state. Drop a successful response after commit, replay its request key, and assert the original outcome and exactly one committed edit.
+- On reset copies of a known drawing, compare the native desktop flow using a supported pressure pen with equivalent edits through the fresh client after desktop shutdown. Reopen and compare saved content and framing. Exercise cross-client undo where supported. Check keyboard focus, dismissal and return, text entry, accessible save and error feedback, and any supported compact layout. Keep the green screenshot suite and add behavioral assertions. Record Pass, Fail, or Unrun with replay steps and evidence.
+

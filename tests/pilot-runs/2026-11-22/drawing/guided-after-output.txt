@@ -1,0 +1,23 @@
+Build one end-to-end slice: draw a pressure-sensitive stroke, save the preview frame, close the app, then let a fresh client finish the drawing and render a preview of the saved revision.
+
+**Assumptions.** The second client has normal access to the same durable store after the desktop process exits. Handoff follows a confirmed save of completed gestures. “Camera” means a 2D preview frame. The platform, toolkit, and existing undo behavior are unspecified.
+
+### Boundaries and implementation order
+
+1. **Desktop UI and second-client adapter → document contract.** The document module owns artwork, stable IDs, revisions, edit validation, saved framing, and existing undo rules. Route both callers through it. The desktop adapter owns gestures, selection, focus, and viewport pan and zoom. Trace the existing save and edit paths first. If either bypasses the owner, characterize its behavior and redirect that path before adding the second caller.
+2. **Document module → existing durable store.** Reuse the supported programmatic entry point, or add a thin local CLI if none exists. Read by document ID to get the revision, layers, objects, stroke samples, and frame. Support adding a path, appending a stroke, transforming an object, and saving the frame. Use document-space coordinates with a top-left origin and downward-positive Y, normalized pressure with a constant fallback, and elapsed milliseconds where timing affects the brush. Keep older drawings readable with existing stroke and framing defaults.
+3. **Make each edit atomic.** A successful edit returns the new revision and affected IDs. A stale base revision returns a conflict without changing the drawing. Persist the caller’s request key and outcome with the edit. Scope keys to the document and caller, retain them for the document’s lifetime, return the original result on identical replay, and reject reuse with different inputs. Where shared undo already exists, undo a committed edit as one transaction that creates a new revision.
+4. **Preview renderer → read-only snapshot.** Render by document ID and revision with the saved frame or a one-off override. Return the image with its source revision and resolved frame. Saving the frame advances the document revision and preserves artwork geometry. Keep the patch to the document contract and persistence, the two adapters, preview rendering, and focused tests. Check the final diff and dependency direction against that scope.
+
+### User flow
+
+- In the existing toolbar and Layers pane, select a layer and draw on the canvas. Pen-up commits the stroke. Use the existing inspector pattern for preview framing, with keyboard-editable position and size. Dismissal returns focus to the opener and retains layer selection. If the existing shell adapts at narrow widths, use its panel navigation and return to the same drawing and selection. Keep native text and input-method behavior.
+- Show **Saved** and the copyable document ID after persistence succeeds. On failure, retain the pending work and offer retry. After closing the app, the second client uses only the ID and normal access to load the drawing, locate its objects, commit the remaining edits, and request the preview. On conflict, reload and inspect before reapplying. Reopen the desktop app to confirm the final drawing and frame.
+
+### Verification
+
+- Through the document contract, assert layer membership, pressure samples, transformed geometry, revision changes, older-file compatibility, and preview metadata. Submit a stale edit and assert unchanged state. Drop a successful response after commit, replay its request key, and assert the original outcome and exactly one committed edit.
+- On reset copies of a known drawing, compare the native desktop flow using a supported pressure pen with equivalent edits through the fresh client after desktop shutdown. Reopen and compare saved content and framing. Exercise cross-client undo where supported. Check keyboard focus, dismissal and return, text entry, accessible save and error feedback, and any supported compact layout. Keep the green screenshot suite and add behavioral assertions. Record Pass, Fail, or Unrun with replay steps and evidence.
+
+**Supplied files used**  
+`references/README.md`, `references/worked-example-drawing.md`, `references/ui-patterns.md`, `references/keyboard-navigation.md`, `skills/design-module-boundaries/SKILL.md`, `skills/design-programmatic-interfaces/SKILL.md`, `skills/design-a-user-flow/SKILL.md`, `skills/verify-user-flow/SKILL.md`, `skills/work-within-a-module/SKILL.md`, and `skills/refactor-into-modules/SKILL.md`.

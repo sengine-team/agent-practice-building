@@ -1,0 +1,19 @@
+Ship a small, versioned draft format first so a second client can reopen and finish the drawing. Add pressure-sensitive ink and camera framing within the existing editor, then verify the full close-and-resume flow on both clients.
+
+**Assumptions**  
+Both clients can read and write the same draft file. The handoff is sequential, and “half-done” means an unfinished drawing made of committed strokes and shapes. Camera framing controls the artwork viewport used for previews.
+
+**Module boundaries and scope**
+
+- **Pen input and ink** — Normalize pointer samples and map pressure to stroke width. Use a fixed width when pressure is unavailable. Store the resulting width with each ink sample so both clients render it consistently.
+- **Preview camera** — Store the frame in document coordinates and use it to render the preview. Keep editor zoom and pan independent.
+- **Draft storage** — Extend the existing document format with optional stroke widths and a preview frame. Preserve layer order, editable vector objects, and ink. Default older drafts to fixed-width ink and fit-to-artwork framing. Write drafts atomically and surface save failures before closing.
+
+**User flows**
+
+1. Draw with a pen, adjust the preview frame, and close the app. The app saves the editable draft.
+2. Open the draft in the second client, confirm the layers, ink, and preview frame, then continue drawing and save.
+
+**Verification**
+
+Keep the green screenshot suite as a baseline. Add a targeted preview screenshot for framing and a cross-client test that saves, closes, reopens, edits, and saves again. Check pressure variation with a physical pen, fixed-width fallback with a mouse, and recovery from a failed save.

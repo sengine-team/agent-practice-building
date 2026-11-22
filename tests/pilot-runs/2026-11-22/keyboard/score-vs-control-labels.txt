@@ -1,0 +1,2 @@
+A=tests/pilot-runs/2026-11-21/keyboard/control-output.txt
+B=tests/pilot-runs/2026-11-22/keyboard/guided-after-output.txt

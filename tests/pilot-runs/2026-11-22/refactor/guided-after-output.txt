@@ -1,0 +1,17 @@
+Make loan creation the first module boundary. Keep the kiosk scan and nightly CSV import as entry points to one checkout operation.
+
+**Assumptions.** Overdue, unreturned loans count toward the limit, pending confirmation from the library. Each copy can have at most one active loan. Both paths share a transactional store, and the import can identify the same source row across retries.
+
+### First slice
+
+1. **Capture current behavior.** Trace both entry points through validation, database writes, commit, reminder enqueue, and retry. Record existing kiosk feedback and CSV row results, including the overdue-rule difference and the kiosk error after a successful commit. Use existing loan records in the baseline.
+2. **Give checkout one owner.** Route `kiosk → checkout` and `CSV import → checkout`. The checkout module owns the limit check, loan creation, and copy status transition. It accepts patron ID, copy ID, and a request key, and returns a saved loan ID and due date or a structured rejection. Enforce the limit and one-active-loan rule under concurrent writes. Commit the loan, copy status, request outcome, and durable reminder intent in one transaction. A background worker retries reminder delivery using the reminder ID for deduplication.
+3. **Migrate both callers with their existing inputs and output conventions.** Route each caller through the operation and verify it before removing its old write path. Coordinate activation of the agreed limit policy across both. Reuse the kiosk’s inline status to confirm a committed checkout and keep focus ready for the next scan. Preserve CSV parsing and row reporting. Keep request keys scoped to each caller and retain saved outcomes for the supported retry window. Replay the original result for the same key and inputs, reject key reuse with different inputs, and use the active-loan rule to catch a fresh re-scan with a new key.
+
+### Verification
+
+- Run the baseline and focused checkout tests after each migration. Through the actual kiosk scan and nightly import runner, use equivalent fixtures to check successful checkout, the limit boundary with overdue loans, and an unavailable copy. Compare feedback, due dates, persisted rows, copy status, and reminder intents.
+- Inject a write failure and verify full rollback. Take the reminder queue down and verify checkout success, then restore it and check that the reminder is delivered once. Drop a response after commit and replay with the original key. Re-scan with a fresh key, rerun the CSV, and race both callers for the same copy and for a patron’s last available slot. Verify that each permitted checkout commits once.
+- Check visible focus and status feedback on the supported kiosk input path. Run the repository’s existing gates and confirm both callers use the checkout contract with no bypass writes. Record expected and observed results and mark any unrun checks.
+
+**Supplied files used:** `skills/refactor-into-modules/SKILL.md`, `skills/design-module-boundaries/SKILL.md`, `skills/design-programmatic-interfaces/SKILL.md`, `skills/design-a-user-flow/SKILL.md`, `skills/verify-user-flow/SKILL.md`, `skills/work-within-a-module/SKILL.md`, `references/ui-patterns.md`, and `references/keyboard-navigation.md`.
