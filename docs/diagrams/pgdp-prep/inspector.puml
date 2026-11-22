@@ -1,0 +1,7 @@
+@startsalt
+title Page order · inspector
+!include inspector.iuml
+{
+$inspector()
+}
+@endsalt

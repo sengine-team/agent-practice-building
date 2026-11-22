@@ -1,0 +1,16 @@
+Make Flagged follow Inbox’s keyboard behavior on web and native desktop. Reuse Inbox’s queue and inspector behavior where the existing components allow it.
+
+**Assumptions.** Inbox is the intended baseline. The phone build already has a touch path for opening, resolving, and returning to the queue. The existing resolve operation remains the source of truth for item status.
+
+1. **Align the queue controls.** Tab and Shift+Tab move between search, the queue, and other controls in the platform’s normal order. Entering the queue focuses the selected row or the first available row. With a row focused, Up and Down move to the adjacent row and scroll it into view. Enter opens the inspector. Ctrl+Enter resolves the focused row through the existing operation. Allow arrow repeat and ignore activation repeats. Keep focus visible and distinguish it from selection. Search, input-method composition, and focused native controls retain their normal keys. Platform, browser, and assistive-technology shortcuts take precedence. Update any existing shortcut hints and leave bare letters and Super unbound.
+2. **Restore focus and keep triage moving.** Follow Inbox’s inspector focus and dismissal behavior. On close, return to the opener. If the opener disappears, focus the next row, then the previous row, then search if the queue is empty. Use the same fallback when resolution removes the focused row. While resolution is pending, prevent duplicate submission. On failure, keep the row selected and use the existing error feedback so the user can retry.
+3. **Keep the change in the UI.** The queue UI owns key handling, selection, and focus. The existing domain operation owns resolution. Keep the CLI’s list and resolve commands as they are. At wide widths, the queue and search stay beside the inspector. At phone width, the existing inspector takes the foreground. Back returns to the same queue, search query, selection, and scroll position, with the same focus fallback when a keyboard is in use.
+4. **Verify through the shipped entry points.** On web and native desktop, replay both queues from equivalent resettable fixtures. Check focus order and visibility, row movement without outer-pane scrolling, open without resolving, dismissal and focus restoration, resolution and persistence after reopening, missing-row fallback, and recovery after a failed resolve. Exercise held keys, search editing, and IME composition. Record a platform or browser shortcut check and a separate assistive-technology collision check using a documented command for the target setup. At phone width, replay touch through Back and test an external keyboard where supported. On equivalent fixture data, smoke-test the documented CLI list and resolve commands, including output, exit status, and resulting item status. Record expected and observed results as Pass, Fail, or Unrun with a reason.
+
+**Supplied files used**
+
+- `skills/design-a-user-flow/SKILL.md`
+- `skills/design-module-boundaries/SKILL.md`
+- `skills/verify-user-flow/SKILL.md`
+- `references/keyboard-navigation.md`
+- `references/ui-patterns.md`

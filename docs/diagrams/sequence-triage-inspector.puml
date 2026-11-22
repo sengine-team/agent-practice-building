@@ -1,0 +1,18 @@
+@startuml
+skinparam backgroundColor white
+title Inspect a triage row
+actor Reviewer
+boundary "Triage pane" as Pane
+control "Review operations" as Review
+Reviewer -> Pane: Enter on focused row
+Pane -> Review: Read review item by ID
+alt Item available
+  Review --> Pane: Review item
+  Pane --> Reviewer: Show inspector and focus first control
+  Reviewer -> Pane: Close inspector
+  Pane --> Reviewer: Restore focus to opener or fallback
+else Item missing
+  Review --> Pane: Item unavailable
+  Pane --> Reviewer: Show error and retain queue focus
+end
+@enduml

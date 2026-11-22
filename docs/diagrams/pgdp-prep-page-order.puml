@@ -1,0 +1,28 @@
+@startsalt
+title PGDP Prep · Page order
+skinparam backgroundColor white
+!include pgdp-prep/ledger.iuml
+!include pgdp-prep/inspector.iuml
+
+' Source: pdomain-prep-for-pgdp/frontend/src/pages/pipeline/tools/PageOrderTool.tsx
+' Example data. Table view, with a flagged leaf selected and the inspector open.
+{+
+  {+
+    <b>Order & Numbering</b> | 148 leaves · 1 duplicate | [Confirm & advance] (disabled)
+    Scan roles: Cover · Front matter · Text · Plates | * | *
+    <b>View: Table</b> | [Grid] | *
+  }
+  .
+  {+
+    $ledger(" | . | . | {")
+      $inspector()
+    }
+  }
+  .
+  {+
+    <b>Runs</b> | [Front matter] | [Body]
+    <b>Output naming</b> | ^Naming scheme^ | *
+  }
+}
+caption Example data. A flagged leaf keeps confirmation disabled.
+@endsalt

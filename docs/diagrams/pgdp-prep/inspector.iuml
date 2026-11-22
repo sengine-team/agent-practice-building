@@ -1,0 +1,15 @@
+!procedure $inspector()
+{^"Selected leaf · scan 019"
+      <b>OCR folio: 1</b> | [Close]
+      Duplicate folio. Review the scan. | *
+      {+
+        Scan preview
+        .
+        .
+        .
+        .
+      } | *
+      Folio override | "2        "
+      Role | ^text^
+    }
+!endprocedure

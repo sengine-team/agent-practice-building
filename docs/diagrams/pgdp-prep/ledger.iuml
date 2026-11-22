@@ -1,0 +1,10 @@
+!procedure $ledger($suffix = "")
+{#
+      <b>Scan</b> | <b>OCR folio</b> | <b>Role</b> | <b>Run</b> | <b>Flags</b>
+      017 | xiv | text | Front matter | —
+      018 | 1 | text | Body | —
+      <b>019 ›</b> | <b>1</b> | text | Body | <b>duplicate</b>
+      020 | 3 | text | Body | —
+      021 | 4 | text | Body | —
+    }$suffix
+!endprocedure

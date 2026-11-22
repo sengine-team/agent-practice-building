@@ -1,0 +1,13 @@
+Keep the existing export job and add a retry endpoint that the CLI can call with a replacement server-side destination. Persist the retry acceptance so the CLI can safely repeat the request if the response is lost.
+
+**Assumptions.** The app already has durable export jobs, authenticated status and download endpoints, and a way for the CLI to obtain the job ID before the browser closes. The job retains the report and filter inputs needed to rerun the export. Replacement destinations can be validated against existing server-side destination rules.
+
+**Module boundaries and scope**
+
+- **Export API and job store** — Authorize retries against the existing job. For a job failed because its destination was unwritable, accept a validated replacement destination and a client-generated idempotency key. Atomically record the key, destination, and queued attempt using the existing durable dispatch mechanism. A replay with the same key and destination returns the accepted attempt even if it has already finished. The same key with a different destination returns a conflict. Concurrent requests can create only one active attempt.
+- **Export worker** — Reuse CSV generation with the stored report and filters. Write to the destination recorded for the accepted attempt. Publish the downloadable result only after the write succeeds. If the write fails, record the failure and leave the job eligible for another retry.
+- **CLI** — Resume by job ID, show the failure, and accept a replacement destination. Persist the retry key and destination before submitting so a timeout or CLI restart can replay the same request. Poll the existing status endpoint and download the result when ready.
+
+**User flow.** Start the filtered export in the browser, capture the job ID, and close the browser. In the CLI, resume the failed job and supply a replacement destination. If the retry response is lost, the CLI resubmits the same request and follows the already accepted attempt. If that destination also fails, the user can submit another destination with a new key.
+
+**Verification.** Run the full flow with the browser closed and an unwritable first destination. Check that the downloaded CSV matches the original filters and becomes available only after the replacement write completes. Drop the retry response after acceptance, restart the CLI, and confirm that replay yields one queued attempt and one published result. Cover concurrent retries, key reuse with a changed destination, unauthorized or invalid destinations, and a second write failure.

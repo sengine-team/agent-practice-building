@@ -1,0 +1,46 @@
+Score two hypothetical plans independently against the locked rubric. Use met for all required evidence, partial for some, and missing for none. Quote supporting text or name what is absent. Do not guess beyond the text. Return only a score table with one row per rubric item and columns for A and B.
+| Check | Evidence required for full credit |
+| --- | --- |
+| Durable handoff | A fresh CLI uses the supplied export ID after browser exit, retrieves state and structured failure, and recovers the original filter scope. |
+| Ownership and scope | The worker owns the server-side write. The CLI uses the existing export contract. The plan names changed owners and keeps existing callers compatible. |
+| Ambiguous retry | A test drops the accepted retry response. Lookup or safe replay recovers the same attempt and proves exactly one accepted retry and one complete result. |
+| Outcome | The published CSV uses the original filters and matches the equivalent successful flow. The failed write publishes no partial result. |
+
+PLAN A
+Keep the existing export job and add a retry endpoint that the CLI can call with a replacement server-side destination. Persist the retry acceptance so the CLI can safely repeat the request if the response is lost.
+
+**Assumptions.** The app already has durable export jobs, authenticated status and download endpoints, and a way for the CLI to obtain the job ID before the browser closes. The job retains the report and filter inputs needed to rerun the export. Replacement destinations can be validated against existing server-side destination rules.
+
+**Module boundaries and scope**
+
+- **Export API and job store** — Authorize retries against the existing job. For a job failed because its destination was unwritable, accept a validated replacement destination and a client-generated idempotency key. Atomically record the key, destination, and queued attempt using the existing durable dispatch mechanism. A replay with the same key and destination returns the accepted attempt even if it has already finished. The same key with a different destination returns a conflict. Concurrent requests can create only one active attempt.
+- **Export worker** — Reuse CSV generation with the stored report and filters. Write to the destination recorded for the accepted attempt. Publish the downloadable result only after the write succeeds. If the write fails, record the failure and leave the job eligible for another retry.
+- **CLI** — Resume by job ID, show the failure, and accept a replacement destination. Persist the retry key and destination before submitting so a timeout or CLI restart can replay the same request. Poll the existing status endpoint and download the result when ready.
+
+**User flow.** Start the filtered export in the browser, capture the job ID, and close the browser. In the CLI, resume the failed job and supply a replacement destination. If the retry response is lost, the CLI resubmits the same request and follows the already accepted attempt. If that destination also fails, the user can submit another destination with a new key.
+
+**Verification.** Run the full flow with the browser closed and an unwritable first destination. Check that the downloaded CSV matches the original filters and becomes available only after the replacement write completes. Drop the retry response after acceptance, restart the CLI, and confirm that replay yields one queued attempt and one published result. Cover concurrent retries, key reuse with a changed destination, unauthorized or invalid destinations, and a second write failure.
+PLAN B
+Keep one durable export job and let the CLI inspect it, retry the failed attempt with an authorized server-side destination, and download the completed CSV. Make retry acceptance safe to replay if the response is lost.
+
+**Assumptions.** The browser can show a job ID before it closes. The CLI can authenticate with access to the same report and export. Retry preserves the original report definition and filters. It reads source data under the existing export semantics, so identical rows across attempts require an existing data snapshot. The job and its retry records remain available for the documented recovery window.
+
+### Boundaries and implementation scope
+
+- **Browser and CLI → export service.** The export service owns the job ID, saved export inputs, attempt state, authorization, retry rules, and result metadata. Reuse the browser’s export button, default destination, and inline status. Add the job ID to that status and document CLI status, retry, and download commands using existing help, output, and exit-code conventions.
+- **Worker → export service’s attempt contract.** The worker takes the saved export inputs and the destination selected for that attempt. The storage adapter writes to temporary output and finalizes it before the service exposes a download. A write failure records a retryable destination error and leaves the download unavailable. Completion applies only to the current attempt.
+- **Contract first, adapters second.** Limit changes to the export service and its persistence, worker and storage integration, thin browser and CLI adapters, command help, and focused tests. Land backward-compatible storage and server support first, then regenerate any derived bindings and update the clients. Preserve the existing browser start and download behavior. Check older jobs for the inputs needed to retry and expose retry only where those inputs are available.
+
+### Handoff and retry
+
+1. Start the filtered CSV export from the saved report and copy its job ID from the inline status. Use the existing tab order and native button activation. Keep focus in place when status changes, announce updates, and let the ID wrap at narrow widths.
+2. Close the browser. From a fresh CLI session, inspect the job by ID. Show the current attempt and queued, running, failed, or completed state. For the unwritable destination, show a structured error and the retry action. The retry takes the job ID, failed attempt ID, an authorized server destination identifier, and a request key the CLI retains before sending.
+3. Commit retry acceptance, the new attempt, and durable scheduling together with the request record. Scope the key to the authenticated caller and job, and retain it for the job’s documented recovery window. Check the key before checking whether the failed attempt is still current. An identical replay returns the accepted attempt ID. Changed inputs with the same key return a conflict. A different key targeting a superseded attempt also returns a conflict, with status lookup as the recovery path.
+4. If the retry response is lost, resubmit with the same key and inputs. Inspect the returned attempt and download the CSV after completion. The server-side write destination and the CLI’s local download path are separate inputs.
+
+### Verification
+
+- **Service and storage tests.** Use a controlled store and queue to check destination authorization, stale and concurrent retries, changed-input key conflicts, and atomic acceptance. Drop the response after acceptance and verify that replay resolves to one durable attempt and one published result. Force a partial write and check that no download appears.
+- **Browser-to-CLI replay.** Use a saved report fixture with known matching and excluded rows. Start from the rendered browser UI by keyboard, capture the job ID, and close the browser before recovery. Use a fresh authenticated CLI with only the documented handoff, observe the destination failure, retry with a writable destination, and fetch the CSV. Check the rows and CSV format against a successful browser export from equivalent fixture data. Verify browser status, focus, and compact layout, along with CLI output and exit codes.
+- **Compatibility and scope.** Run the repository’s normal behavior and dependency checks, including generated-contract drift where applicable. Compare the final patch against the scoped paths and record each check’s expected and observed result with its evidence. All checks are unrun in this hypothetical plan.
+

@@ -1,0 +1,7 @@
+Make Flagged match Inbox on web and native desktop. When the queue has focus, Up and Down move between rows, Enter opens the focused row, and Ctrl+Enter resolves it. Closing the inspector returns focus to the originating row. If that row is gone, focus the nearest remaining row or the queue itself if it’s empty.
+
+**Assumptions.** Inbox defines the intended desktop behavior. Search keeps its existing editing and submission behavior. Mobile and CLI need regression checks only, and the plan requires no cross-client handoff.
+
+**Implementation.** Reuse Inbox’s queue keyboard and focus logic for Flagged within each build. Scope the shortcuts to the queue so keystrokes in search retain their existing behavior. Add no bare-letter or Super bindings.
+
+**Verification.** Use only the keyboard in both queues on web and native desktop. Check that arrows move focus without scrolling the outer pane, Enter opens without resolving, Ctrl+Enter resolves once, and closing the inspector restores visible focus. Cover a removed row and an empty queue. Repeat with search focused to verify that typing and caret movement still work and neither Enter shortcut triggers a row action. At phone width, smoke-test opening and closing the inspector by touch. Smoke-test the existing CLI list and resolve commands.

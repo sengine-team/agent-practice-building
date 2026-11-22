@@ -1,0 +1,23 @@
+@startsalt
+title Forms, filters, and decisions
+{+
+  {^"Filters"
+    Search | "Folio or scan number     " | [Apply]
+    Role | ^All roles^ | [Clear]
+    [X] Flagged only | * | *
+  }
+  .
+  {^"Edit folio"
+    Scan | 019
+    Folio | "2        "
+    Source | (X) Manual | () OCR
+    [Cancel] | [Save] | .
+  }
+  .
+  {^"Confirm page order"
+    <b>Lock the current page order?</b> | *
+    [Cancel] | [Confirm and advance]
+  }
+}
+caption Dialog: Escape cancels. Return focus to the opener.
+@endsalt

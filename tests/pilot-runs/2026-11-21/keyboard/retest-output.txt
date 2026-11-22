@@ -1,0 +1,16 @@
+Use Inbox as the keyboard model for Flagged on web and native desktop. Reuse the existing queue and inspector behavior within each build. Assume Inbox’s key map is the intended baseline, and that mobile touch and CLI commands already support their shipped triage flows.
+
+1. **Align the queue controls.** In both panes, Tab and Shift+Tab move between controls. With focus in the row list, Up and Down move to the previous or next row and keep it visible, Enter opens the inspector, and Ctrl+Enter resolves the focused item through the existing resolve operation. Allow arrow repeat and ignore activation and resolve repeats. Use the existing Open and Resolve labels to make the keys discoverable. Search fields, input-method composition, focused controls, and platform shortcuts retain their normal key handling. Keep bare-letter and Super shortcuts unbound.
+2. **Restore focus and preserve triage context.** Move focus into the inspector on open. On dismissal through the existing close control or its keyboard equivalent, return focus to the opener. If it disappeared, focus the next visible row, then the previous row, then the search field. After a successful resolve, use the same fallback if the row leaves the queue. On failure, keep the item and focus in place and show the existing error feedback so the user can retry. At phone width, verify that Back from the existing inspector returns to the same queue, filter, selection, and scroll position where the item still exists.
+3. **Keep the change in the UI adapters.** The queue and inspector own keys, selection, and focus. The existing domain operation owns resolution. Keep the shipped CLI commands and contract as-is. Review the patch for changes outside the queue and inspector adapters, their existing shared UI code, and focused tests.
+4. **Verify through normal entry points.** On resettable fixtures in the supported browser and native build, replay both queues with actual keys. Check focus order and visibility, row movement without outer-pane scrolling, Enter opening without resolving, dismissal and fallback, and exactly one resolution with Ctrl+Enter held. Exercise resolve failure, search editing and composition, and a platform shortcut such as browser Ctrl+L. On a supported phone or simulator, replay touch and Back at phone width, plus external-keyboard navigation where supported. Compare the persisted result of UI and CLI resolution on equivalent fixtures using the documented CLI commands, including their output and exit status. Record expected and observed outcomes as Pass, Fail, or Unrun with a reason.
+
+**Supplied files used**
+
+- `skills/design-a-user-flow/SKILL.md`
+- `skills/design-module-boundaries/SKILL.md`
+- `skills/design-programmatic-interfaces/SKILL.md`
+- `skills/verify-user-flow/SKILL.md`
+- `skills/work-within-a-module/SKILL.md`
+- `references/keyboard-navigation.md`
+- `references/ui-patterns.md`

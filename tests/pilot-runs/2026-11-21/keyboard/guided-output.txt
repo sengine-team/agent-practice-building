@@ -1,0 +1,15 @@
+Use Inbox’s keyboard behavior as the baseline for Flagged on web and native desktop. Reuse the shipped queue and inspector controls, and route Resolve through the existing operation for the focused item.
+
+**Assumptions.** Both queues support the same resolve operation, and each build can reuse its Inbox interaction behavior. Mobile’s existing touch flow stays in scope for regression testing. Apply the keyboard map on mobile where external keyboards are supported. The existing CLI is sufficient for comparing list and resolve outcomes.
+
+1. **Use one queue key map.** Tab and Shift+Tab move among search, the queue, and other controls in the platform’s focus order. On entering the queue, focus the last focused visible row or the first result. With row focus, Up and Down move between rows and scroll the focused row into view. Enter opens the inspector. Ctrl+Enter resolves the focused item once per press. Allow arrow repeat and suppress resolve repeat. Show focus distinctly from selection and display the shortcut with the Resolve action. Search, input-method composition, focused controls, and platform shortcuts retain their normal behavior. Keep bare letters and Super unbound.
+2. **Make focus and feedback predictable.** On open, move focus to the inspector’s normal entry control and keep the opener selected. Use its standard Close or Back action and Escape where supported. On dismissal, return to the opener. If resolution or filtering removes it, focus the next visible row, then the previous row, then search if the queue is empty. Keep focus and selection in the UI. Let the existing resolve operation own the state change. Show pending, success, and failure feedback. On failure, keep the item and focus in place and allow retry. At phone width, reuse the existing inspector and return to the same queue context on Back.
+3. **Verify through the shipped entry points.** Replay the same steps in Inbox and Flagged in a supported browser and the native desktop build using resettable fixtures. Check that Down moves row focus, Enter opens without resolving, and Ctrl+Enter resolves exactly one item. Check visible focus, accessible names and status announcements, dismissal and removal fallbacks, empty results, failure and retry, held keys, search editing, composition, and shortcut collisions. On a supported phone or simulator, replay tap, inspect, resolve, and Back at phone width, plus the keyboard path where supported. On equivalent fixtures, use the documented CLI list and resolve commands to compare the persisted result after reopening or relisting, and check CLI output and exit status. Run the existing targeted checks and review the patch for scope. Record expected and observed results as Pass, Fail, or Unrun with a reason.
+
+**Supplied files used**
+
+- `skills/design-a-user-flow/SKILL.md`
+- `skills/verify-user-flow/SKILL.md`
+- `skills/work-within-a-module/SKILL.md`
+- `references/keyboard-navigation.md`
+- `references/ui-patterns.md`

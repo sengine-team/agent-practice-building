@@ -1,0 +1,7 @@
+@startsalt
+title Page order · ledger
+!include ledger.iuml
+{
+$ledger()
+}
+@endsalt

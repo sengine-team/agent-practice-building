@@ -1,0 +1,26 @@
+@startsalt
+title Batch review and inline editing
+{+
+  {^"Two scans selected"
+    [Clear selection] | [Assign run] | [Mark for review]
+    Scope: 2 selected on this page | * | *
+  }
+  .
+  {#
+    Select | Scan | Folio ^ | Run | Status
+    [X] | 018 | 1 | Body | Ready
+    [X] | <b>019</b> | "2    " | Body | Editing folio
+    [] | 020 | 3 | Body | Ready
+  }
+  {^"Edit scan 019"
+    Keep arrows in the field while editing. | *
+    [Cancel edit] | [Save folio]
+  }
+  .
+  {^"Partial batch outcome"
+    1 updated. Scan 019 needs a valid folio. | *
+    [Review failed scan] | [Dismiss]
+  }
+}
+caption After inline save or cancel, return to the edited cell.
+@endsalt

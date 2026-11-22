@@ -1,0 +1,19 @@
+---
+title: UI design and verification references
+kind: process
+status: active
+---
+
+# UI design and verification references
+
+Choose the reference by the decision you need to make.
+
+| Decision | Reference |
+| --- | --- |
+| Choose a familiar layout, control, or presentation state. | [UI patterns](ui-patterns.md) |
+| Design and test a consistent key map, focus order, or shortcut. | [Keyboard navigation](keyboard-navigation.md) |
+| Find reusable agent skills, MCP tools, or design resources. | [Agent design resources](agent-design-resources.md) |
+| Draw a screen layout, sequence, or architecture view. | [Wireframes and PlantUML diagrams](drawing-designs.md) |
+| Reuse panes, add space, and assemble complete Salt screens. | [Salt composition and spacing](salt-wireframes.md) |
+
+Start with the [flow design skill](../skills/design-a-user-flow/SKILL.md) for a new or changed interaction. Use the [flow verification skill](../skills/verify-user-flow/SKILL.md) to test it on the product's supported surfaces.

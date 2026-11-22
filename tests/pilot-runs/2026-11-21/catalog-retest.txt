@@ -1,0 +1,284 @@
+
+--- BEGIN skills/design-a-user-flow/SKILL.md ---
+---
+name: design-a-user-flow
+description: Use when designing or materially changing how people complete a task through a web, native desktop, mobile, command-line, terminal, or other user interface, especially when a second client must continue the work.
+---
+<!-- docgraph: ignore -->
+
+# Design a user flow
+
+Design the human path around the task. When the product promises programmatic access to the same work, build both paths over the same domain operations.
+
+## Describe the task and entry points
+
+1. Name the goal, real entry points, prerequisites, and observable finish. List the domain operations that move the task forward and those needed to resume or recover it.
+2. Trace the person's actions through the supported inputs, such as touch, pen, keyboard, pointer, or commands. Start with the project's shipped flows and components, then use [UI patterns](../../references/ui-patterns.md) to choose familiar platform idioms. Name the reused components, the role of each region, and the primary action. When a layout changes at narrow widths, state where each affected region goes and what the user retains. For example, a split-pane inspector can become a full-screen details view with Back returning to the selected item. For a CLI, identify the existing command, help, and output conventions. Keep presentation and device input handling in the adapter.
+3. Wherever the platform supports keyboard interaction, make the task keyboard-operable except for inherently path-dependent input such as drawing a freehand stroke. Use one product key map and keep equivalent actions consistent across views. Define focus entry, traversal, activation, dismissal, and return. Specify which focused control owns each key before app shortcuts run. Preserve text editing, input-method composition, and platform-reserved keys. Use [keyboard navigation](../../references/keyboard-navigation.md) for patterns and owner-specific conventions.
+4. Describe the feedback and next action for the meaningful states, including failure and recovery where relevant. If the task promises direct access, describe what the caller can observe and do through the supported entry point. If it promises handoff, trace how a fresh client finds the work and continues. Use `design-programmatic-interfaces` for the contract.
+5. Define acceptance through normal entry points. Replay the human path and compare keyboard behavior in affected and comparable views where supported. When multiple entry points promise the same domain outcome, compare their results. When handoff is promised, verify continuation with a fresh client using only the documented handoff.
+
+## Drawing example
+
+Draw a pressure-sensitive stroke in the UI. Show when the edit has saved and capture the document ID. After the app closes, a fresh client starts with that ID, retrieves the current revision, and finds the layer and stroke by their stable IDs. It can add a path or submit stroke samples with pressure and time where they matter, transform an object in a declared coordinate space, set the camera, and request a preview tied to the resulting revision.
+
+If the document changed before an edit landed, show the conflict and let the caller reload, inspect the new state, and decide whether to reapply the edit. Reopen the UI and verify retained content, the edited revision, transform, and preview framing. Where shared undo is supported, undo the client edit from the UI and verify the restored geometry through the programmatic interface.
+
+## Route implementation
+
+- For React UI use `writing-typescript:writing-react`. For TypeScript URL state, shared state, or jobs use `writing-typescript:writing-app-state`. For TypeScript edits use `writing-typescript:writing-typescript`.
+- For a new Omarchy desktop app use `omarchy-app`. For applicable C++ changes use `writing-cpp:writing-cpp`.
+- For terminal work use the matching `writing-rust:writing-rust`, `writing-python:writing-python`, `writing-bash:writing-bash`, or `writing-posix-shell:writing-posix-shell`. Follow the target's key, output, and GUI test conventions where they apply.
+- For mobile and other native platforms use the repository's platform guidance, supported input conventions, and device or simulator test setup.
+--- END skills/design-a-user-flow/SKILL.md ---
+
+--- BEGIN skills/design-module-boundaries/SKILL.md ---
+---
+name: design-module-boundaries
+description: Use when a plan introduces or moves responsibility for behavior, authoritative state, or a public contract, including duplicated rules, hidden writes, new consumers, or dependency cycles.
+---
+
+<!-- docgraph: ignore -->
+
+# Design module boundaries
+
+Give each rule and piece of authoritative state one owner. During the File Structure step of `superpowers:writing-plans`, record the decisions below in the existing plan before mapping files and tasks. A change within an established boundary follows the normal planning path.
+
+| Decision | What to record in the plan |
+| --- | --- |
+| Ownership | Name the owner of each affected rule and invariant. Name who can write the authoritative state and how other modules read it. |
+| Dependencies | Write each changed edge as `consumer → contract it calls`. Trace real callers. Check for cycles, writes that bypass the owner, and rules duplicated across callers. If infrastructure varies, have the owner define the operations it needs and let application wiring supply the implementation. |
+| Consumer compatibility | List existing entry points and the inputs, outcomes, errors, and ordering or retry guarantees callers rely on. Include older persisted data where supported. For an intentional change, identify affected consumers and order the migration so each step keeps its callers working. Use [design-programmatic-interfaces](../design-programmatic-interfaces/SKILL.md) when an operation gains or changes a programmatic caller. |
+| Test evidence | Name a repo-native test and its expected outcomes. Exercise the owner through a public operation with controlled dependencies so the test runs independently of unrelated application components. Add a focused integration check where wiring or real storage matters. Check each affected entry point for compatibility or its intended change. |
+
+## Layered drawing example
+
+The document module owns contents, revisions, edit rules, and undo history. UI gesture handling and API handlers both call its edit contract. UI selection stays in the UI. The preview service reads a document snapshot by ID and revision and renders it with an explicit camera. Document edits go through the owner, including undo where supported.
+
+Test the edit contract with a controlled store. Apply a transform in the stated coordinate space to a known object, assert the updated geometry and revision, then submit an edit against the old revision and assert a conflict with no state change. Where undo is supported, undo via a second caller and verify both callers can read the restored geometry. Check that an older drawing still opens and that a preview identifies its source revision and camera.
+
+## Route implementation by stack
+
+- Use `superpowers:test-driven-development` for implementation tests.
+- Load `writing-typescript:writing-typescript` for TypeScript. Add `writing-typescript:writing-react` for React UI and `writing-typescript:writing-app-state` for URL state, server data, shared state, jobs, or retries.
+- Load the matching language skill for Python, Rust, C++, Bash, or POSIX shell: `writing-python:writing-python`, `writing-rust:writing-rust`, `writing-cpp:writing-cpp`, `writing-bash:writing-bash`, or `writing-posix-shell:writing-posix-shell`.
+- Load `omarchy-app` for Omarchy desktop apps and `image-pipelines:headless-blender` for headless Blender or MPFB rendering.
+--- END skills/design-module-boundaries/SKILL.md ---
+
+--- BEGIN skills/design-programmatic-interfaces/SKILL.md ---
+---
+name: design-programmatic-interfaces
+description: Use when a human-facing application needs a supported API, CLI, library, or tool interface to inspect, edit, preview, or resume domain work, including drawings and scenes.
+---
+<!-- docgraph: ignore -->
+
+# Design programmatic interfaces
+
+Give the UI and programmatic clients the same domain operations. Choose an exposed surface that fits the caller and the existing application. A library, structured CLI, service, or tool binding can expose the contract.
+
+## Specify the contract
+
+1. Name the owner of the authoritative state and operation rules. Describe discovery, typed inputs, constraints, defaults, structured results, errors, and compatibility expectations. Keep pointer handling, focus, and other presentation state in the UI adapter. Convert gestures into explicit domain operations.
+2. Give resources that clients must revisit stable IDs. Expose the current editable state and revision by ID, with scoped enumeration of child resources. Define how edits identify their base revision, what a stale edit returns, and how the caller reloads or resolves the conflict.
+3. Describe what each operation publishes on success and what callers see after failure. If a write can commit before its response is lost, provide durable outcome lookup by a request reference known before submission, or safe replay that returns the original outcome without repeating the edit. For example, use a caller-supplied key and commit the deduplication record with the write. Define key scope, retention, and what happens if the key is reused with different inputs. Test a lost response after commit, including for a synchronous edit. If work outlives the initiating client, return a retrievable operation ID with status, failure, and result.
+4. If the product supports undo, route both entry points through the same history rules. Specify transaction boundaries, undo scope, and how an undo changes the revision. For previews, identify the source revision and resolved camera or framing. An authored camera that is part of the document can be saved as a revisioned edit. If personal viewport preferences persist, give them their own ownership and persistence rules. A preview request can take a one-off frame override.
+
+## Drawing example
+
+A fresh drawing client starts with a document ID. It retrieves revision R, layer and object IDs, transforms, and saved camera settings. It appends a path to a layer or submits stroke positions with pressure and time when those samples affect brush behavior. Define units, origins, and transform spaces such as object-local, layer, document, or world. Let the caller set camera framing for a preview and request the image for the resulting revision. Camera changes affect artwork geometry only when the contract explicitly defines such an edit.
+
+A pen gesture in the UI commits through the same stroke operation. Verify the gesture using the normal UI and compare observable document state. Separately, give a fresh client the document ID, let it inspect, edit, and preview through the supported programmatic interface, then verify the returned revision and visible result. If undo is supported, exercise a cross-surface edit and undo. Include a stale revision test when the operation accepts a base revision.
+
+## Route implementation
+
+Use design-module-boundaries for ownership across modules and the flow skills for human task design and acceptance evidence. Apply the repository's existing language and framework skills to implementation. For example, use writing-app-state for TypeScript state ownership and synchronization, writing-react for React UI work, and writing-python or writing-rust for those languages' public bindings and tests.
+--- END skills/design-programmatic-interfaces/SKILL.md ---
+
+--- BEGIN skills/verify-user-flow/SKILL.md ---
+---
+name: verify-user-flow
+description: Use when asked to verify a task through a web, native desktop, mobile, command-line, terminal, or other human interface, including tasks that must continue through a supported programmatic interface.
+---
+
+<!-- docgraph: ignore -->
+
+# Verify a user flow
+
+Verify the task in the running product with the actual input and observable outcomes. Use the repository's normal entry points, runners, and gates. Use `design-a-user-flow` for defining missing user flows and `design-programmatic-interfaces` when the supported programmatic contract needs design.
+
+1. **Set the starting state and expectations.** Record the user goal, entry point, build, role, fixture, reset procedure, and settings that affect the result. Specify the actions and expected feedback, state changes, and persistence after reopening or reconnecting. Include a relevant failure or cancellation and what recovery should preserve.
+2. **Replay the actual interaction.** Use the supported gesture, keystrokes, or controls on the running build. Check feedback and resulting content or state. Verify the chosen [UI patterns](../../references/ui-patterns.md) at relevant widths or zoom levels. Check accessible names, status announcements, and non-color cues where the flow uses them. Use screenshots alongside behavioral assertions. For a discoverability claim, give a participant the goal and record wrong turns and help. Attribute automated checks, expert inspection, and participant observations separately.
+3. **Verify keyboard consistency wherever the affected surface supports keyboard input.** Run the key path in the changed view and a comparable view where one exists. Assert consistent action, focus order, visible focus, and focus return after dismissal or content changes. Test that editable controls and input-method composition retain their keys. For app shortcut changes, name and replay a relevant platform or assistive-technology command in the target environment and assert that it still works without triggering the app action. Record unavailable combinations as Unrun. Follow [keyboard navigation](../../references/keyboard-navigation.md) for replay cases and owner-specific conventions.
+4. **Check promised programmatic access and continuation.** Compare outcomes over equivalent starting data through the supported entry points. For a promised handoff, close or disconnect the initiating client at the specified boundary. Give a fresh client only the documented references and normal access, then verify it can inspect the work and finish the next meaningful action. If a mutation can be retried after a lost response, drop the response after acceptance and verify outcome lookup or replay resolves to one committed effect. Exercise cross-surface undo when supported.
+5. **Record the evidence.** For each check, record the expected and observed outcomes, replay steps or command, and evidence location. Mark it Pass for an observed match, Fail for an observed mismatch, or Unrun with a reason. Record unsupported inputs such as pen pressure, report required gaps, and retain failed attempts alongside successful retries.
+
+## Example: layered drawing
+
+Start with a disposable document with one layer, a known revision, and a fixed camera. Use the UI pen gesture to draw a path with pressure variation where supported, move the path, set the preview frame, save, and reopen. Check feedback, retained stroke data, layer membership, transformed geometry, and the preview frame.
+
+On a reset copy, save a partial drawing from the UI and close it. Give a fresh direct client the document ID. Have it look up the revision, enumerate the layers and objects to find the stroke, and inspect its samples. Add a path, move the stroke in the declared coordinate space, set the same frame, and retrieve a preview tied to the saved revision. Compare the result with the equivalent edits through the UI. Assert the expected geometry, retained pressure or timing samples where significant, layer membership, revision, and frame. If revisions are checked, attempt a stale edit and assert a conflict and unchanged content before reloading and retrying. If undo is shared, undo an edit from the other surface and verify the restored content and revision behavior from both clients.
+
+## Route stack and platform work
+
+Use the product's actual surface and input. For a phone, replay touch gestures on a supported device or simulator and check supported external-keyboard behavior. For a native desktop app, use its native controls and supported input devices. For a CLI, invoke the documented commands and check output and exit status. For a terminal UI, drive keys through the terminal and check the visible response. For a web app, drive the rendered page in a browser.
+
+Use `writing-typescript` for TypeScript changes, `writing-react` for React components and component tests, and `writing-app-state` for TypeScript state ownership, jobs, retries, or synchronization. Use `writing-rust` or `writing-cpp` for changes in those languages. Use `omarchy-app` for Omarchy app work, `omarchy` for Omarchy desktop configuration, and `using-herdr` for Herdr commands or session control. Follow the target platform's test setup and the repository's existing gates.
+--- END skills/verify-user-flow/SKILL.md ---
+
+--- BEGIN skills/work-within-a-module/SKILL.md ---
+---
+name: work-within-a-module
+description: Use when implementing a bounded change in an existing module and nearby callers, shared contracts, or generated files could expand the patch. For deciding module ownership or dependency direction, use design-module-boundaries.
+---
+<!-- docgraph: ignore -->
+
+# Work within a module
+
+Tie each edit to an authorized outcome. Identify the module by who owns its behavior and public interfaces, even when its files span directories.
+
+## Set the edit boundary
+
+Before writing, read the repository guidance and record the starting revision, if any, and relevant pre-existing changes. Identify editable files or path patterns, inspect-only references, and protected paths. Explicit exclusions take precedence over broad patterns. List the required behavior and companion edits, with a check for each outcome. Preserve existing work and identify your own changes if you edit a file that already has changes.
+
+When evidence reveals a necessary edit already within the user's authority, record the path and reason before editing it. Ask before expanding into another owner's scope, an explicit exclusion, or a new user-visible obligation. Continue independent work where possible. A failing check does not expand edit authority.
+
+## Order contract and consumer changes
+
+Name the authoritative definition, its owner, derived files, and affected consumers. Follow the repository's compatibility rules. Change the owning definition first, regenerate derived files, then update affected consumers and tests as appropriate. For components that land or release independently, specify which versions must coexist and the landing order that keeps each intermediate state usable. Include existing persisted data and clients in the compatibility checks.
+
+Use `design-module-boundaries` when ownership or dependency direction needs a design decision. Use `design-programmatic-interfaces` when defining or changing the public operation. Verify affected callers through the supported entry point.
+
+## Verify the patch and behavior
+
+Include a final patch check in the implementation plan. Compare the finished patch against the recorded boundary. Account for task commits, staged and unstaged changes, new files, deletions, and both paths of renames. Resolve uncertain attribution before claiming the patch is in scope.
+
+Run repository-native behavior and architecture checks for the affected relationships, such as dependency direction, private API access, cycles, and generated-contract drift. A patch can stay within editable paths and still violate a structural rule. If a targeted check is unavailable, inspect the affected dependencies and report what remains unverified. Report the attributed paths, any justified scope changes, and the check result or evidence for each required outcome.
+
+For a layered drawing app, identify the document owner, pen and camera adapters, and public consumer tests before editing. Check that old drawings still load and retain their content. If a new client must resume editing, exercise the supported interface with the saved document ID and revision. Check the affected stroke and camera inputs, stale revision handling, and the preview's source revision. When both entry points support undo, verify that they share the same history rules.
+
+## Apply implementation guidance
+
+- Use `superpowers:using-git-worktrees` when the task calls for isolation. A worktree separates edits. Run the structural checks in that workspace as well.
+- Use the applicable language skill for implementation, package tooling, and tests, such as `writing-rust:writing-rust`, `writing-python:writing-python`, or `writing-typescript:writing-typescript`.
+- Use `writing-typescript:writing-react` for React components and hooks, and `writing-typescript:writing-app-state` for TypeScript jobs, retries, or state synchronization.
+- Use `omarchy` for end-user Omarchy configuration and `omarchy-app` for Omarchy desktop app development.
+--- END skills/work-within-a-module/SKILL.md ---
+
+--- BEGIN references/README.md ---
+---
+title: UI design and verification references
+kind: process
+status: active
+---
+
+# UI design and verification references
+
+Choose the reference by the decision you need to make.
+
+| Decision | Reference |
+| --- | --- |
+| Choose a familiar layout, control, or presentation state. | [UI patterns](ui-patterns.md) |
+| Design and test a consistent key map, focus order, or shortcut. | [Keyboard navigation](keyboard-navigation.md) |
+| Find reusable agent skills, MCP tools, or design resources. | [Agent design resources](agent-design-resources.md) |
+
+Start with the [flow design skill](../skills/design-a-user-flow/SKILL.md) for a new or changed interaction. Use the [flow verification skill](../skills/verify-user-flow/SKILL.md) to test it on the product's supported surfaces.
+--- END references/README.md ---
+
+--- BEGIN references/agent-design-resources.md ---
+---
+title: Agent-readable design references
+kind: process
+status: active
+---
+
+# Agent-readable design references
+
+Start with the project's components, examples, tokens, shipped screens, and public platform guidance. Follow the [UI patterns reference](ui-patterns.md) for platform sources. This workflow works from files and public documentation. It requires no external design editor, account, connector, or upload.
+
+| Existing project setup | Optional lookup | What it supplies |
+| --- | --- | --- |
+| Storybook | [Storybook AI and MCP documentation](https://storybook.js.org/docs/ai) | The project's real components and stories through manifests or its configured MCP server. The supported tools vary by framework. |
+| shadcn/ui | [Project-aware skill](https://ui.shadcn.com/docs/skills) and [registry MCP](https://ui.shadcn.com/docs/mcp) | Component discovery, composition rules, and examples for the project's configured registry. Use the docs for lookup when a connector is unavailable. |
+| IBM Carbon | [Carbon documentation and MCP](https://www.carbondesignsystem.com/getting-started/carbon-mcp/overview) and [Carbon Builder skill](https://www.carbondesignsystem.com/getting-started/carbon-mcp/onboarding-and-setup) | Carbon-specific components, tokens, and code. Public docs are available independently. The remote MCP requires IBMid. |
+| Web interface audit | [Vercel Web Interface Guidelines](https://github.com/vercel-labs/web-interface-guidelines/blob/main/AGENTS.md) | A browser-focused review checklist for interaction, accessibility, content, and performance. Apply only the checks relevant to the project. |
+
+Use an existing agent integration when it helps answer a project-specific question. Treat code and local tests as evidence of what the installed version does. A component catalog can inform the design. The running product gives the evidence for keyboard behavior and task completion.
+--- END references/agent-design-resources.md ---
+
+--- BEGIN references/keyboard-navigation.md ---
+---
+title: Keyboard navigation and focus consistency
+kind: process
+status: active
+---
+
+# Keyboard navigation and focus consistency
+
+Give comparable controls predictable keys and focus behavior across the product. Maintain one canonical map for app-managed shortcuts. Follow the target platform and widget conventions for standard navigation.
+
+## Document keyboard ownership and focus
+
+- Record each action's key, scope, context, precedence, repeat behavior, and discoverable label. Cover the same action across comparable views and explain any intentional differences.
+- Leave platform, browser, and assistive-technology shortcuts available. Give the focused editor its normal caret, selection, and text-entry keys. Keep app shortcuts out of input-method composition. Allow focused native controls to handle their own activation.
+- Document focus on entry, between controls, and within each composite control. Keep focus visible and distinct from selection. On the web, Tab and Shift+Tab travel between controls and arrow keys move within composites that use that convention. [WAI keyboard interface guidance](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)
+- Define where focus goes after dismissal, removal, or a layout change. Return to the opener by default. Choose a logical destination when the opener disappears or the task moves to a new control. [WAI modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
+
+## Apply local Omarchy conventions to the owner's tools
+
+For the owner's Omarchy tools, arrows move and Ctrl performs app actions. Keep bare-letter shortcuts and Super unbound. Book Workbench uses Enter to accept the focused choice. Use the target toolkit's standard behavior for controls, text entry, and accessibility.
+
+- Book Workbench maintains a single key map for its views. Its tests cover composition, caret movement, focused button activation, and key repeat. See “The full key map” in `book-workbench/docs/design-notes/2026-11-09-shell-proof-viewer.md` and the tests in `book-workbench/frontend/src/key-table.test.ts`.
+- The pdomain word, line, and page worklists share Up, Down, and Enter. The project reuses the same behavior across comparable panels. See `pdomain/pdomain-ui/src/worklist/README.md`.
+- The owner's Herdr configuration uses Ctrl+Alt with directional arrows for pane focus. See `machine-configuration-omarchy-main/herdr/config/yazi.toml`.
+
+## Test the same task across comparable views
+
+1. Start with the same kind of list in two views. Reach it through the standard focus path. Move to the next item and activate it with the same keys in both views. Assert the focus target, selection, and action separately.
+2. Open a dialog or inspector and dismiss it with the documented key. Assert that focus returns. Repeat after removing the opener or collapsing its pane, and check the specified fallback.
+3. Repeat with a text field focused and during input-method composition. Assert that typing and caret movement work, and that disallowed shortcuts do not fire. Check a held navigation key and a held destructive action against the documented repeat policy.
+4. Run the scenario in the required browser, desktop, terminal, or mobile keyboard environment. Verify shortcut conflicts and visible focus there. On touch products, exercise the supported touch path and test external keyboard navigation where the product supports it. Use the platform accessibility tools to inspect relevant roles, names, and announcements. [WCAG 2.2](https://www.w3.org/TR/WCAG22/) · [Android accessibility testing](https://developer.android.com/guide/topics/ui/accessibility/testing)
+--- END references/keyboard-navigation.md ---
+
+--- BEGIN references/ui-patterns.md ---
+---
+title: UI patterns and platform references
+kind: process
+status: active
+---
+
+# UI patterns and platform references
+
+Start with a shipped screen or component that serves the same task. Use its layout, controls, and visual tokens where they fit. If the project lacks a match, choose a familiar pattern from the target platform and record why it fits the task.
+
+## Choose a pattern by the job
+
+| Job | Pattern to consider | Decision to record |
+| --- | --- | --- |
+| Browse items and inspect one | List and detail panes | Say which pane owns selection, how it stays visible, and what opens on a narrow screen. |
+| Keep work visible while editing its properties | Inspector or side panel | Say how to open, resize, or dismiss it, what remains selected, and where focus returns. |
+| Switch among related views | Tabs or the platform's navigation control | State what each view preserves and how the selected view is indicated. |
+| Run an action or change a setting | Labeled button for an action, standard toggle for an on/off setting | Clarify the result, disabled state, and any pending feedback. |
+| Gather a decision that blocks the task | Dialog | Specify the initial focus, confirm and cancel behavior, and the return point. |
+| Show progress or a recoverable error | Inline status, progress indicator, or error summary | State what changed, which data remains, and what the user can do next. |
+
+For example, a drawing editor can put layers beside the canvas and place object properties in an inspector. At compact width, give layers or properties a dedicated view with a clear return to the same drawing and selection. Reuse the existing typography and spacing. Verify the primary action, selected item, and save or error feedback in both layouts.
+
+For owner projects that use pdomain, check its shared shell, worklists, primitives, icons, and theme tokens before adding another component. See `pdomain/pdomain-ui/README.md`.
+
+## Consult the platform reference
+
+| Surface | Where to look |
+| --- | --- |
+| Web | Use the project's design system for appearance and primitives. Use GOV.UK as an example of a documented component catalog and WAI patterns for widget semantics and keyboard behavior. [GOV.UK components](https://design-system.service.gov.uk/components/) · [WAI patterns](https://www.w3.org/WAI/ARIA/apg/patterns/) |
+| Apple desktop and mobile | Consult the Human Interface Guidelines for available screen space, sidebars, split views, and platform layout. [Apple layouts](https://developer.apple.com/design/human-interface-guidelines/layout) · [Apple split views](https://developer.apple.com/design/human-interface-guidelines/split-views) |
+| Android | Use adaptive navigation guidance to choose a compact or expanded layout. [Android layout and navigation patterns](https://developer.android.com/design/ui/mobile/guides/layout-and-content/layout-and-nav-patterns) |
+| Linux desktop | Use the product toolkit's controls and follow its interaction conventions. GNOME documents common containers and controls. Qt Quick documents native control focus behavior. [GNOME Human Interface Guidelines](https://developer.gnome.org/hig/) · [Qt Quick Controls focus management](https://doc.qt.io/qt-6/qtquickcontrols-focus.html) |
+| Windows | Use the product framework's controls. WinUI documents adaptive navigation and shows its controls in the WinUI Gallery. [Windows controls and patterns](https://learn.microsoft.com/en-us/windows/apps/design/controls/) · [WinUI NavigationView](https://learn.microsoft.com/en-us/windows/apps/design/controls/navigationview) |
+| CLI and TUI | Start with the tool's shipped commands, help, and terminal conventions. Define exit status and output for a CLI, and focus, keys, and terminal dimensions for a TUI. [Command Line Interface Guidelines](https://clig.dev/) |
+
+## Inspect the real component and flow
+
+Use existing Storybook stories or native previews to inspect component states in isolation. Run the complete flow on the supported device, browser, or terminal to check the behavior between components. [Storybook stories](https://storybook.js.org/docs/writing-stories)
+
+Check the main task with realistic content and the states it can reach. Include loading, empty, or failed states when they affect the next action. Check representative compact layouts, text scaling or zoom, focus visibility, and touch target size. Where relevant, verify accessible names, contrast, status cues that work without color, and the reduced-motion setting. Use the [keyboard navigation reference](keyboard-navigation.md) for consistent focus and activation checks. [WCAG 2.2](https://www.w3.org/TR/WCAG22/) · [W3C non-web accessibility guidance](https://www.w3.org/TR/wcag2ict/)
+--- END references/ui-patterns.md ---

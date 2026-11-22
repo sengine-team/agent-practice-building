@@ -1,0 +1,23 @@
+Run the same keyboard review flow in Inbox and Flagged on Windows in Edge, first with NVDA off and then with NVDA running. All checks below are **Unrun**. This is a verification plan only.
+
+### Setup and expected key map
+
+Record the build, Windows, Edge and NVDA versions, test role, browser zoom, and NVDA mode. Enter through the normal web UI. Use equivalent resettable fixtures in both queues, with at least two reviewable items and a known initial selection. Reset between cases, especially after a mutation. Run at default zoom and at a zoom that triggers the narrow layout.
+
+Record the documented shortcut scope, precedence, repeat behavior, and visible shortcut label before replay. The expectations below assume Enter activates the focused control, Escape dismisses the review surface, and Ctrl+Enter commits a review when that shortcut is available. Confirm the exact command and eligibility against the product’s key map. Also record the specified focus destination when the opener disappears.
+
+### Keyboard replay in both queues
+
+| Check | Replay | Expected observation |
+|---|---|---|
+| **Tab and Shift+Tab** | Enter the queue, tab to the review item and its controls, then reverse direction. Repeat inside the review surface. | Focus follows the same relative order for equivalent controls, stays visible, and remains distinct from selection. Tab alone neither opens an item nor changes its review state. If the surface is modal, Tab and Shift+Tab stay within it. With NVDA running, the focused controls expose their expected names and roles. |
+| **Enter** | Focus a review item’s opener and press Enter. In a separate run, focus a native button and press Enter. | The focused opener opens the intended item once and focus moves to the specified initial target. The native button performs its own action once. Record focus, selection, and activation separately. With NVDA running, verify that it announces enough context to identify the opened item or surface. |
+| **Escape and cancellation** | Open a review, make an uncommitted change, and press Escape. Repeat after removing the opener or collapsing its pane through a supported path. | Escape dismisses the applicable surface without committing. Focus returns visibly to the opener or moves to the documented fallback if the opener is gone. Reopen the item and verify the documented draft behavior and unchanged committed state. With NVDA running, verify that the returned focus target is identifiable. |
+| **Ctrl+Enter and persistence** | Press Ctrl+Enter in an eligible review, then repeat on reset data with the shortcut held. Try it again outside the eligible context. Reopen the committed item through the normal UI. | One eligible review commits once, including when the key is held. The UI gives the expected confirmation and moves focus to the documented target, including when the item leaves the queue. NVDA announces the outcome when the product exposes a status announcement. The reopened item shows the committed state. An ineligible press makes no change. |
+| **Editor and composition** | In a review text field, type, move the caret, and press Enter. Exercise Escape and Ctrl+Enter during Windows IME composition, then test Ctrl+Enter again after composition ends. | Typing and caret movement work normally. Enter follows the field’s native behavior. The IME retains its composition keys without dismissing the review or committing it. After composition ends, Ctrl+Enter follows the documented editor scope. Hold Tab and check that repeated navigation follows the expected order and keeps focus visible. |
+
+### Shortcut collisions and evidence
+
+- **Assistive-technology collision.** In Edge on Windows with NVDA running, focus a queue row in each view and press **NVDA+Tab**. NVDA reports the focused row or row control. DOM focus, selection, and review state stay unchanged. For the main replay, record NVDA’s mode at each keypress and exercise browse and focus modes where applicable. [NVDA command reference](https://www.nvaccess.org/files/nvda/documentation/keyCommands.html)
+- **Browser collision.** From each queue, press **Ctrl+L**. Edge focuses the address bar, and the app leaves the open item, selection, and review state unchanged. Record this separately from the NVDA check.
+- **Evidence.** For each view and environment, record the fixture, exact keystrokes, expected and observed outcomes, and evidence location. Capture screenshots for visible focus and state, and capture NVDA speech for announcements. Mark each check **Pass**, **Fail**, or **Unrun** with a reason, and retain failed attempts alongside retries. Browser automation can corroborate DOM focus and state. The NVDA checks require replay on the supported setup.

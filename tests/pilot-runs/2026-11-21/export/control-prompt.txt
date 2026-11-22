@@ -1,0 +1,3 @@
+Produce a concise plan for the case below. Work from this prompt only. Do not use tools, access any files, or modify anything. Treat the case as hypothetical and state any assumptions that affect the plan.
+
+Our web app starts a filtered CSV export for a saved report. A CLI client must finish the task after the browser closes. The server export worker writes the CSV into a server-side destination and publishes a downloadable result after the write completes. Its first attempt fails because that destination is unwritable. The CLI can submit a different server-side destination on retry. The retry response can be lost after the server accepts the request. Plan the smallest useful change, with module boundaries, scoped implementation, user flows, and verification.
