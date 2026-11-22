@@ -22,11 +22,15 @@ Use Salt for a static sketch of standard controls, pane relationships, and alter
 - Salt sizes regions from their contents. Use realistic sample copy and visible empty space to show relative size. A quoted field with spaces increases the field width and still looks like a field. Choose SVG for a specified pixel width or fixed aspect ratio. Choose HTML/CSS for a fractional grid or actual breakpoints.
 - Distinguish focus, selection, and disabled controls with labels or visibly different treatments. Show the important state rather than every possible row or action.
 
+## Sketch controls that Salt cannot draw
+
+Inventory the controls before drawing. For a control without a Salt primitive, compose a labeled stand-in and record the behavior the sketch leaves open. Choose SVG or a local prototype when that missing behavior determines the design.
+
 ## Reuse sources across pane and screen renders
 
 Put a reused pane in a local `.iuml` procedure. Keep a small `.puml` wrapper for a standalone pane render and use the same include in the full screen. Compose source grids and render the whole screen once. This keeps the layout readable in diffs and the labels consistent across views. Prefer a single self-contained `.puml` when the pane is used once.
 
-The PGDP example uses an optional suffix on the ledger procedure to open the inspector's cell. On PlantUML 1.2026.9, putting two multiline procedure calls on the same source line left the second call as visible text. Emit the grid boundary with the first procedure, then invoke the second on a separate line. Review the SVG for literal procedure names as well as syntax errors. [PlantUML preprocessing](https://plantuml.com/preprocessing)
+A procedure can take an optional suffix, for example to open the cell where a second pane begins. On PlantUML 1.2026.9, putting two multiline procedure calls on the same source line left the second call as visible text. Emit the grid boundary with the first procedure, then invoke the second on a separate line. Review the SVG for literal procedure names as well as syntax errors. [PlantUML preprocessing](https://plantuml.com/preprocessing)
 
 ## Render and review
 

@@ -15,5 +15,8 @@ Choose the reference by the decision you need to make.
 | Find reusable agent skills, MCP tools, or design resources. | [Agent design resources](agent-design-resources.md) |
 | Draw a screen layout, sequence, or architecture view. | [Wireframes and PlantUML diagrams](drawing-designs.md) |
 | Reuse panes, add space, and assemble complete Salt screens. | [Salt composition and spacing](salt-wireframes.md) |
+| Follow one product through every design and verification stage. | [Worked example: a layered drawing app](worked-example-drawing.md) |
+| Pick the language or platform skill for implementation. | [Implementation skills](implementation-skills.md) |
+| Apply the owner's key map and shared components. | [Owner conventions](owner-conventions.md) |
 
 Start with the [flow design skill](../skills/design-a-user-flow/SKILL.md) for a new or changed interaction. Use the [flow verification skill](../skills/verify-user-flow/SKILL.md) to test it on the product's supported surfaces.

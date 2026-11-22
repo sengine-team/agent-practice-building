@@ -24,13 +24,17 @@ Use `design-module-boundaries` when ownership or dependency direction needs a de
 
 Include a final patch check in the implementation plan. Compare the finished patch against the recorded boundary. Account for task commits, staged and unstaged changes, new files, deletions, and both paths of renames. Resolve uncertain attribution before claiming the patch is in scope.
 
-Run repository-native behavior and architecture checks for the affected relationships, such as dependency direction, private API access, cycles, and generated-contract drift. A patch can stay within editable paths and still violate a structural rule. If a targeted check is unavailable, inspect the affected dependencies and report what remains unverified. Report the attributed paths, any justified scope changes, and the check result or evidence for each required outcome.
+Run repository-native behavior and architecture checks for the affected relationships, such as dependency direction, private API access, cycles, and generated-contract drift. A patch can stay within editable paths and still violate a structural rule. If a targeted check is unavailable, inspect the affected dependencies and report what remains unverified.
 
-For a layered drawing app, identify the document owner, pen and camera adapters, and public consumer tests before editing. Check that old drawings still load and retain their content. If a new client must resume editing, exercise the supported interface with the saved document ID and revision. Check the affected stroke and camera inputs, stale revision handling, and the preview's source revision. When both entry points support undo, verify that they share the same history rules.
+The final report has these parts, in order:
+
+- **Boundary:** the starting revision, editable paths, inspect-only references, and protected paths.
+- **Patch check:** each changed path from task commits, staged and unstaged changes, new files, deletions, and both paths of renames, each marked inside or outside the recorded boundary.
+- **Scope changes:** the path and reason for each edit added after the boundary was set.
+- **Outcomes:** each required outcome with its check result or evidence, and any relationship left unverified.
+
+For example, in a layered drawing app identify the document owner, pen and camera adapters, and public consumer tests before editing. Check that old drawings still load and retain their content. If a new client must resume editing, exercise the supported interface with the saved document ID and revision. Check the affected stroke and camera inputs, stale revision handling, and the preview's source revision. When both entry points support undo, verify that they share the same history rules.
 
 ## Apply implementation guidance
 
-- Use `superpowers:using-git-worktrees` when the task calls for isolation. A worktree separates edits. Run the structural checks in that workspace as well.
-- Use the applicable language skill for implementation, package tooling, and tests, such as `writing-rust:writing-rust`, `writing-python:writing-python`, or `writing-typescript:writing-typescript`.
-- Use `writing-typescript:writing-react` for React components and hooks, and `writing-typescript:writing-app-state` for TypeScript jobs, retries, or state synchronization.
-- Use `omarchy` for end-user Omarchy configuration and `omarchy-app` for Omarchy desktop app development.
+Load the implementation skill for the language, package tooling, and tests from [implementation skills](references/implementation-skills.md). That list also covers isolated worktrees and Omarchy work.

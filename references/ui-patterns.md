@@ -21,7 +21,7 @@ Start with a shipped screen or component that serves the same task. Use its layo
 
 For example, a drawing editor can put layers beside the canvas and place object properties in an inspector. At compact width, give layers or properties a dedicated view with a clear return to the same drawing and selection. Reuse the existing typography and spacing. Verify the primary action, selected item, and save or error feedback in both layouts.
 
-For owner projects that use pdomain, check its shared shell, worklists, primitives, icons, and theme tokens before adding another component. See `pdomain/pdomain-ui/README.md`.
+For the owner's projects, check the shared components listed in [owner conventions](owner-conventions.md) before adding another component.
 
 ## Consult the platform reference
 

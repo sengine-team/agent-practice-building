@@ -15,13 +15,9 @@ Give comparable controls predictable keys and focus behavior across the product.
 - Document focus on entry, between controls, and within each composite control. Keep focus visible and distinct from selection. On the web, Tab and Shift+Tab travel between controls and arrow keys move within composites that use that convention. [WAI keyboard interface guidance](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)
 - Define where focus goes after dismissal, removal, or a layout change. Return to the opener by default. Choose a logical destination when the opener disappears or the task moves to a new control. [WAI modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
 
-## Apply local Omarchy conventions to the owner's tools
+## Apply the owner's conventions
 
-For the owner's Omarchy tools, arrows move and Ctrl performs app actions. Keep bare-letter shortcuts and Super unbound. Book Workbench uses Enter to accept the focused choice. Use the target toolkit's standard behavior for controls, text entry, and accessibility.
-
-- Book Workbench maintains a single key map for its views. Its tests cover composition, caret movement, focused button activation, and key repeat. See “The full key map” in `book-workbench/docs/design-notes/2026-11-09-shell-proof-viewer.md` and the tests in `book-workbench/frontend/src/key-table.test.ts`.
-- The pdomain word, line, and page worklists share Up, Down, and Enter. The project reuses the same behavior across comparable panels. See `pdomain/pdomain-ui/src/worklist/README.md`.
-- The owner's Herdr configuration uses Ctrl+Alt with directional arrows for pane focus. See `machine-configuration-omarchy-main/herdr/config/yazi.toml`.
+For the owner's Omarchy tools and projects, also follow [owner conventions](owner-conventions.md).
 
 ## Test the same task across comparable views
 

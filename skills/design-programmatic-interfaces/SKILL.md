@@ -1,6 +1,6 @@
 ---
 name: design-programmatic-interfaces
-description: Use when a human-facing application needs a supported API, CLI, library, or tool interface to inspect, edit, preview, or resume domain work, including drawings and scenes.
+description: Use when a human-facing application needs a supported API, CLI, library, or tool interface so scripts, agents, or another client can inspect, edit, preview, or resume the same domain work, such as a document, drawing, or scene.
 ---
 <!-- docgraph: ignore -->
 
@@ -17,9 +17,7 @@ Give the UI and programmatic clients the same domain operations. Choose an expos
 
 ## Drawing example
 
-A fresh drawing client starts with a document ID. It retrieves revision R, layer and object IDs, transforms, and saved camera settings. It appends a path to a layer or submits stroke positions with pressure and time when those samples affect brush behavior. Define units, origins, and transform spaces such as object-local, layer, document, or world. Let the caller set camera framing for a preview and request the image for the resulting revision. Camera changes affect artwork geometry only when the contract explicitly defines such an edit.
-
-A pen gesture in the UI commits through the same stroke operation. Verify the gesture using the normal UI and compare observable document state. Separately, give a fresh client the document ID, let it inspect, edit, and preview through the supported programmatic interface, then verify the returned revision and visible result. If undo is supported, exercise a cross-surface edit and undo. Include a stale revision test when the operation accepts a base revision.
+A fresh drawing client starts with a document ID, retrieves revision R with its layer and object IDs, and edits in a declared coordinate space. A pen gesture in the UI commits through the same stroke operation, and an edit against a stale base revision returns a conflict. The [worked example](references/worked-example-drawing.md#programmatic-interface) adds units, pressure and time samples, preview framing, and the cross-surface tests.
 
 ## Hand off the design
 
@@ -27,4 +25,4 @@ When call order, retry, or client handoff needs a picture, draw and render a Pla
 
 Leave the implementer the operation contract, state owner, caller entry points, compatibility expectations, and acceptance cases. Hand off bindings, storage, protocol wiring, and test code to the applicable implementation guidance.
 
-Use design-module-boundaries for ownership across modules and the flow skills for human task design and acceptance evidence. Apply the repository's existing language and framework skills to implementation. For example, use writing-app-state for TypeScript state ownership and synchronization, writing-react for React UI work, and writing-python or writing-rust for those languages' public bindings and tests.
+Use `design-module-boundaries` for ownership across modules, and `design-a-user-flow` and `verify-user-flow` for human task design and acceptance evidence. Load the implementation skill for the language from [implementation skills](references/implementation-skills.md).

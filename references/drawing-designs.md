@@ -11,8 +11,8 @@ Use a drawing when placement, focus, or a sequence of events is easier to review
 | --- | --- |
 | What fits on screen, and where do controls or panes go? | Start with [PlantUML Salt wireframes](salt-wireframes.md) for pane sketches and screen composites. Use plain SVG for precise placement and a local HTML/CSS prototype for responsive behavior. |
 | Where does a person or operation branch, retry, or hand off? | Use the existing `choosing-diagrams` guidance and a PlantUML activity diagram. |
-| In what order do people, clients, and services exchange messages? | Use `identifying-sequences` when available. Put the participants and messages in time order. Show responses and the branch or retry that changes the outcome. [PlantUML sequences](https://plantuml.com/sequence-diagram) |
-| Which system or module owns behavior? | Use `c4-pictures` for the relevant C4 view. Use `scanning-pictures` when the repository first needs a diagram inventory. |
+| In what order do people, clients, and services exchange messages? | Use the existing `choosing-diagrams` guidance and a PlantUML sequence diagram. Put the participants and messages in time order. Show responses and the branch or retry that changes the outcome. [PlantUML sequences](https://plantuml.com/sequence-diagram) |
+| Which system or module owns behavior? | Use `c4-pictures` for the relevant C4 view, including when the repository first needs an inventory of its existing pictures. |
 
 ## Draw a wireframe the implementer can use
 
