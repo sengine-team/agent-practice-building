@@ -26,7 +26,7 @@ Once those signals reach a score of 3, it marks the module due for a refactor.
   - One `rules/sgconfig.yml` lists every rule folder under `ruleDirs`. Later plans append their folders to that list.
   - A fast source named `astgrep` scans once per `check`, over source and test files, and fills `SharedInputs.matches`. Every consumer filters the matches by rule-id prefix, and none of them scans again.
   - `GROWTH_CHECK_ASTGREP` overrides the tool.
-  - A starting point for the rules is in `/mnt/work/projects/agentic-building/research_notes/Growth checks/ast-trial/rules/`.
+  - A starting point for the rules is in `/mnt/work/projects/agentic-building/research_notes/growth-checks/ast-trial/rules/`.
 - **Sources and sections.** These follow plan 1 Task 7.
   - Plan 3 registers three sources:
     - `astgrep`, fast;
@@ -233,7 +233,7 @@ Once those signals reach a score of 3, it marks the module due for a refactor.
 ### Task 7: Pilot on the copies from plan 1
 
 **Files:**
-- Modify: `/mnt/work/projects/agentic-building/research_notes/Growth checks/pilot.md`
+- Modify: `/mnt/work/projects/agentic-building/research_notes/growth-checks/pilot.md`
 
 - [ ] **Step 1: Run the scope checks on each pilot clone.** Use the clones at `/mnt/scratch/growth-checks-pilot/` and run `growth-check init` again in each.
 - [ ] **Step 2: Check the book-workbench results.** The flat `art`, `editorial`, `proofs` and `production` folders should show prefix groups, matching the 31, 28, 25 and 22 top-level files the refactor session reported. If they don't, record why.

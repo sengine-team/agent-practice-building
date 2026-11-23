@@ -1,1 +1,1 @@
-include = ["*.md", "docs/**/*.md", "references/**/*.md"]
+include = ["*.md", "docs/**/*.md", "references/**/*.md", "research_notes/**/*.md", "reports/**/*.md", "handoffs/**/*.md"]

@@ -2,7 +2,7 @@
 
 Do not add a new verify skill. The check worth having is a hook that restarts a command the repo already documents, and that the change cannot rewrite. A skill the model must remember is only a habit. A longer instruction file is not the missing piece.
 
-Three read-only passes looked at book and text repos, image repos, and the agent and desktop repos. The notes are [skills-books.md](/mnt/work/projects/agentic-building/research_notes/Agent%20verification%20patterns/skills-books.md), [skills-images.md](/mnt/work/projects/agentic-building/research_notes/Agent%20verification%20patterns/skills-images.md), and [skills-agent-desktop.md](/mnt/work/projects/agentic-building/research_notes/Agent%20verification%20patterns/skills-agent-desktop.md). No repo was edited. Four of the named commands were confirmed in the trees on 17 November 2026: `just validate-corpus-examples` in se-llm, `just gate` in outlook-cli, a `check` recipe in herdr's justfile, and the image-browser README gate of `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test`. The other commands below are as those notes recorded them.
+Three read-only passes looked at book and text repos, image repos, and the agent and desktop repos. The notes are [skills-books.md](../research_notes/agent-verification-patterns/skills-books.md), [skills-images.md](../research_notes/agent-verification-patterns/skills-images.md), and [skills-agent-desktop.md](../research_notes/agent-verification-patterns/skills-agent-desktop.md). No repo was edited. Four of the named commands were confirmed in the trees on 17 November 2026: `just validate-corpus-examples` in se-llm, `just gate` in outlook-cli, a `check` recipe in herdr's justfile, and the image-browser README gate of `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test`. The other commands below are as those notes recorded them.
 
 ## Book and text repos
 
@@ -53,4 +53,4 @@ No `REVIEW.md` was found in these nine trees. Where `AGENTS.md`, `CLAUDE.md`, or
 
 The hook can force a command. It cannot supply the three rules the research left open: what a live app run may touch, what false-positive rate promotes a gate, and how a bypass that looks like a pass is audited. It also cannot turn `image-review` into an oracle, and it cannot review a rules file that the same commit is allowed to edit.
 
-The operational fills proposed for those holes are in [gaps-operations.md](/mnt/work/projects/agentic-building/research_notes/Agent%20verification%20patterns/gaps-operations.md). They are local choices. No source sets the 60-second smoke limit, the monthly prune, or the scoring band in that note.
+The operational fills proposed for those holes are in [gaps-operations.md](../research_notes/agent-verification-patterns/gaps-operations.md). They are local choices. No source sets the 60-second smoke limit, the monthly prune, or the scoring band in that note.

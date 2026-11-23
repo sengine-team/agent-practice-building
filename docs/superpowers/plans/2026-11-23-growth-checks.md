@@ -202,7 +202,7 @@ def test_missing_file_is_config_error(tmp_path):
 
 ### Task 5: The import graph between modules, from grimp and dependency-cruiser
 
-This task writes no parser. It reads the graph that grimp builds for Python and that dependency-cruiser builds for TypeScript. Trial timings are in `research_notes/Growth checks/existing-tools-and-skills.md`: 0.06 s and about 3 s on book-workbench.
+This task writes no parser. It reads the graph that grimp builds for Python and that dependency-cruiser builds for TypeScript. Trial timings are in [research_notes/growth-checks/existing-tools-and-skills.md](../../../research_notes/growth-checks/existing-tools-and-skills.md): 0.06 s and about 3 s on book-workbench.
 
 **Files:**
 - Create: `scripts/growth_check/graph.py`
@@ -450,11 +450,11 @@ def test_baseline_roundtrip_is_sorted_and_stable(tmp_path): ...
 ### Task 10: Pilot on copies of book-workbench and omarchy-auth-prompts
 
 **Files:**
-- Create: `/mnt/work/projects/agentic-building/research_notes/Growth checks/pilot.md`
+- Create: `/mnt/work/projects/agentic-building/research_notes/growth-checks/pilot.md`
 
 - [ ] **Step 1: Make throwaway clones.** Run `git clone --local` of each repo into `/mnt/scratch/growth-checks-pilot/<repo>`, and write a `.expires` file in each, dated 7 days ahead.
 - [ ] **Step 2: Measure each clone.** In each clone, run `growth-check init` and then `growth-check check`. Record the runtime of each source, the modules `init` chose, and the findings.
-- [ ] **Step 3: Check against the baseline.** Compare the counts with `/mnt/work/projects/agentic-building/research_notes/Growth checks/baseline.md`. Functions over 15 should fall between the >10 and >20 baseline counts. Duplication pairs should include the largest clone listed there.
+- [ ] **Step 3: Check against the baseline.** Compare the counts with `/mnt/work/projects/agentic-building/research_notes/growth-checks/baseline.md`. Functions over 15 should fall between the >10 and >20 baseline counts. Duplication pairs should include the largest clone listed there.
 - [ ] **Step 4: Test a regression.** In the book-workbench clone, add a copy of a 20-line function under a different name. Confirm `check` reports one `function` FAIL and one `clone` FAIL. Then revert the change.
 - [ ] **Step 5: Write `pilot.md`.** Lead with whether the numbers match, then list the runtimes and the module budgets `init` proposed, which are for the owner to set. Commit it in agentic-building with the message `Record the growth-checks pilot on copies`.
 - [ ] **Step 6: Wait for the owner.** Do not add `growth.toml` or the marker to the real repos. Report to the owner and wait for their budgets and their go-ahead.

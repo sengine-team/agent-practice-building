@@ -168,7 +168,7 @@ reason = "Title folders hold text, notes, art and fonts; old proofs go elsewhere
 ### Task 5: Pilot on copies
 
 **Files:**
-- Modify: `/mnt/work/projects/agentic-building/research_notes/Growth checks/pilot.md`
+- Modify: `/mnt/work/projects/agentic-building/research_notes/growth-checks/pilot.md`
 
 - [ ] **Step 1: Run the diff check.** In the book-workbench pilot clone, run `growth-check check` with a `base` set, and record the diff-size result.
 - [ ] **Step 2: Add a bytes budget on a copied title.**

@@ -54,5 +54,5 @@ These were cut from the plan:
 
 ## Research
 
-- `research_notes/Growth checks/qlty-cleanroom-spec.md`
-- `research_notes/Growth checks/code-smells-naming-comments-ai.md`
+- [research_notes/growth-checks/qlty-cleanroom-spec.md](../../../../research_notes/growth-checks/qlty-cleanroom-spec.md)
+- [research_notes/growth-checks/code-smells-naming-comments-ai.md](../../../../research_notes/growth-checks/code-smells-naming-comments-ai.md)

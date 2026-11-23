@@ -116,7 +116,7 @@ This task ships nothing. Its job is to settle the facts the later tasks depend o
 **Files:**
 - Create: `/mnt/scratch/agent-runs-probe/log_hook.py`. It appends each hook's stdin to `events.jsonl`. When `PROBE_DENY` names the tool, it prints the deny JSON.
 - Create: `marketplace/plugins/agent-runs/tests/fixtures/<host>-<case>.json`
-- Create: `/mnt/work/projects/agentic-building/research_notes/Growth checks/host-hook-probe.md`
+- Create: `/mnt/work/projects/agentic-building/research_notes/growth-checks/host-hook-probe.md`
 
 - [ ] **Step 1: Set up the probe repo.**
   - Create `/mnt/scratch/agent-runs-probe/repo`.
@@ -320,7 +320,7 @@ def test_fourth_full_reread_of_big_file_logs_would_pause(): ...
 ### Task 7: Prove it on each host with short limits
 
 **Files:**
-- Create: `/mnt/work/projects/agentic-building/research_notes/Growth checks/agent-runs-proof.md`
+- Create: `/mnt/work/projects/agentic-building/research_notes/growth-checks/agent-runs-proof.md`
 
 - [ ] **Step 1: Set up.** Reuse the Task 1 probe repo. Set the scratch XDG folders. Set `stuck_minutes=2` and the undeclared pause to 3 minutes.
 - [ ] **Step 2: Test on each host.** Run these four checks:

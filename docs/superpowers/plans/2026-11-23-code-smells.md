@@ -31,8 +31,8 @@
 
 **Inputs the implementer may read:**
 
-- `research_notes/Growth checks/qlty-cleanroom-spec.md`
-- `research_notes/Growth checks/code-smells-naming-comments-ai.md`
+- [research_notes/growth-checks/qlty-cleanroom-spec.md](../../../research_notes/growth-checks/qlty-cleanroom-spec.md)
+- [research_notes/growth-checks/code-smells-naming-comments-ai.md](../../../research_notes/growth-checks/code-smells-naming-comments-ai.md)
 
 This is a clean-room task. Do not open qlty's source, AntiSlop, sloppylint or agent-slop-lint. Write every rule from these two notes.
 
@@ -223,7 +223,7 @@ This is a clean-room task. Do not open qlty's source, AntiSlop, sloppylint or ag
 
 **Files:**
 - Modify: `measure.py`, `compare.py`, `baseline.py` and `report.py`. Register the sources `smells-python` (fast), `smells-astgrep` (fast) and `smells-ts` (full). Each returns `smell-<id>` sections. `report.py` appends the catalogue's `fix` to each smell finding. Plan 1's generic ratchet does everything else.
-- Modify: `/mnt/work/projects/agentic-building/research_notes/Growth checks/pilot.md`
+- Modify: `/mnt/work/projects/agentic-building/research_notes/growth-checks/pilot.md`
 - Test: `tests/test_smells_compare.py`
 
 - [ ] **Step 1: Write the failing tests.**

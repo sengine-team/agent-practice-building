@@ -204,7 +204,7 @@
 
 **Files:**
 - Create: `skills/clean-room/SKILL.md`. Its description is: "Use when a needed library's license rules out copying or vendoring, or when building from another project's documentation."
-- Create: `/mnt/work/projects/agentic-building/research_notes/Growth checks/qlty-cleanroom-check.md`
+- Create: `/mnt/work/projects/agentic-building/research_notes/growth-checks/qlty-cleanroom-check.md`
 
 - [ ] **Step 1: Write the skill.** It follows the readability rule and covers four steps:
   1. A spec-writer agent reads documentation and observed behaviour only, and records every URL it read.

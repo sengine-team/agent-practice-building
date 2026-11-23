@@ -1,6 +1,6 @@
 # Review gates and grading the grader
 
-Read on 2026-11-17. The 2026-11-16 Claude Code verification post is already summarized in [/mnt/work/projects/agentic-building/research_notes/Agent verification patterns/claude-code-verification-learnings.md](/mnt/work/projects/agentic-building/research_notes/Agent%20verification%20patterns/claude-code-verification-learnings.md). This note checks those process claims against later docs and the 2026-10-15 code-review post, then adds Codex, Cursor, GitHub, and independent measurements. Vendor numbers are labeled as vendor numbers. A number is included only when the source states it.
+Read on 2026-11-17. The 2026-11-16 Claude Code verification post is already summarized in [/mnt/work/projects/agentic-building/research_notes/agent-verification-patterns/claude-code-verification-learnings.md](claude-code-verification-learnings.md). This note checks those process claims against later docs and the 2026-10-15 code-review post, then adds Codex, Cursor, GitHub, and independent measurements. Vendor numbers are labeled as vendor numbers. A number is included only when the source states it.
 
 ## What published processes stop a change from modifying the check that judges it?
 

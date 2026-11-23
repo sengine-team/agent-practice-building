@@ -46,5 +46,5 @@ These were cut from the plan:
 
 ## Research
 
-- `research_notes/Growth checks/modules-packages-reuse.md`
-- `research_notes/Growth checks/crossrepo-scan.md`
+- [research_notes/growth-checks/modules-packages-reuse.md](../../../../research_notes/growth-checks/modules-packages-reuse.md)
+- [research_notes/growth-checks/crossrepo-scan.md](../../../../research_notes/growth-checks/crossrepo-scan.md)

@@ -50,5 +50,5 @@ Every skill is pressure-tested before and after, following superpowers:writing-s
 
 ## Research
 
-- `research_notes/Growth checks/existing-tools-and-skills.md`: Spec Kit, Matt Pocock's skills, and the evidence on prohibitions.
-- `research_notes/Growth checks/runs-lifecycles-parallel.md`: AI-DLC and ExecPlans.
+- [research_notes/growth-checks/existing-tools-and-skills.md](../../../../research_notes/growth-checks/existing-tools-and-skills.md): Spec Kit, Matt Pocock's skills, and the evidence on prohibitions.
+- [research_notes/growth-checks/runs-lifecycles-parallel.md](../../../../research_notes/growth-checks/runs-lifecycles-parallel.md): AI-DLC and ExecPlans.

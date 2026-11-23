@@ -44,4 +44,4 @@ It also shows the work-budget test pattern, which would have caught the preview 
 
 ## Research
 
-`research_notes/Growth checks/readability-and-performance.md`
+[research_notes/growth-checks/readability-and-performance.md](../../../../research_notes/growth-checks/readability-and-performance.md)

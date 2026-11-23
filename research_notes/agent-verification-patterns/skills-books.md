@@ -10,7 +10,7 @@ Do not recreate these installed skills. Name them as the procedure a hook or a g
 
 - `writing-python` already resolves a project's lint, type, and test commands. Its Stop hook does not block.
 - `writing-docs` (`write-readably`, `edit-for-readability`) is for reader-facing prose, not a code oracle.
-- `se-llm-production`, `se-llm-e2e-proof`, and `se-llm-proof-judgment` live in [/mnt/work/projects/se-llm/agent-skills](/mnt/work/projects/se-llm/agent-skills) and are linked from `/home/ntw/.agents/skills/`.
+- `se-llm-production`, `se-llm-e2e-proof`, and `se-llm-proof-judgment` live in `/mnt/work/projects/se-llm/agent-skills` and are linked from `/home/ntw/.agents/skills/`.
 - `post-process-book` and its phase skills, including `post-process-book-checks` and `post-process-book-submit`, are installed under `/home/ntw/.grok/skills/`.
 - The `outlook` skill is linked from `/home/ntw/.agents/skills/outlook` to the installed package. It is not a copy of the tests.
 
@@ -18,12 +18,12 @@ None of the seven repos has a `.claude/skills` or `.agents/skills` directory. `s
 
 ## se-llm
 
-[/mnt/work/projects/se-llm](/mnt/work/projects/se-llm) documents the gate in [README.md](/mnt/work/projects/se-llm/README.md), [CLAUDE.md](/mnt/work/projects/se-llm/CLAUDE.md), and [justfile](/mnt/work/projects/se-llm/justfile). There is no `AGENTS.md`. `just ci` builds the runtime, then runs ruff, basedpyright, gitleaks, markdownlint, pytest, and `just validate-corpus`. `just test` is `uv run pytest -m "not real_runner"`. Pytest addopts include branch coverage, and [pyproject.toml](/mnt/work/projects/se-llm/pyproject.toml) sets `fail_under = 86`. The marker text says `real_runner` tests are excluded from both `just test` and `just ci`.
+`/mnt/work/projects/se-llm` documents the gate in README.md (`/mnt/work/projects/se-llm/README.md`), CLAUDE.md (`/mnt/work/projects/se-llm/CLAUDE.md`), and justfile (`/mnt/work/projects/se-llm/justfile`). There is no `AGENTS.md`. `just ci` builds the runtime, then runs ruff, basedpyright, gitleaks, markdownlint, pytest, and `just validate-corpus`. `just test` is `uv run pytest -m "not real_runner"`. Pytest addopts include branch coverage, and pyproject.toml (`/mnt/work/projects/se-llm/pyproject.toml`) sets `fail_under = 86`. The marker text says `real_runner` tests are excluded from both `just test` and `just ci`.
 
 ### Corpus examples against the book checkouts
 
 - Repo path: `/mnt/work/projects/se-llm`
-- Oracle: `just validate-corpus-examples` ([justfile](/mnt/work/projects/se-llm/justfile) recipe `validate-corpus-examples`, script [authoring/scripts/validate_corpus_examples.py](/mnt/work/projects/se-llm/authoring/scripts/validate_corpus_examples.py)). `just ci` does not run it.
+- Oracle: `just validate-corpus-examples` (justfile (`/mnt/work/projects/se-llm/justfile`) recipe `validate-corpus-examples`, script authoring/scripts/validate_corpus_examples.py (`/mnt/work/projects/se-llm/authoring/scripts/validate_corpus_examples.py`)). `just ci` does not run it.
 - Name and the one check: hook `se-llm-corpus-examples`. Run that recipe with no `--fix-lines`, `--fix-content`, or `--repair`.
 - Hook, not a skill. The corpus directory is outside the change only if the hook refuses to edit it. A skill can skip the run.
 - Must not edit: `authoring/corpus/books` or `$SE_CORPUS_DIR`, the tests, or `CLAUDE.md`. The script's own text says `--fix-content` and `--repair` rewrite snippets in place. Do not pass those flags.
@@ -32,7 +32,7 @@ None of the seven repos has a `.claude/skills` or `.agents/skills` directory. `s
 ### Finished-book diff, already a skill
 
 - Repo path: `/mnt/work/projects/se-llm`
-- Oracle: the compare command printed in [agent-skills/se-llm-e2e-proof/SKILL.md](/mnt/work/projects/se-llm/agent-skills/se-llm-e2e-proof/SKILL.md): `compare_markup.py` under `/mnt/work/projects/se-llm-proof/e2e/`, finished book first. That script is outside the seven roots and was not opened. `se-llm prepare-book package` then runs `se build --check`; the runbook says every message blocks except EPUBCheck RSC-005 on the contents `nav`, and warning codes do not block.
+- Oracle: the compare command printed in agent-skills/se-llm-e2e-proof/SKILL.md (`/mnt/work/projects/se-llm/agent-skills/se-llm-e2e-proof/SKILL.md`): `compare_markup.py` under `/mnt/work/projects/se-llm-proof/e2e/`, finished book first. That script is outside the seven roots and was not opened. `se-llm prepare-book package` then runs `se build --check`; the runbook says every message blocks except EPUBCheck RSC-005 on the contents `nav`, and warning codes do not block.
 - Name and the one check: a finish hook or a goal that restarts `se-llm-e2e-proof`'s compare against the read-only finished book. Do not write a second proof skill. `se-llm-proof-judgment` stays the reader of that diff. The judgment skill documents no sample that was broken on purpose, so it is not this oracle.
 - Hook or goal, because the three se-llm skills are habits until something restarts them. `se-llm-production` already stops for a person. That stop is not a checker.
 - Must not edit: the finished Standard Ebooks book, `compare_markup.py`, `show-mismatches.py`, the tests, or the three skill files.
@@ -40,18 +40,18 @@ None of the seven repos has a `.claude/skills` or `.agents/skills` directory. `s
 
 ## book-workbench
 
-[/mnt/work/projects/book-workbench](/mnt/work/projects/book-workbench) has no justfile. [AGENTS.md](/mnt/work/projects/book-workbench/AGENTS.md) points at [python-conventions.toml](/mnt/work/projects/book-workbench/python-conventions.toml) and at `frontend/package.json`. [CLAUDE.md](/mnt/work/projects/book-workbench/CLAUDE.md) is a symlink to `AGENTS.md`. `.claude/agents/` holds `python-implementer.md` and `python-reviewer.md`, which are the writing-python roles, not a verify skill.
+`/mnt/work/projects/book-workbench` has no justfile. AGENTS.md (`/mnt/work/projects/book-workbench/AGENTS.md`) points at python-conventions.toml (`/mnt/work/projects/book-workbench/python-conventions.toml`) and at `frontend/package.json`. CLAUDE.md (`/mnt/work/projects/book-workbench/CLAUDE.md`) is a symlink to `AGENTS.md`. `.claude/agents/` holds `python-implementer.md` and `python-reviewer.md`, which are the writing-python roles, not a verify skill.
 
 The toml gate is `uv run ruff check src tests`, `uv run ruff format --check src tests`, `uv run basedpyright src tests`, and `uv run pytest tests -q`. Those lines omit `env -u UV_PROJECT_ENVIRONMENT`. `AGENTS.md` says a bare `uv` in a shell that exports the engine environment installs this repo into the engine's virtualenv. A hook has to use the `env -u` form.
 
-[frontend/.ts-conventions.md](/mnt/work/projects/book-workbench/frontend/.ts-conventions.md) says the frontend gate is `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build`. `package.json` maps `test` to `vitest run` and `typecheck` to `tsc -b`. The README's Chromium smoke of Anne is a past result, not a script. Do not rank it above `npm run test`.
+frontend/.ts-conventions.md (`/mnt/work/projects/book-workbench/frontend/.ts-conventions.md`) says the frontend gate is `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build`. `package.json` maps `test` to `vitest run` and `typecheck` to `tsc -b`. The README's Chromium smoke of Anne is a past result, not a script. Do not rank it above `npm run test`.
 
 `writing-python` will take the toml gate and will not run the npm scripts.
 
 ### Backend gate, including the checked-in proof records
 
 - Repo path: `/mnt/work/projects/book-workbench`
-- Oracle: `env -u UV_PROJECT_ENVIRONMENT uv run pytest tests -q`, which is the toml test command with the environment guard from `AGENTS.md`. [tests/test_proof_record_identity.py](/mnt/work/projects/book-workbench/tests/test_proof_record_identity.py) compares bytes with [tests/golden/proof_job_record.json](/mnt/work/projects/book-workbench/tests/golden/proof_job_record.json) and [tests/golden/proof_import_descriptor.json](/mnt/work/projects/book-workbench/tests/golden/proof_import_descriptor.json).
+- Oracle: `env -u UV_PROJECT_ENVIRONMENT uv run pytest tests -q`, which is the toml test command with the environment guard from `AGENTS.md`. tests/test_proof_record_identity.py (`/mnt/work/projects/book-workbench/tests/test_proof_record_identity.py`) compares bytes with tests/golden/proof_job_record.json (`/mnt/work/projects/book-workbench/tests/golden/proof_job_record.json`) and tests/golden/proof_import_descriptor.json (`/mnt/work/projects/book-workbench/tests/golden/proof_import_descriptor.json`).
 - Name and the one check: hook `book-workbench-pytest`. Run that pytest command, and fail the turn on a non-zero exit.
 - Hook. `writing-python` already tells the agent to run this gate, and its Stop hook does not block.
 - Must not edit: `tests/`, `tests/golden/`, `python-conventions.toml`, or `AGENTS.md`.
@@ -60,7 +60,7 @@ The toml gate is `uv run ruff check src tests`, `uv run ruff format --check src 
 ### Frontend unit suite
 
 - Repo path: `/mnt/work/projects/book-workbench`
-- Oracle: `npm run test` in [frontend/package.json](/mnt/work/projects/book-workbench/frontend/package.json) (`vitest run`). No separate browser command is written down.
+- Oracle: `npm run test` in frontend/package.json (`/mnt/work/projects/book-workbench/frontend/package.json`) (`vitest run`). No separate browser command is written down.
 - Name and the one check: hook `book-workbench-vitest`. From `frontend/`, run `npm run test`.
 - Hook, for the same reason as the pytest hook. The typecheck is a second command (`npm run typecheck`); this proposal forces the test script only.
 - Must not edit: `frontend/src` tests, `frontend/package.json` scripts, or `.ts-conventions.md`.
@@ -68,11 +68,11 @@ The toml gate is `uv run ruff check src tests`, `uv run ruff format --check src 
 
 ## series-engine
 
-[/mnt/work/projects/series-engine](/mnt/work/projects/series-engine) has no README. [CLAUDE.md](/mnt/work/projects/series-engine/CLAUDE.md) is a symlink to [AGENTS.md](/mnt/work/projects/series-engine/AGENTS.md). [.python-conventions.md](/mnt/work/projects/series-engine/.python-conventions.md) is still the unsubstituted template, so it is not a gate. The recipes are in [justfile](/mnt/work/projects/series-engine/justfile).
+`/mnt/work/projects/series-engine` has no README. CLAUDE.md (`/mnt/work/projects/series-engine/CLAUDE.md`) is a symlink to AGENTS.md (`/mnt/work/projects/series-engine/AGENTS.md`). .python-conventions.md (`/mnt/work/projects/series-engine/.python-conventions.md`) is still the unsubstituted template, so it is not a gate. The recipes are in justfile (`/mnt/work/projects/series-engine/justfile`).
 
 The summary in `AGENTS.md` and the recipes disagree, as read on this date. The summary says `just test` is `uv run pytest -n auto`, and that `just ci` is lint, typecheck, se-check, and test. The `test` recipe runs `uv run pytest -n 8` with `-m "not network and not slow and not integration and not nlp"`. The `ci` recipe is `lint typecheck se-check test-all`. `test-all` drops only `@network`. `just gate` runs lint, typecheck, `test`, then `test-slow`, and writes a stamp. `just se-check` checks that `se` is the pinned version. `just lint-fix` rewrites the tree. `AGENTS.md` says that rewrite broke the pin in `tests/golden/mcp_symbol_surface.json`. There is no just recipe named `epubcheck`.
 
-`skills/build-book/SKILL.md` says `epubcheck` is the EPUB validation gate and that a missing tool records `missing_dependency` instead of failing. [series_engine/epubcheck_runner.py](/mnt/work/projects/series-engine/series_engine/epubcheck_runner.py) says it runs the EPUBCheck jar bundled in the pinned `se` install. This note did not read `build_epub`.
+`skills/build-book/SKILL.md` says `epubcheck` is the EPUB validation gate and that a missing tool records `missing_dependency` instead of failing. series_engine/epubcheck_runner.py (`/mnt/work/projects/series-engine/series_engine/epubcheck_runner.py`) says it runs the EPUBCheck jar bundled in the pinned `se` install. This note did not read `build_epub`.
 
 ### Fast suite, without rewriting goldens
 
@@ -86,7 +86,7 @@ The summary in `AGENTS.md` and the recipes disagree, as read on this date. The s
 ### EPUBCheck on a built book
 
 - Repo path: `/mnt/work/projects/series-engine`
-- Oracle: the `epubcheck` step described in [skills/build-book/SKILL.md](/mnt/work/projects/series-engine/skills/build-book/SKILL.md). The runner module points at the jar inside the pinned `se` install, not at [/mnt/work/projects/epubcheck](/mnt/work/projects/epubcheck). No just recipe for that jar was found.
+- Oracle: the `epubcheck` step described in skills/build-book/SKILL.md (`/mnt/work/projects/series-engine/skills/build-book/SKILL.md`). The runner module points at the jar inside the pinned `se` install, not at `/mnt/work/projects/epubcheck`. No just recipe for that jar was found.
 - Name and the one check: toolset `pinned-se-epubcheck`. When `build-book` reaches the EPUB, require the checker's exit status. A missing binary is a failed check, not the `missing_dependency` warning the skill records today.
 - Hook or goal on the existing `build-book` skill. Do not write another production skill. The skill text is a habit, and today it tells the agent that a missing tool still degrades.
 - Must not edit: `skills/build-book/SKILL.md`, the pinned `se` tree, or the epubcheck jar, in order to turn a finding into a warning.
@@ -96,7 +96,7 @@ The summary in `AGENTS.md` and the recipes disagree, as read on this date. The s
 
 ## prose-metrics
 
-[/mnt/work/projects/prose-metrics](/mnt/work/projects/prose-metrics) has no justfile and no skills directory. [README.md](/mnt/work/projects/prose-metrics/README.md) and [AGENTS.md](/mnt/work/projects/prose-metrics/AGENTS.md) say to run targeted pytest only, because a shared 8 GB GPU can run out of memory. They name three commands: `uv run pytest tests/test_artifacts.py`, `uv run pytest tests/metrics/register -q`, and `uv run pytest tests/parity -q`. The parity line skips cleanly when series-engine cannot be imported. Lint is `uv run ruff check` and `uv run ruff format`. The format command, as written, rewrites files, so it is not a read-only oracle. Types are `uv run basedpyright`. `hypothesis` is a dev dependency, and `tests/test_artifacts_property.py` is on disk. Neither file is a documented command, so this note does not propose that path.
+`/mnt/work/projects/prose-metrics` has no justfile and no skills directory. README.md (`/mnt/work/projects/prose-metrics/README.md`) and AGENTS.md (`/mnt/work/projects/prose-metrics/AGENTS.md`) say to run targeted pytest only, because a shared 8 GB GPU can run out of memory. They name three commands: `uv run pytest tests/test_artifacts.py`, `uv run pytest tests/metrics/register -q`, and `uv run pytest tests/parity -q`. The parity line skips cleanly when series-engine cannot be imported. Lint is `uv run ruff check` and `uv run ruff format`. The format command, as written, rewrites files, so it is not a read-only oracle. Types are `uv run basedpyright`. `hypothesis` is a dev dependency, and `tests/test_artifacts_property.py` is on disk. Neither file is a documented command, so this note does not propose that path.
 
 ### Parity against series-engine
 
@@ -118,7 +118,7 @@ The summary in `AGENTS.md` and the recipes disagree, as read on this date. The s
 
 ## epubcheck
 
-[/mnt/work/projects/epubcheck](/mnt/work/projects/epubcheck) is the W3C checker. No `AGENTS.md`, no skill directory, and no justfile were found. [README.md](/mnt/work/projects/epubcheck/README.md) says `mvn clean install` builds and runs the tests. [pom.xml](/mnt/work/projects/epubcheck/pom.xml) binds Surefire to the test phase and Failsafe to integration-test and verify, so that lifecycle runs both. [CONTRIBUTING.md](/mnt/work/projects/epubcheck/CONTRIBUTING.md) points at the wiki and does not add a local command. [src/test/resources/cli/cli.feature](/mnt/work/projects/epubcheck/src/test/resources/cli/cli.feature) asserts the CLI's return code and stdout. The website script `npm test` in [website/package.json](/mnt/work/projects/epubcheck/website/package.json) is `echo run tests`. That is not a suite.
+`/mnt/work/projects/epubcheck` is the W3C checker. No `AGENTS.md`, no skill directory, and no justfile were found. README.md (`/mnt/work/projects/epubcheck/README.md`) says `mvn clean install` builds and runs the tests. pom.xml (`/mnt/work/projects/epubcheck/pom.xml`) binds Surefire to the test phase and Failsafe to integration-test and verify, so that lifecycle runs both. CONTRIBUTING.md (`/mnt/work/projects/epubcheck/CONTRIBUTING.md`) points at the wiki and does not add a local command. src/test/resources/cli/cli.feature (`/mnt/work/projects/epubcheck/src/test/resources/cli/cli.feature`) asserts the CLI's return code and stdout. The website script `npm test` in website/package.json (`/mnt/work/projects/epubcheck/website/package.json`) is `echo run tests`. That is not a suite.
 
 - Repo path: `/mnt/work/projects/epubcheck`
 - Oracle: `mvn clean install`, as the README writes it.
@@ -129,7 +129,7 @@ The summary in `AGENTS.md` and the recipes disagree, as read on this date. The s
 
 ## pgdp-work
 
-[/mnt/work/projects/pgdp-work](/mnt/work/projects/pgdp-work) contains a README and no other project docs. No `AGENTS.md`, justfile, Makefile, pytest config, or test command was found. The README says this repo is a dev container and that the books live in the peer bind `/workspaces/pgdp`. That path is outside the allowed roots and was not opened.
+`/mnt/work/projects/pgdp-work` contains a README and no other project docs. No `AGENTS.md`, justfile, Makefile, pytest config, or test command was found. The README says this repo is a dev container and that the books live in the peer bind `/workspaces/pgdp`. That path is outside the allowed roots and was not opened.
 
 The checks already have skills. Do not recreate them.
 
@@ -142,13 +142,13 @@ The checks already have skills. Do not recreate them.
 
 ## outlook-cli
 
-[/mnt/work/projects/outlook-cli](/mnt/work/projects/outlook-cli) is not a book repo. It is on the list because agents use it for mail text. No skill directory is in the repo. [README.md](/mnt/work/projects/outlook-cli/README.md) and [justfile](/mnt/work/projects/outlook-cli/justfile) say `just gate` runs ruff check, ruff format check, strict basedpyright, and pytest, and `just test` is pytest alone. The README says no test calls the network, Graph tests use `httpx.MockTransport`, and a fixture blocks real sockets. It also says the tool checks the approval hash, not who approved it, and that the write log is not tamper-proof.
+`/mnt/work/projects/outlook-cli` is not a book repo. It is on the list because agents use it for mail text. No skill directory is in the repo. README.md (`/mnt/work/projects/outlook-cli/README.md`) and justfile (`/mnt/work/projects/outlook-cli/justfile`) say `just gate` runs ruff check, ruff format check, strict basedpyright, and pytest, and `just test` is pytest alone. The README says no test calls the network, Graph tests use `httpx.MockTransport`, and a fixture blocks real sockets. It also says the tool checks the approval hash, not who approved it, and that the write log is not tamper-proof.
 
 - Repo path: `/mnt/work/projects/outlook-cli`
 - Oracle: `just gate`.
 - Name and the one check: hook `outlook-just-gate`. Run `just gate` after a code change. The installed `outlook` skill stays the way to call the CLI. Do not add a second mail skill.
 - Hook. The skill tells the agent how to plan and apply. It does not re-run the suite.
-- Must not edit: `tests/`, [docs/architecture/gate-test-map.md](/mnt/work/projects/outlook-cli/docs/architecture/gate-test-map.md), or the installed skill, in order to weaken a refusal.
+- Must not edit: `tests/`, docs/architecture/gate-test-map.md (`/mnt/work/projects/outlook-cli/docs/architecture/gate-test-map.md`), or the installed skill, in order to weaken a refusal.
 - Gap: a green gate never contacts Graph. The README says an agent running as the same user can pass `--approved-hash` for its own plan, and a new proposal is a new hash, so the suite does not stop a repeated send.
 
 ## What was not found

@@ -6,7 +6,7 @@ Measured on 2026-11-23 by a subagent on three trees. Each tree was a mirror of `
 - book-workbench master: 1,147 files.
 - The book-workbench refactor worktree at `ec503e4`: 1,266 files.
 
-The compressed raw outputs and the summary scripts are in [/mnt/work/projects/agentic-building/research_notes/Growth checks/baseline-data](baseline-data).
+The compressed raw outputs and the summary scripts are in /mnt/work/projects/agentic-building/research_notes/growth-checks/baseline-data (`research_notes/growth-checks/baseline-data`).
 
 ## Every tool fits in a Stop hook except the line counter
 

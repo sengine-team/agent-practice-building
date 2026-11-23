@@ -1,6 +1,6 @@
 # Code shared between the owner's repos
 
-Scanned on 2026-11-23 by a subagent with jscpd 5.4.3, looking for copies of at least 15 lines. No repo was edited. The raw outputs are in [/mnt/work/projects/agentic-building/research_notes/Growth checks/crossrepo-data](crossrepo-data).
+Scanned on 2026-11-23 by a subagent with jscpd 5.4.3, looking for copies of at least 15 lines. No repo was edited. The raw outputs are in /mnt/work/projects/agentic-building/research_notes/growth-checks/crossrepo-data (`research_notes/growth-checks/crossrepo-data`).
 
 ## The answer: the same helpers are written again, not copied
 

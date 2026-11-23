@@ -229,7 +229,7 @@ It never acts on a proposal.
 ### Task 7: Run it against the live repos and compare with the cross-repo scan
 
 **Files:**
-- Create: `/mnt/work/projects/agentic-building/research_notes/Growth checks/portfolio-first-run.md`
+- Create: `/mnt/work/projects/agentic-building/research_notes/growth-checks/portfolio-first-run.md`
 
 - [ ] **Step 1: Run the scan.** Write a `portfolio.toml` in a scratch `XDG_CONFIG_HOME` with root `/mnt/work/projects` and the exclusion list from `crossrepo-scan.md`. Run `growth-check portfolio` once and record the total time and the time per tool.
 - [ ] **Step 2: Check the results against `crossrepo-scan.md`.** These should be found:

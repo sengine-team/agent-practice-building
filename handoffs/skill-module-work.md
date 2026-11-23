@@ -57,6 +57,6 @@ For the later interface pilot, use one existing long-running operation, such as 
 
 - Boundary roles, preliminary evaluation, and scope revision tradeoffs. https://arxiv.org/abs/2611.01265
 - Repo-native executable checks and hardening after observed misses. https://heym.run/blog/harness-engineering
-- Local context. `README.md`, `reports/Verification skills for local repos.md`, and the project notes for Herdr and oxipng-pybind under `~/.agents/common/agents/projects/`. Consulted local skill-creator, Superpowers writing-skills, and repository guidance.
+- Local context. `README.md`, `reports/verification-skills-for-local-repos.md`, and the project notes for Herdr and oxipng-pybind under `~/.agents/common/agents/projects/`. Consulted local skill-creator, Superpowers writing-skills, and repository guidance.
 - The prior WalkyTalky inbox read failed because the Collie bridge did not recognize this pane. The owner supplied the pending design brief directly. No session-side recovery was attempted.
 - Next session should read this file directly from the same checkout, reconcile the overlap with `design-programmatic-interfaces`, and keep implementation and pilot execution pending owner direction.

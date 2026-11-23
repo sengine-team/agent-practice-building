@@ -247,7 +247,7 @@ The skill also sets these limits:
 ### Task 6: Prove it on a scratch repo
 
 **Files:**
-- Create: `/mnt/work/projects/agentic-building/research_notes/Growth checks/agent-runs-parallel-proof.md`
+- Create: `/mnt/work/projects/agentic-building/research_notes/growth-checks/agent-runs-parallel-proof.md`
 
 - [ ] **Step 1: Set up the scratch repo.** In `/mnt/scratch/agent-runs-parallel-proof/repo`, write a `growth.toml` with 3 modules and a plan with 4 units: a skeleton unit, two independent units, and one unit that depends on both independent units.
 - [ ] **Step 2: Run the whole flow.**

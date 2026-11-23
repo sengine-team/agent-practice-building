@@ -2,7 +2,7 @@
 
 The report tells one person on this machine to copy a harness, an oracle, a protected-branch judge, and a prune step into local git repos under `/mnt/work/projects`. Some of those repos are private and have no GitHub remote. The steps below still cannot be carried out from the report. A format, a threshold, an owner, a storage location, or a failure action was never specified. Each decision is a local fill for that hole. It is not a vendor feature, and it is not a new tool.
 
-The report is [Agent verification patterns](/mnt/work/projects/agentic-building/reports/Agent%20verification%20patterns.md). The notes beside it are the constraint on each decision.
+The report is [Agent verification patterns](../../reports/agent-verification-patterns.md). The notes beside it are the constraint on each decision.
 
 ## The harness cannot count a round or bound a live run
 
