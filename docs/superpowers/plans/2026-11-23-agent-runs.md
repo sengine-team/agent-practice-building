@@ -6,6 +6,13 @@
 
 - **Rereads.** This is observe-only, in declared and undeclared runs alike. When a file of 1,500 lines or more is read in full 4 or more times without its modification time changing, the run logs a `would-pause` event and does not pause. Reads through `Read`, `cat`, `sed -n`, `head` and `tail` all count. The audit found that rereading accounted for 25% of Codex time.
 
+**Waiting looks like silence, not like being stuck.** A session that is idle at a gate makes no hook calls. Rules are therefore judged on the session's next call, never by a background clock. A session that waited 3 hours at a gate and then gets a prompt from the owner is not paused.
+
+**More markers that adopt a run:**
+
+- `.coord/*-status.json` is matched by walking up from the cwd and in the git common dir, so coordinator workers in other worktrees are adopted too.
+- If Task 1 can't link a Codex session to its row in `goals_1.sqlite`, a Codex Stop with a goal continuation counts as an adopted goal.
+
 **Undeclared sessions** get loop detection and a pause after 120 minutes with no owner prompt.
 - **Declared runs** carry a budget that can be as short as `8h`, and they stop when they stop making progress, not on a timer.
 
@@ -27,7 +34,8 @@ Every stop pauses the run, writes a short report and notifies the owner. Nothing
 
 - The plugin root is `marketplace/plugins/agent-runs/`, version `0.1.0`. This plan registers it in the same six registry files as growth-checks Task 1, and puts it in `DEFAULT_PLUGIN_OPT_OUTS` with the reason "Pilot: owner reviews limits before default install". It can run in parallel with growth-checks, but its registry edits land separately.
 - Hook files are thin entry points. Each adds `<plugin root>/scripts` to `sys.path` and calls `agent_runs.hook.main()`. The hook finishes in under 200 ms when there is no git work to do.
-- A hook that crashes exits 0 and logs `hook-error`. Grok's subagent matcher sets `"failClosed": true`, and the README says so.
+- A hook that crashes exits 0 and logs `hook-error`. The Grok hook does not set `failClosed`, so a broken install never blocks subagents.
+- **Speed.** PreToolUse uses a `*` matcher, which costs a Python start on every tool call. The hook therefore skips git for tools that can't make progress, caches the run's list of repos in the run record, and is tested with the state folder already populated.
 
 **Paths**
 
@@ -37,7 +45,7 @@ Every stop pauses the run, writes a short report and notifies the owner. Nothing
 
 **Run statuses**
 
-- Statuses are `running`, `paused`, `wrapping-up` and `ended`.
+- Statuses are `running`, `paused`, `wrapping-up`, `draining` and `ended`. While a run is `draining` (plan 2b), the only calls allowed are reads, `git add` or `git commit` on the worker's own branch, `agent-runs release`, and writing the report. The owner's next prompt does not end a drain. Only `agent-runs resume` does.
 - A paused run blocks every tool call except writing its own `report.md` and reading files.
 - The owner's next prompt resumes a paused run. So does `agent-runs resume <id>`, run by the owner.
 
@@ -50,8 +58,7 @@ Every stop pauses the run, writes a short report and notifies the owner. Nothing
   | `goal` | the text after the hours, or the first line of the owner's last prompt |
   | `deadline` | now + hours |
   | `max_agents` | `60 × hours`, never below 60 |
-  | `max_concurrent` | 16 |
-  | `progress` | auto-detected, see below |
+    | `progress` | auto-detected, see below |
   | `stuck_minutes` | 45 |
   | `agents_per_item` | 20 |
   | `notify` | `["notify-send", "agent-runs"]` |
@@ -68,11 +75,18 @@ Every stop pauses the run, writes a short report and notifies the owner. Nothing
 | a `ScheduleWakeup`, `Monitor` or `/loop` tool call | 12 h, renewed by each wake |
 | `.coord/*-status.json` in the cwd's repo | 12 h |
 
-**Progress sources.** A run counts as making progress when any of these changes:
+**Progress sources.** Progress has to be real work, so it can't be faked by touching a file. A run counts as making progress when any of these happens:
 
-- new commits in a repo the run has touched;
-- the modification time or line count of the run's progress files, meaning the `progress` field, an overnight `progress.md` or `inventory.tsv`, `.superpowers/sdd/*/progress.md`, or plan 2b's `units.json`;
-- a finished unit, from plan 2b.
+- A new commit in a repo the run has touched, but only if the commit changes tracked files outside `.superpowers/`, `docs/` and any file named `progress*`. Empty commits don't count.
+- New lines in one of the run's progress files: the `progress` field, an overnight `progress.md` or `inventory.tsv`, or `.superpowers/sdd/*/progress.md`. It counts only when the file's content hash changes and it gains lines that weren't there before. Changing only the modification time doesn't count.
+- A unit marked done in plan 2b. This only happens through `units done`, which runs that unit's check.
+
+**Caps that progress never resets.** Making progress doesn't lift these limits:
+
+- `max_agents` for the whole run.
+- At most 60 runs of each gate per hour.
+
+So a run that makes some progress still can't spawn agents or rerun gates without limit.
 
 **Stuck rules** for declared runs. Each one pauses the run:
 
@@ -91,6 +105,10 @@ Every stop pauses the run, writes a short report and notifies the owner. Nothing
 - At 400 subagents in one session, it pauses.
 
 **Owner prompts.** These are not owner prompts: Codex `/goal` continuations, `/loop` and cron prompts, and text starting with `[walky-talky wt_`. Task 1 records how each of these reaches the hooks.
+
+When the rule can't tell what kind of prompt it is, it fails closed. Plan 2b never counts an unknown prompt as approval. A resume counts only when the host marks the prompt as typed user input.
+
+**Gate reruns by the Stop hooks.** The writing-* plugins rerun their gates from their own Stop hooks. Those runs never reach this plugin's PostToolUse hook, and Task 1 confirms that. Only gate runs made through the agent's own tool calls count toward the rule. The same-failure streak also resets whenever a file the gate covers changes.
 
 **Notifications**
 
@@ -123,6 +141,9 @@ This task ships nothing. Its job is to settle the facts the later tasks depend o
   - Register project-level hooks for Claude (`.claude/settings.json`) and Codex (`.codex/hooks.json`).
   - For Grok, ask the owner before installing a temporary `~/.grok/hooks/agent-runs-probe.json`. Without approval, skip Grok and mark it unverified.
 - [ ] **Step 2: Capture Claude's hook events.** Check each of these and save a fixture for it:
+  - whether the hook process inherits the agent's environment (export `PROBE_ENV=1` before starting the agent);
+  - which PostToolUse field holds the tool output, and whether a Stop hook's own subprocess appears in PostToolUse;
+  - the exact Stop and deny JSON that works;
   - whether a subagent's events carry the parent's `session_id`;
   - the `subagent_type` field;
   - the Read fields;
@@ -138,7 +159,7 @@ This task ships nothing. Its job is to settle the facts the later tasks depend o
   - Find which column links a goal in `goals_1.sqlite` to the hook's `session_id`.
   - Record what `spawn_agent` and `exec` inputs look like.
   - Check that a deny reply works, and that a Stop reply with `continue:false` ends the goal.
-- [ ] **Step 4: Capture Grok's hook events,** only if the owner approved. Record the tool names, the Stop input fields, and whether the deny works.
+- [ ] **Step 4: Capture Grok's hook events,** only if the owner approved. Record the tool names, the Stop input fields, whether the deny works, whether the hook sees the environment, and whether PostToolUse carries the output. If PostToolUse carries no output, the gate-signature rule is marked unavailable on Grok.
 - [ ] **Step 5: Write `host-hook-probe.md` and clean up.**
   - Lead with the rule for spotting an owner prompt on each host. Then give one table of fields per host.
   - Copy the fixtures into the plugin's tests.
@@ -158,7 +179,7 @@ This task ships nothing. Its job is to settle the facts the later tasks depend o
   - `@dataclass class Run`, with these fields:
     - `id: str`, `goal: str`, `hours: float`
     - `deadline: float`, `created: float`
-    - `max_agents: int`, `max_concurrent: int`
+    - `max_agents: int`, `gate_runs_per_hour: int` (default 60)
     - `progress: list[str]`, `stuck_minutes: int`, `agents_per_item: int`
     - `notify: list[str]`, `report: str`
     - `status: str`, `sessions: list[str]`, `source: str`, which is `declared`, `overnight`, `codex-goal`, `loop`, `coordinator` or `env`
@@ -194,14 +215,26 @@ This task ships nothing. Its job is to settle the facts the later tasks depend o
 - Produces, in `runs.py`:
   - `def locked_run(run_id) -> AbstractContextManager[Run]` and `def locked_session(session_id) -> AbstractContextManager[SessionState]`. Both lock with `flock`. A missing, corrupt or old file starts fresh and logs `state-reset`.
   - `@dataclass class SessionState`, with fields `run_id: str | None`, `last_owner_prompt: float | None`, `agents: int`, `agents_since_progress: int`, `recent_calls: list[str]`, `gate_signatures: list[str]`, `turns_without_tool: int` and `paused_reason: str | None`.
-  - `def bind_pending(run: Run, cwd: str) -> None`. The `start` command writes `pending/<sha1(cwd)>.json`.
-  - `def claim_pending(session_id: str, cwd: str, now: float) -> str | None`. The first hook call from a session with the same `cwd`, within 120 s, binds that session to the run. The `AGENT_RUNS_RUN_ID` environment variable, when the hook can see it, also binds the session.
+  - **Binding by environment first.** When Task 1 shows that hooks can see the agent's environment, `start` prints `export AGENT_RUNS_RUN_ID=…`, and the hook binds only through that variable.
+  - **Binding through a pending file, as a fallback.**
+    - `def bind_pending(run: Run, cwd: str, token: str) -> None` writes `pending/<sha1(cwd)>.json`.
+    - `def claim_pending(session_id: str, cwd: str, now: float) -> str | None` binds a session only when all of these hold:
+      - the session id has never been seen before;
+      - the cwd matches exactly;
+      - the hook call comes within 120 s;
+      - no other new session in that cwd appeared during those 120 s.
+
+      If two sessions tie, it binds neither and logs `ambiguous-bind`.
+  - **Subagent events count against the parent session.** They resolve to the parent through `session_id`, which Task 1 confirms per host, so a subagent never binds on its own.
 - Produces, in `adopt.py`:
   - `def detect_markers(cwd: str, session_id: str, host: str, tool_name: str | None) -> Run | None`. It applies the adoption table from Global Constraints and returns a run with `source` set and the deadline taken from the marker.
 
 - [ ] **Step 1: Write the failing tests.**
   - `test_parallel_agent_increments_not_lost` (2 processes × 50 increments).
   - `test_pending_binds_same_cwd_within_120s`.
+  - `test_two_new_sessions_same_cwd_bind_neither`.
+  - `test_subagent_resolves_to_parent`.
+  - `test_coord_status_found_from_worker_worktree`.
   - `test_env_run_id_binds`.
   - `test_overnight_contract_adopted_with_its_deadline`.
   - `test_scheduled_wakeup_adopts_12h`.
@@ -242,6 +275,12 @@ def test_deadline_wraps_up_then_ends_after_15m(): ...
 def test_undeclared_pauses_after_120m_without_owner(): ...
 def test_owner_prompt_resumes(): ...
 def test_paused_allows_report_write_only(): ...
+def test_empty_commit_and_progress_touch_are_not_progress(): ...
+def test_new_progress_lines_are_progress(): ...
+def test_gate_runs_per_hour_cap_ignores_progress(): ...
+def test_three_hour_gate_wait_then_owner_prompt_not_paused(): ...
+def test_gate_streak_resets_when_covered_file_changes(): ...
+def test_undeclared_307_with_commits_not_paused_401_paused(): ...
 def test_fourth_full_reread_of_big_file_logs_would_pause(): ...
 ```
 
@@ -274,6 +313,8 @@ def test_fourth_full_reread_of_big_file_logs_would_pause(): ...
   - `test_stop_after_pause_ends_run`.
   - `test_notify_called_once_per_pause`.
   - `test_crash_exits_zero`.
+  - `test_render_golden_per_host`, which checks the exact deny and Stop JSON against the Task 1 fixtures.
+  - `test_unknown_prompt_shape_not_owner`.
   - `test_latency_under_200ms_without_git`.
 - [ ] **Step 2: Run the tests and confirm they fail.**
 - [ ] **Step 3: Implement** the adapters, the hook and the entry point.
@@ -284,7 +325,7 @@ def test_fourth_full_reread_of_big_file_logs_would_pause(): ...
 
 **Files:**
 - Create: `hooks/hooks.json` (Claude). It registers SessionStart, UserPromptSubmit, Stop, PostToolUse (to see gate output) and PreToolUse with matcher `*`.
-- Create: `hooks/codex/hooks.json`, using Task 1's catch-all matcher.
+- Create: `hooks/codex/hooks.json`, using Task 1's catch-all matcher, plus `hooks/codex/managed_block.toml` in the same layout as writing-python's. Every hook entry sets an explicit `timeout`: 5 s for PreToolUse and PostToolUse, 10 s for Stop and SessionStart.
 - Create: `hooks/grok/agent-runs.json`. Its installer is rendered through `marketplace/shared/hooks/manifest.toml` and `make hooks`.
 - Create: the `scripts/agent-runs` shim and `scripts/agent_runs/cli.py`. The subcommands are:
   - `start <short form>`: prints `describe()` and the line `Bound when this session's next tool call runs.`
@@ -322,7 +363,7 @@ def test_fourth_full_reread_of_big_file_logs_would_pause(): ...
 **Files:**
 - Create: `/mnt/work/projects/agentic-building/research_notes/growth-checks/agent-runs-proof.md`
 
-- [ ] **Step 1: Set up.** Reuse the Task 1 probe repo. Set the scratch XDG folders. Set `stuck_minutes=2` and the undeclared pause to 3 minutes.
+- [ ] **Step 1: Set up.** Reuse the Task 1 probe repo. Make sure the plugin is not installed for other sessions (it stays in `DEFAULT_PLUGIN_OPT_OUTS`). Set the scratch XDG folders. Set `stuck_minutes=2` and the undeclared pause to 3 minutes.
 - [ ] **Step 2: Test on each host.** Run these four checks:
   1. An undeclared session waits 3 minutes. Confirm it pauses, the notify command runs, the report is written, and the owner's next prompt resumes it.
   2. `agent-runs start 10m "probe"` makes a few commits. Confirm it never pauses.

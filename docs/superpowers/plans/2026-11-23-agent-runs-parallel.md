@@ -36,15 +36,15 @@
 ```
 
 - `status` is one of `todo`, `claimed`, `done` or `blocked`.
-- After approval, the only field an agent may change is `status`. The `units check` command enforces this.
-- `approved` is written only by the hook, after an owner prompt.
+- After approval, the only field an agent may change is `status`. The hook compares `units.json` with the approved copy on every call. Only `units done`, which runs the unit's check in the claimed worktree, can set `done`, and the integrator runs that check again.
+- Approval is not stored in `units.json`. It lives in the state folder, which the hook owns, as `runs/<id>/approval.json`. That file holds a copy of the approved `units.json` and its sha. Every hook call in a run with units checks the current `units.json` against that copy.
 
-**Approval.** In a run with units, these calls are denied until `approved` is set:
+**Approval.** In a run with units, these calls are denied until approval is recorded:
 
 - `Write`, `Edit` and `apply_patch` to paths outside `docs/` and `.superpowers/`;
 - Bash commands that start with `git commit`.
 
-The UserPromptSubmit hook sets `approved` to `{"at": <iso>, "plan_sha": <sha>, "quote": <the owner's prompt>}`. It does this when a genuine owner prompt (by plan 2's rule) contains `approve` or `approved`, and the plan file's sha matches `plan_sha`. Editing the plan file clears approval.
+The UserPromptSubmit hook records approval only when a genuine owner prompt, judged by plan 2's rule and failing closed, is exactly `approve <first 8 characters of plan_sha>`. `agent-runs status` prints that phrase for the owner to copy. The hook writes `approval.json` with the time, the plan's sha and the prompt. Editing the plan file clears approval, and every hook call compares the plan's current sha with the approved one.
 
 **Walking skeleton.** No unit with `skeleton: false` can be claimed until every skeleton unit is `done` and the owner has sent a prompt after it finished. The hook records that prompt's time as `skeleton_ack`.
 
@@ -52,12 +52,17 @@ The UserPromptSubmit hook sets `approved` to `{"at": <iso>, "plan_sha": <sha>, "
 
 - A claim is the file `claims/<unit>.json`, holding `holder` (session id), `worktree`, `branch`, `renewed` and `ttl_s` = 1200. It is created with `O_CREAT|O_EXCL`.
 - Every hook call from the holding session renews it, at most once a minute.
-- A claim expires when now > `renewed` + `ttl_s`. An expired claim can be taken over, and the takeover is logged.
+- A claim expires when now > `renewed` + `ttl_s`. Tool calls and Stop events both renew it.
+- Taking over an expired claim is atomic. The taker renames the expired file to a unique name, and only one `rename` wins. The winner then creates a new claim with `O_EXCL` and logs the takeover.
+- The worker cap and the claim are checked together, under one run-wide `flock`.
 - A unit can be claimed only after every unit it depends on is `done`.
 
 **Scope.**
 
-- **Workers stay inside their unit.** In a claimed worktree, the PreToolUse hook denies a `Write`, `Edit` or `apply_patch` to a path outside the unit's modules. It allows tests for those modules. Deny text: "Outside unit <id> (modules: …). Note what you need in the ledger with `agent-runs need`, or ask the integrator."
+- **Workers stay inside their unit.** This is checked at three points:
+  - **Before an edit.** In a claimed worktree, the PreToolUse hook denies a `Write`, `Edit` or `apply_patch` to a path outside the unit's modules. Tests for those modules are allowed. The deny text reads: "Outside unit <id> (modules: …). Note what you need in the ledger with `agent-runs need`, or ask the integrator."
+  - **After every Bash call.** Commands like `sed -i`, `>`, `tee`, `cp`, `git mv` and `git checkout -- path` bypass the edit check. So PostToolUse runs `git status --porcelain` and `git diff --name-only <branch base>`. If anything has changed out of scope, it denies the next call and asks the agent to restore those paths.
+  - **At integration.** The integrator rejects a merge whose diff touches paths outside the unit, or `integrator_paths` that it doesn't own. This check can't be bypassed.
 - **Shared files belong to the integrator.** Paths in `integrator_paths` can be written only by the integrator session.
 
 **Parallelism.**
@@ -69,7 +74,8 @@ The UserPromptSubmit hook sets `approved` to `{"at": <iso>, "plan_sha": <sha>, "
 
 - Only the session started with `agent-runs integrate` merges. It works through units marked `done` in dependency order, producers before consumers.
 - Each merge is `git merge --no-ff` into `run/<id>/integration`, followed by the repo's `growth` and test recipes.
-- If a merge fails its checks, the integrator reverts it, marks the unit `blocked`, and writes the failing output to the ledger.
+- The integrator always works in its own worktree, `.worktrees/run-<id>-integration`. Before every merge and every reset it checks that `HEAD` is `run/<id>/integration` and that the worktree is clean. If either check fails, it refuses to run.
+- If a merge fails its checks, the integrator resets to the previous integration commit's sha with `git reset --hard <sha>`, marks the unit `blocked`, and writes the failing output to the ledger.
 - The integrator never pushes, and never merges into the main branch. The owner does that.
 
 **Collisions.**
@@ -86,7 +92,7 @@ The UserPromptSubmit hook sets `approved` to `{"at": <iso>, "plan_sha": <sha>, "
 **Launching.**
 
 - `agent-runs spawn <unit> [--kind claude|codex|grok]` does four things:
-  1. creates the worktree `<repo>-run-<id>-<unit>` on branch `run/<id>/<unit>`;
+  1. creates the worktree `<repo>/.worktrees/run-<id>-<unit>` on branch `run/<id>/<unit>`. Unit ids must match `[a-z0-9-]+`, and the command refuses if that worktree or branch already exists, unless the same claim holds it;
   2. finds or creates the herdr workspace, following the herdr rule in the owner's AGENTS.md;
   3. starts the agent with `AGENT_RUNS_RUN_ID`, `AGENT_RUNS_REPO` and `AGENT_RUNS_UNIT` set;
   4. passes Codex `--no-daemon`.
@@ -126,6 +132,9 @@ The UserPromptSubmit hook sets `approved` to `{"at": <iso>, "plan_sha": <sha>, "
   - `test_owner_approve_prompt_records_quote_and_sha`.
   - `test_plan_edit_clears_approval`.
   - `test_units_check_flags_widened_modules`.
+  - `test_approve_needs_exact_phrase_with_sha`: "don't approve this" does not approve.
+  - `test_approval_stored_in_state_dir_not_repo`.
+  - `test_units_json_rewritten_by_bash_detected_next_call`.
   - `test_non_skeleton_not_claimable_until_skeleton_done_and_acked`.
   - `test_done_requires_check_pass`.
 - [ ] **Step 2: Run the tests and confirm they fail.**
@@ -150,6 +159,8 @@ The UserPromptSubmit hook sets `approved` to `{"at": <iso>, "plan_sha": <sha>, "
 - [ ] **Step 1: Write the failing tests.**
   - `test_exclusive_create_one_winner`, with 2 processes.
   - `test_takeover_after_ttl_logged`.
+  - `test_three_takers_one_wins`.
+  - `test_bash_redirect_out_of_scope_denied_next_call`.
   - `test_workers_cap`.
   - `test_write_outside_modules_denied_tests_allowed`.
   - `test_integrator_paths_only_integrator`.
@@ -172,12 +183,13 @@ The UserPromptSubmit hook sets `approved` to `{"at": <iso>, "plan_sha": <sha>, "
   4. starts the agent with `herdr agent start <name> --kind <kind> --pane <pane>`, adding `-- --no-daemon` for Codex, with the environment set in the pane's shell before the start command;
   5. records the session in the run.
 
-  The pane's environment is set by sending `export AGENT_RUNS_RUN_ID=… AGENT_RUNS_REPO=… AGENT_RUNS_UNIT=…` with `herdr pane send-text` before the agent starts. Task 6 confirms this works.
+  The environment travels with the start command itself. If `herdr agent start` has an env option, use it. Otherwise prefix the agent command with `env AGENT_RUNS_RUN_ID=… AGENT_RUNS_REPO=… AGENT_RUNS_UNIT=…`, with every value passed through `shlex.quote`. Nothing is exported into the pane's shell. Task 6 confirms the environment reaches the hooks.
 
 - [ ] **Step 1: Write the failing tests.**
   - `test_spawn_creates_worktree_branch_and_tab_in_matching_workspace`.
   - `test_codex_gets_no_daemon`.
-  - `test_env_exported_before_start`.
+  - `test_env_passed_as_command_prefix_quoted`.
+  - `test_refuses_existing_worktree`.
   - `test_refuses_when_no_claimable_unit`.
 - [ ] **Step 2: Run the tests and confirm they fail.**
 - [ ] **Step 3: Implement.**
@@ -200,7 +212,9 @@ The UserPromptSubmit hook sets `approved` to `{"at": <iso>, "plan_sha": <sha>, "
 - [ ] **Step 1: Write the failing tests.**
   - `test_producer_merged_before_consumer`.
   - `test_clean_merge_failing_check_reverted_and_blocked`.
-  - `test_never_touches_main`.
+  - `test_never_touches_main`, which also checks that the dirty files in the main checkout survive.
+  - `test_refuses_when_head_not_integration_branch`.
+  - `test_rejects_merge_touching_paths_outside_unit`.
   - `test_collision_between_two_claimed_branches_logged`.
 - [ ] **Step 2: Run the tests and confirm they fail.**
 - [ ] **Step 3: Implement.**
