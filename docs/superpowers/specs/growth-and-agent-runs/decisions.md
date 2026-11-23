@@ -26,6 +26,17 @@ This table is where follow-ups are tracked. Each status here is checked against 
 
 The owner's decisions on this design, newest first, with what each one changes and the follow-up work it creates. Lane A's evidence for the 2026-11-23 pilot decisions is in [pilot.md](../../../../research_notes/growth-checks/pilot.md) and [lane-a-plan-1-report.md](../../../../research_notes/growth-checks/lane-a-plan-1-report.md).
 
+## 2026-11-23: after plan 2b
+
+Plan 2b is done, and so is Task E. See [lane-b-plan-2b-report.md](../../../../research_notes/growth-checks/lane-b-plan-2b-report.md).
+
+| # | Decision |
+|---|---|
+| 14 | **Lane A merges branch `agent-runs` at `87fb8fb` into `growth-checks` before D5.** It merges the whole branch, not cherry-picked commits, and keeps both lanes' registry entries. |
+| 15 | **Lane B takes plan 6's skill tasks, Tasks 3 to 6.** That covers the scope-budget, decision-records and sprawl-audit skills, and the edits to existing skills. They run alongside lane A, because they don't touch growth-check's core. Plan 6's lints, Tasks 1 and 2, stay with lane A, after plan 1b. |
+
+These failures come from outside this work and are noted for later: `make test` has 4 failures in `scripts/tests/test_writing_shell_delivery.py`, for writing-posix-shell. They fail without either lane's changes.
+
 ## 2026-11-23: next plans for both lanes
 
 Plan 3's pilot and plan 2's live proof are done. The reports are [plan-3-pilot.md](../../../../research_notes/growth-checks/plan-3-pilot.md) and [lane-b-plan-2-report.md](../../../../research_notes/growth-checks/lane-b-plan-2-report.md).
