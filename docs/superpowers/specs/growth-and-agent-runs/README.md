@@ -4,6 +4,8 @@ Status: draft for owner review, 2026-11-23. This folder replaces the single spec
 
 The work is split into ten components. Each has its own spec here and its own implementation plan. [coverage.md](coverage.md) maps every request and research finding to a component and a plan task, or to the "later" list, so nothing is lost.
 
+The owner's decisions and the follow-ups they create are in [decisions.md](decisions.md).
+
 ## Components
 
 Two plugins, `growth-checks` and `agent-runs`, ship eight of the components. The planning component lives in the skill plugins, and the code-smells component is part of `growth-checks`.
