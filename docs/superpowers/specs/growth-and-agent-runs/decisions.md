@@ -22,9 +22,22 @@ This table is where follow-ups are tracked. Each status here is checked against 
 | D6 | Run the checks on our own code at the end of every plan | lane A | open | plan 1b Task D |
 | E1 | pytest timeout for agent-runs | lane B | closed | agent-runs commit `dffcc4e` |
 | E2 | agent-runs' five worst functions brought to 15 or below | lane B | closed | agent-runs commits `66728f9`..`9749367`; `9749367` finishes E2 |
+| S1 | Tune four smells (decision 16) | lane A | open | |
+| T1 | One pytest timeout setting the hygiene check can see (decision 17) | lane B | open | |
 | E3 | Run the checks on our own code at the end of every plan | lane B | done for plan 2b; standing | agent-runs commits `9683aa6`, `87fb8fb`; `/mnt/scratch/agent-runs-probe/lane-b-plan-2b-report.md` |
 
 The owner's decisions on this design, newest first, with what each one changes and the follow-up work it creates. Lane A's evidence for the 2026-11-23 pilot decisions is in [pilot.md](../../../../research_notes/growth-checks/pilot.md) and [lane-a-plan-1-report.md](../../../../research_notes/growth-checks/lane-a-plan-1-report.md).
+
+## 2026-11-23: after plan 1b's pilot and plan 6's skills
+
+Reports: [plan-1b-pilot.md](../../../../research_notes/growth-checks/plan-1b-pilot.md) and [lane-b-plan-6-skills-report.md](../../../../research_notes/growth-checks/lane-b-plan-6-skills-report.md).
+
+| # | Decision |
+|---|---|
+| 16 | **Tune four smells before any is set to fail.** Drop `temporar(y\|ily)` from the hedging-comment pattern. Placeholders in test files don't count. Numbered names: leave out `_v\d+` when a sibling with another version exists, and never match a name that is only the suffix. Vague names: skip methods, including C++ methods marked `override`. "Test without assertion" stays as it is. D5 may then go ahead. |
+| 17 | **Set pytest timeouts in one place the hygiene check can see.** Add `pytest-timeout` to agent-plugins' dev dependencies, with a `timeout` setting in the pytest config, replacing the `conftest.py` timeout fixtures in both plugins. Lane B does this. |
+| 18 | **Lane B takes F6:** a live test of growth-checks' Stop hook on Codex and Grok, using its probe setup. A temporary Grok hook is allowed on the usual terms. |
+| 19 | **Lane A's order:** the smell fixes, then merge `agent-runs` again (picking up decision 17), then D5 and D6, then plan 6's lints (Tasks 1 and 2), then plans 3b, 4, 5 and 7. |
 
 ## 2026-11-23: after plan 2b
 
