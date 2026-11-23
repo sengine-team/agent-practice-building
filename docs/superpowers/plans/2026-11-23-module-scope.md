@@ -17,7 +17,7 @@ Once those signals reach a score of 3, it marks the module due for a refactor.
 
 **Tech Stack:** Python 3.13+ standard library, ast-grep 0.51.3 through `uvx --from ast-grep-cli==0.51.3 ast-grep`, plan 1's grimp and dependency-cruiser graph, and git.
 
-**Spec:** [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/03-module-scope.md](/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/03-module-scope.md), with the shared rules in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/README.md](/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/README.md) and the coverage table in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/coverage.md](/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/coverage.md).
+**Spec:** [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/03-module-scope.md](../specs/growth-and-agent-runs/03-module-scope.md), with the shared rules in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/README.md](../specs/growth-and-agent-runs/README.md) and the coverage table in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/coverage.md](../specs/growth-and-agent-runs/coverage.md).
 
 ## Global Constraints
 

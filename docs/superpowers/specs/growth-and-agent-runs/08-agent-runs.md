@@ -61,4 +61,4 @@ A cap on reviewer subagents per run. `review-policy.json` allows 2 per review, a
 
 ## Research
 
-[runs-lifecycles-parallel.md](../../../../research_notes/Growth%20checks/runs-lifecycles-parallel.md): OpenHands StuckDetector, Codex and Grok goal budgets, Claude workflow caps, and the survey of the owner's current setup.
+`research_notes/Growth checks/runs-lifecycles-parallel.md`: OpenHands StuckDetector, Codex and Grok goal budgets, Claude workflow caps, and the survey of the owner's current setup.

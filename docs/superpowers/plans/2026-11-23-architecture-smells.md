@@ -32,7 +32,7 @@ Findings join plan 1's sectioned ratchet. Every section starts at `warn`, except
 - cargo-machete, used if installed
 - universal-ctags, for definitions. This plan produces `Definition` and `definitions()`, and plan 4 reuses them.
 
-**Spec:** [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/04-architecture-smells.md](/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/04-architecture-smells.md), with the shared rules in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/README.md](/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/README.md) and the coverage table in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/coverage.md](/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/coverage.md).
+**Spec:** [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/04-architecture-smells.md](../specs/growth-and-agent-runs/04-architecture-smells.md), with the shared rules in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/README.md](../specs/growth-and-agent-runs/README.md) and the coverage table in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/coverage.md](../specs/growth-and-agent-runs/coverage.md).
 
 ## Global Constraints
 

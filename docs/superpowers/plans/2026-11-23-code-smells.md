@@ -27,12 +27,12 @@
 - lizard 1.26.1
 - complexipy 9.0.0 through `uvx`
 
-**Spec:** [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/02-code-smells.md](/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/02-code-smells.md), with the shared rules in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/README.md](/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/README.md) and the coverage table in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/coverage.md](/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/coverage.md).
+**Spec:** [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/02-code-smells.md](../specs/growth-and-agent-runs/02-code-smells.md), with the shared rules in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/README.md](../specs/growth-and-agent-runs/README.md) and the coverage table in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/coverage.md](../specs/growth-and-agent-runs/coverage.md).
 
 **Inputs the implementer may read:**
 
-- [qlty-cleanroom-spec.md](/mnt/work/projects/agentic-building/research_notes/Growth%20checks/qlty-cleanroom-spec.md)
-- [code-smells-naming-comments-ai.md](/mnt/work/projects/agentic-building/research_notes/Growth%20checks/code-smells-naming-comments-ai.md)
+- `research_notes/Growth checks/qlty-cleanroom-spec.md`
+- `research_notes/Growth checks/code-smells-naming-comments-ai.md`
 
 This is a clean-room task. Do not open qlty's source, AntiSlop, sloppylint or agent-slop-lint. Write every rule from these two notes.
 

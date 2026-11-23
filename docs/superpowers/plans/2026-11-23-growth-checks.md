@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.13+ standard library (`tomllib`, `subprocess`, `json`, `fcntl`, `pathlib.PurePosixPath.full_match`), lizard 1.26.1 through `uvx`, jscpd 5.4.3 through `npx --yes`, grimp 3.20 through `uv run --with`, dependency-cruiser 18.9.0 with `typescript@6` through `npx --yes`, pytest, ruff and basedpyright strict through the marketplace gate.
 
-**Spec:** [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/01-growth-check-core.md](/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/01-growth-check-core.md), with the shared rules in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/README.md](/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/README.md) and the coverage table in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/coverage.md](/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/coverage.md).
+**Spec:** [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/01-growth-check-core.md](../specs/growth-and-agent-runs/01-growth-check-core.md), with the shared rules in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/README.md](../specs/growth-and-agent-runs/README.md) and the coverage table in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/coverage.md](../specs/growth-and-agent-runs/coverage.md).
 
 ## Global Constraints
 

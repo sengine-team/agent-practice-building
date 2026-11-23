@@ -1,6 +1,6 @@
 # Existing parsers, tools and published skills to use instead of writing our own
 
-Researched on 2026-11-23 by three subagents. One of them also ran a timed trial on `/mnt/work/projects/book-workbench`. Its ast-grep rules and grimp script are in [/mnt/work/projects/agentic-building/research_notes/Growth checks/ast-trial](/mnt/work/projects/agentic-building/research_notes/Growth%20checks/ast-trial).
+Researched on 2026-11-23 by three subagents. One of them also ran a timed trial on `/mnt/work/projects/book-workbench`. Its ast-grep rules and grimp script are in [/mnt/work/projects/agentic-building/research_notes/Growth checks/ast-trial](ast-trial).
 
 ## Parsing: four tools cover every language, so we write no parser
 

@@ -43,4 +43,4 @@ A module that scores **3 or more is due for a refactor**. In enforce mode that i
 
 ## Research
 
-[modules-packages-reuse.md](../../../../research_notes/Growth%20checks/modules-packages-reuse.md): the Designite, Arcan, Mo/Cai/Kazman and code-maat thresholds.
+`research_notes/Growth checks/modules-packages-reuse.md`: the Designite, Arcan, Mo/Cai/Kazman and code-maat thresholds.

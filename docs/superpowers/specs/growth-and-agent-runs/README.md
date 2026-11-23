@@ -108,17 +108,17 @@ These are not edits:
 
 ## Research
 
-All notes are in [research_notes/Growth checks](../../../../research_notes/Growth%20checks/).
+All notes are in `research_notes/Growth checks`.
 
 | Note | Covers |
 |---|---|
-| [tools-and-limits.md](../../../../research_notes/Growth%20checks/tools-and-limits.md) | complexity and duplication tools; ratchets; agent hooks |
-| [baseline.md](../../../../research_notes/Growth%20checks/baseline.md) | measurements of the two repos |
-| [existing-tools-and-skills.md](../../../../research_notes/Growth%20checks/existing-tools-and-skills.md) | parsers we reuse; other tools; published architecture skills |
-| [modules-packages-reuse.md](../../../../research_notes/Growth%20checks/modules-packages-reuse.md) | module scope; extraction; repo splits; reuse; licenses |
-| [crossrepo-scan.md](../../../../research_notes/Growth%20checks/crossrepo-scan.md) | code shared between the owner's repos |
-| [qlty-cleanroom-spec.md](../../../../research_notes/Growth%20checks/qlty-cleanroom-spec.md) | qlty's maintainability checks, written from its public docs |
-| [code-smells-naming-comments-ai.md](../../../../research_notes/Growth%20checks/code-smells-naming-comments-ai.md) | naming, comment, docstring and agent-code smells |
-| [architecture-smells.md](../../../../research_notes/Growth%20checks/architecture-smells.md) | architecture and design smells |
-| [readability-and-performance.md](../../../../research_notes/Growth%20checks/readability-and-performance.md) | readability checks; performance budgets |
-| [runs-lifecycles-parallel.md](../../../../research_notes/Growth%20checks/runs-lifecycles-parallel.md) | long runs; AI-DLC and similar; parallel agents; the owner's current setup |
+| `research_notes/Growth checks/tools-and-limits.md` | complexity and duplication tools; ratchets; agent hooks |
+| `research_notes/Growth checks/baseline.md` | measurements of the two repos |
+| `research_notes/Growth checks/existing-tools-and-skills.md` | parsers we reuse; other tools; published architecture skills |
+| `research_notes/Growth checks/modules-packages-reuse.md` | module scope; extraction; repo splits; reuse; licenses |
+| `research_notes/Growth checks/crossrepo-scan.md` | code shared between the owner's repos |
+| `research_notes/Growth checks/qlty-cleanroom-spec.md` | qlty's maintainability checks, written from its public docs |
+| `research_notes/Growth checks/code-smells-naming-comments-ai.md` | naming, comment, docstring and agent-code smells |
+| `research_notes/Growth checks/architecture-smells.md` | architecture and design smells |
+| `research_notes/Growth checks/readability-and-performance.md` | readability checks; performance budgets |
+| `research_notes/Growth checks/runs-lifecycles-parallel.md` | long runs; AI-DLC and similar; parallel agents; the owner's current setup |

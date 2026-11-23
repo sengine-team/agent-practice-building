@@ -31,4 +31,4 @@ These were cut from the plan:
 
 ## Research
 
-[architecture-smells.md](../../../../research_notes/Growth%20checks/architecture-smells.md)
+`research_notes/Growth checks/architecture-smells.md`

@@ -62,6 +62,6 @@ All are pinned by version. We write no parsers.
 
 ## Research
 
-- [tools-and-limits.md](../../../../research_notes/Growth%20checks/tools-and-limits.md)
-- [baseline.md](../../../../research_notes/Growth%20checks/baseline.md)
-- [existing-tools-and-skills.md](../../../../research_notes/Growth%20checks/existing-tools-and-skills.md)
+- `research_notes/Growth checks/tools-and-limits.md`
+- `research_notes/Growth checks/baseline.md`
+- `research_notes/Growth checks/existing-tools-and-skills.md`

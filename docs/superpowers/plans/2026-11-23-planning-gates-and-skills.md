@@ -21,7 +21,7 @@ Each skill rule is written as a prohibition backed by a check, because the resea
 
 **Tech Stack:** Markdown skills, the Python 3.13+ standard library for the lint, and the writing-skills workflow (superpowers:writing-skills) for testing skills.
 
-**Spec:** [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/10-planning-gates-and-skills.md](/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/10-planning-gates-and-skills.md), with the shared rules in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/README.md](/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/README.md) and the coverage table in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/coverage.md](/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/coverage.md).
+**Spec:** [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/10-planning-gates-and-skills.md](../specs/growth-and-agent-runs/10-planning-gates-and-skills.md), with the shared rules in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/README.md](../specs/growth-and-agent-runs/README.md) and the coverage table in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/coverage.md](../specs/growth-and-agent-runs/coverage.md).
 
 ## Global Constraints
 

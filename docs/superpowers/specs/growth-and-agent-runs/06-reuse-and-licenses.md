@@ -60,4 +60,4 @@ Fork drift: a fork more than 50 commits behind, or carrying more than 10 patches
 
 ## Research
 
-[modules-packages-reuse.md](../../../../research_notes/Growth%20checks/modules-packages-reuse.md) and [crossrepo-scan.md](../../../../research_notes/Growth%20checks/crossrepo-scan.md). The cross-repo scan shows helper sprawl is reimplementation, not copying.
+`research_notes/Growth checks/modules-packages-reuse.md` and `research_notes/Growth checks/crossrepo-scan.md`. The cross-repo scan shows helper sprawl is reimplementation, not copying.

@@ -32,7 +32,7 @@ Use it when the owner asks to split work across agents. It keeps parallel work s
 
 ## Research
 
-[runs-lifecycles-parallel.md](../../../../research_notes/Growth%20checks/runs-lifecycles-parallel.md):
+`research_notes/Growth checks/runs-lifecycles-parallel.md`:
 
 - NP-Bench: declared scopes with producers merged before consumers took clean integration from 1 of 9 to 9 of 9.
 - Co-Coder: self-coordinating teams were the worst, at 54%.

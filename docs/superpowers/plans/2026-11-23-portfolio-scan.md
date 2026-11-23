@@ -23,7 +23,7 @@ It never acts on a proposal.
 
 **Tech Stack:** Python 3.13+ standard library, jscpd 5.4.3, universal-ctags (a pinned nightly binary, with tree-sitter-language-pack as the fallback), ast-grep 0.51.3, git-sizer 1.6.0, git.
 
-**Spec:** [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/05-portfolio.md](/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/05-portfolio.md), with the shared rules in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/README.md](/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/README.md) and the coverage table in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/coverage.md](/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/coverage.md).
+**Spec:** [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/05-portfolio.md](../specs/growth-and-agent-runs/05-portfolio.md), with the shared rules in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/README.md](../specs/growth-and-agent-runs/README.md) and the coverage table in [/mnt/work/projects/agentic-building/docs/superpowers/specs/growth-and-agent-runs/coverage.md](../specs/growth-and-agent-runs/coverage.md).
 
 ## Global Constraints
 
