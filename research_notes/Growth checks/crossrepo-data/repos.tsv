@@ -1,0 +1,169 @@
+2026-11-23	remote-approval	268	 rs=268
+2026-11-23	omarchy-auth-prompts	307369	 py=171842 cpp=124734 sh=10793
+2026-11-22	series-engine	417178	 py=416636 sh=542
+2026-11-22	se-llm-stage-combined	202506	 py=201236 sh=1270
+2026-11-22	se-llm	196554	 py=195424 sh=1130
+2026-11-22	machine-configuration-se-full-sata	58710	 py=51230 rs=2336 sh=5144
+2026-11-22	book-workbench	188686	 py=88366 ts=26102 tsx=74218
+2026-11-22	agent-plugins	96659	 py=87571 ts=191 tsx=66 rs=248 cpp=1093 sh=7490
+2026-11-22	agentic-building	39	 sh=39
+2026-11-21	se-llm-werther-source-order	187751	 py=186660 sh=1091
+2026-11-21	se-llm-werther-plan-dates	188615	 py=187524 sh=1091
+2026-11-21	se-llm-thursday-consistency	188901	 py=187810 sh=1091
+2026-11-21	se-llm-terminal-source-audit	198638	 py=197368 sh=1270
+2026-11-21	se-llm-tao-chapters	191301	 py=190171 sh=1130
+2026-11-21	se-llm-stanza-window-cache	188949	 py=187858 sh=1091
+2026-11-21	se-llm-stage-split-apply	197688	 py=196558 sh=1130
+2026-11-21	se-llm-stage-runner	196862	 py=195609 sh=1253
+2026-11-21	se-llm-stage-replay	197550	 py=196280 sh=1270
+2026-11-21	se-llm-stage-modularization	196690	 py=195560 sh=1130
+2026-11-21	se-llm-stage-draft-plan	199641	 py=198511 sh=1130
+2026-11-21	se-llm-stage-consistency	196767	 py=195637 sh=1130
+2026-11-21	se-llm-rule-yaml-perf	187873	 py=186782 sh=1091
+2026-11-21	se-llm-reviewed-tool-timing	188629	 py=187538 sh=1091
+2026-11-21	se-llm-proof-followup	194045	 py=192915 sh=1130
+2026-11-21	se-llm-plan-retry-log	187822	 py=186731 sh=1091
+2026-11-21	se-llm-plan-advisories	188627	 py=187536 sh=1091
+2026-11-21	se-llm-persuasion-source-audit	198452	 py=197182 sh=1270
+2026-11-21	se-llm-next-wave-fixes	190759	 py=189629 sh=1130
+2026-11-21	se-llm-next-proof-fixes	188596	 py=187505 sh=1091
+2026-11-21	se-llm-next-acceptance	191133	 py=190003 sh=1130
+2026-11-21	se-llm-muir-loi	189016	 py=187925 sh=1091
+2026-11-21	se-llm-muir-caption-ranges	187871	 py=186780 sh=1091
+2026-11-21	se-llm-muir-audit	188840	 py=187749 sh=1091
+2026-11-21	se-llm-modernize-duplicate	188823	 py=187732 sh=1091
+2026-11-21	se-llm-looking-glass-evidence	188728	 py=187637 sh=1091
+2026-11-21	se-llm-lint-source-robur	187749	 py=186658 sh=1091
+2026-11-21	se-llm-letter-wave-overlap	188647	 py=187556 sh=1091
+2026-11-21	se-llm-legacy-div-audit	187717	 py=186626 sh=1091
+2026-11-21	se-llm-first-letter-dateline	187663	 py=186572 sh=1091
+2026-11-21	se-llm-endnote-table-audit	191373	 py=190243 sh=1130
+2026-11-21	se-llm-diary-continued	188626	 py=187535 sh=1091
+2026-11-21	se-llm-dateline-ellipsis	188632	 py=187541 sh=1091
+2026-11-21	se-llm-crome-pfirst	187557	 py=186466 sh=1091
+2026-11-21	se-llm-crome-grapheme-consistency	189030	 py=187939 sh=1091
+2026-11-21	se-llm-consistency-scheduler	191887	 py=190757 sh=1130
+2026-11-21	se-llm-commit-plan-timing	188608	 py=187517 sh=1091
+2026-11-21	se-llm-capture-timing	190884	 py=189754 sh=1130
+2026-11-21	se-llm-attached-ellipsis	187570	 py=186479 sh=1091
+2026-11-21	machine-configuration-omarchy-main	58710	 py=51230 rs=2336 sh=5144
+2026-11-21	herdr-local-install	0	
+2026-11-20	se-llm-structural-verse	187099	 py=186074 sh=1025
+2026-11-20	se-llm-source-alignment	186224	 py=185203 sh=1021
+2026-11-20	se-llm-proof-timing	185464	 py=184448 sh=1016
+2026-11-20	se-llm-lint-source-evidence	186443	 py=185422 sh=1021
+2026-11-20	se-llm-lint-source-apply	186229	 py=185208 sh=1021
+2026-11-20	se-llm-legacy-gutenberg-audit	187255	 py=186230 sh=1025
+2026-11-20	se-llm-leftover-cache	187213	 py=186188 sh=1025
+2026-11-20	se-llm-estimate-parallel	187503	 py=186412 sh=1091
+2026-11-20	se-llm-consistency-conforms	186126	 py=185105 sh=1021
+2026-11-20	se-llm-compound-alignment	186361	 py=185340 sh=1021
+2026-11-20	se-llm-checker-batch	187065	 py=186040 sh=1025
+2026-11-20	oxipng-pybind	9819	 py=8652 rs=1167
+2026-11-18	se-llm-neologism-pass	181885	 py=180870 sh=1015
+2026-11-17	restic-sets	2811	 py=2739 sh=72
+2026-11-17	public-domain-mirror-tool	21665	 py=21325 sh=340
+2026-11-17	machine-configuration-omarchy-basement	3578	 py=1108 sh=2470
+2026-11-15	se-audiobook	0	
+2026-11-15	pdomain-videos	0	
+2026-11-15	local-generation-services	174188	 py=171843 rs=2305 sh=40
+2026-11-14	shared-devtools	10856	 py=8161 sh=2695
+2026-11-14	obsidian-integration	34553	 py=34323 sh=230
+2026-11-14	mpfb-extended	454996	 py=410510 rs=44424 sh=62
+2026-11-14	machine-configuration-browser-driver	60276	 py=50076 ts=2897 rs=2336 sh=4967
+2026-11-14	immich-config	5782	 py=540 ts=2625 sh=2617
+2026-11-14	household-merchant-updates	122524	 py=122453 sh=71
+2026-11-14	household	118912	 py=118841 sh=71
+2026-11-14	herdr-obsidian-links	3348	 py=2972 sh=376
+2026-11-14	agent-knowledge-propose-checks	3350	 py=2728 sh=622
+2026-11-14	agent-knowledge-no-proposals-alert	3348	 py=2726 sh=622
+2026-11-14	agent-knowledge-integration	3350	 py=2728 sh=622
+2026-11-14	agent-knowledge	3361	 py=2726 sh=635
+2026-11-13	yazi-config	19589	 py=18773 rs=816
+2026-11-13	upscale	386	 py=386
+2026-11-13	series-engine-library	2428	 py=2428
+2026-11-13	series-engine-collocations	398957	 py=398415 sh=542
+2026-11-13	prose-metrics-docs-roadmap	5777	 py=5777
+2026-11-13	prose-metrics	5777	 py=5777
+2026-11-13	project-zomboid	0	
+2026-11-13	pose-roundtrip	7401	 py=7401
+2026-11-13	outlook-cli	11955	 py=11955
+2026-11-13	mpfb-extended-pose-joint-repair	442652	 py=398166 rs=44424 sh=62
+2026-11-13	mouth-motion	0	
+2026-11-13	measured-corpus-roadmap	35525	 py=35525
+2026-11-13	machine-configuration-common	6441	 py=2124 sh=4317
+2026-11-13	human-metrics	42261	 py=42261
+2026-11-13	humanjs	29722	 ts=22938 tsx=6784
+2026-11-13	herdr-layout	373	 py=225 sh=148
+2026-11-13	gpu-task-coordinator	11939	 py=11886 sh=53
+2026-11-13	garment-fit	449	 py=449
+2026-11-13	face-photo-fit	17083	 py=17050 sh=33
+2026-11-13	docgraph-mcp	55328	 py=54774 sh=554
+2026-11-13	data-consulting-practice-timing	0	
+2026-11-13	character-style-lab	25345	 py=25015 sh=330
+2026-11-12	rgb-schedule	1502	 py=1502
+2026-11-11	se-llm-research	34635	 py=34635
+2026-11-11	quickshell-arch	0	
+2026-11-09	machine-configuration-omarchy-legion-laptop	196	 py=25 sh=171
+2026-11-07	se-llm-skills	148975	 py=148442 sh=533
+2026-11-07	image-browser	17348	 py=2254 rs=13771 sh=1323
+2026-11-06	yazi-config-image-release	17921	 py=17105 rs=816
+2026-11-05	BrowserSkill	243449	 py=1000 ts=158657 tsx=14740 rs=68880 sh=172
+2026-11-04	image-browser-review-fixes	16812	 py=2185 rs=13683 sh=944
+2026-11-02	epubcheck	328	 sh=328
+2026-10-31	disc-to-jellyfin	15587	 py=15587
+2026-10-28	pose-roundtrip-character-flow-handoffs	5026	 py=5026
+2026-10-26	series-engine-source-docs	4993	 py=4993
+2026-10-25	pose-roundtrip-docs-architecture	3537	 py=3537
+2026-10-23	collie	625095	 ts=492984 tsx=125613 sh=6498
+2026-10-22	vid-invocation	7117	 py=5006 sh=2111
+2026-10-22	standardebooks-tools	111196	 py=111196
+2026-10-22	openrgb-arch	112	 cpp=112
+2026-10-21	ppf-contact-solver	422911	 py=228438 rs=146453 cpp=35198 h=1548 sh=11274
+2026-10-21	herdr-web-ui	171687	 py=24 ts=151988 tsx=18927 sh=748
+2026-10-20	protonmail-cli	8191	 py=8191
+2026-10-20	OpenRGB	447771	 py=99 ts=50408 cpp=265753 h=130960 sh=551
+2026-10-20	omarchy-cheatsheet	94	 sh=94
+2026-10-20	job-failure-debug	4728	 py=4728
+2026-10-20	hyprland-groupbar-borders	41	 cpp=41
+2026-10-20	gmail-cli	8368	 py=8368
+2026-10-20	basement-git-server	0	
+2026-10-18	jellyfin-config	982	 sh=982
+2026-10-18	Cloth_neXT	98573	 py=98519 sh=54
+2026-10-17	legacy-proofreading-ocr	7974	 py=7952 sh=22
+2026-10-17	archive-old-tower-home	128	 sh=128
+2026-10-17	archive-misc-legacy	2907	 py=2137 sh=770
+2026-10-17	archive-laptop-mint	2435	 py=2236 sh=199
+2026-10-17	archive-evo860-personal	194	 py=194
+2026-10-16	windows-laptop-management	0	
+2026-10-16	standardebooks-web	812	 sh=812
+2026-10-16	image-browser-release	15250	 py=2023 rs=12947 sh=280
+2026-10-16	ggengine	13989	 ts=4658 rs=9331
+2026-10-15	herdr	324147	 py=15928 ts=4709 rs=229429 cpp=39233 h=32748 sh=2100
+2026-10-14	shared-grafana	1046	 py=444 sh=602
+2026-10-13	personal-archives	0	
+2026-10-13	outlook-mcp-reference	30008	 py=29981 sh=27
+2026-10-13	local-model-delegation	3395	 py=3395
+2026-10-13	landscaping-204-bucktail	1967	 py=1967
+2026-10-12	project-index	261	 sh=261
+2026-10-12	ksp-library	0	
+2026-10-12	brandy-log	174	 py=148 sh=26
+2026-10-11	victoriana-library	121	 sh=121
+2026-10-11	machine-configuration-omarchy-asus-l203m	1142	 py=1114 sh=28
+2026-10-08	quickshell	30248	 cpp=30248
+2026-10-04	dev-base	6943	 py=5440 sh=1503
+2026-10-04	_dc-utilities	171	 py=28 sh=143
+2026-10-04	_dc-series-engine	915	 py=569 sh=346
+2026-10-04	_dc-se-llm	185	 py=32 sh=153
+2026-10-04	_dc-se-books	212	 py=23 sh=189
+2026-10-04	_dc-public-domain-mirror-tool	140	 sh=140
+2026-10-04	_dc-pgdp-work	175	 py=28 sh=147
+2026-10-04	_dc-pd-suite	199	 py=32 sh=167
+2026-10-04	_dc-linux-3p	803	 py=466 sh=337
+2026-10-04	_dc-image-opt	180	 py=28 sh=152
+2026-10-04	_dc-docgraph-mcp	188	 py=32 sh=156
+2026-10-04	_dc-colony	330	 py=169 sh=161
+2026-10-04	_dc-coding-bot	171	 py=38 sh=133
+2026-10-04	_dc-agent-plugins	171	 py=38 sh=133
+2026-10-02	gpu-burn	1739	 cpp=1739
+2026-10-02	glow	0	

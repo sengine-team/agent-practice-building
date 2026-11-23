@@ -1,0 +1,9 @@
+id: atomic-replace
+language: python
+severity: info
+message: os.replace / Path.replace atomic write
+rule:
+  any:
+    - pattern: os.replace($A, $B)
+    - pattern: os.rename($A, $B)
+    - pattern: $P.replace($B)

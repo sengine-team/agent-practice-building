@@ -1,0 +1,8 @@
+id: py-import
+language: python
+severity: hint
+message: import $M
+rule:
+  any:
+    - pattern: import $M
+    - pattern: from $M import $$$N

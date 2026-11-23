@@ -1,0 +1,57 @@
+total clones 2425 cross-repo 39 cross lines 2306
+
+# repo pairs (clones, lines)
+21 1775 machine-configuration-omarchy-basement omarchy-auth-prompts
+7 259 machine-configuration-omarchy-basement machine-configuration-omarchy-main
+5 106 book-workbench series-engine
+4 123 local-generation-services mpfb-extended
+2 43 agent-plugins shared-devtools
+
+# top 20 cross clones
+207 machine-configuration-omarchy-basement/yubikey/polkit-dialog/research/release-security-key.py:4-210 omarchy-auth-prompts/polkit-dialog/research/release-security-key.py:4-210 python
+178 machine-configuration-omarchy-basement/yubikey/polkit-dialog/live-test/swap-in.sh:1-178 omarchy-auth-prompts/polkit-dialog/live-test/swap-in.sh:1-178 bash
+173 machine-configuration-omarchy-basement/yubikey/polkit-dialog/fido-contention-watch.py:1-173 omarchy-auth-prompts/polkit-dialog/fido-contention-watch.py:1-173 python
+167 machine-configuration-omarchy-basement/yubikey/install-yubikey-auth.sh:1-167 omarchy-auth-prompts/install-yubikey-auth.sh:1-167 bash
+151 machine-configuration-omarchy-basement/yubikey/polkit-dialog/live-test/stock-lock-test.sh:1-151 omarchy-auth-prompts/polkit-dialog/live-test/stock-lock-test.sh:1-151 bash
+147 machine-configuration-omarchy-basement/yubikey/polkit-dialog/live-test/instrument.py:1-147 omarchy-auth-prompts/polkit-dialog/live-test/instrument.py:1-147 python
+126 machine-configuration-omarchy-basement/yubikey/polkit-dialog/install-pam-u2f-logging.sh:1-126 omarchy-auth-prompts/polkit-dialog/install-pam-u2f-logging.sh:1-126 bash
+112 machine-configuration-omarchy-basement/yubikey/polkit-dialog/fido-wait-free.py:1-112 omarchy-auth-prompts/polkit-dialog/fido-wait-free.py:1-112 python
+89 machine-configuration-omarchy-basement/yubikey/polkit-dialog/live-test/rollback.sh:1-89 omarchy-auth-prompts/polkit-dialog/live-test/rollback.sh:1-89 bash
+82 machine-configuration-omarchy-basement/sunshine/virtual-display-watch.sh:1-82 machine-configuration-omarchy-main/sunshine/virtual-display-watch.sh:1-82 bash
+60 machine-configuration-omarchy-basement/yubikey/polkit-dialog/install-fido-wait-free.sh:1-60 omarchy-auth-prompts/polkit-dialog/install-fido-wait-free.sh:1-60 bash
+53 machine-configuration-omarchy-basement/yubikey/polkit-dialog/live-test/case.sh:1-53 omarchy-auth-prompts/polkit-dialog/live-test/case.sh:1-53 bash
+49 machine-configuration-omarchy-basement/yubikey/polkit-dialog/security-key-status.py:1-49 omarchy-auth-prompts/polkit-dialog/security-key-status.py:1-49 python
+48 machine-configuration-omarchy-basement/yubikey/polkit-dialog/live-test/watch.sh:1-48 omarchy-auth-prompts/polkit-dialog/live-test/watch.sh:1-48 bash
+47 local-generation-services/blender/projected_turntable.py:114-160 mpfb-extended/library/face/render_projected_head.py:68-114 python
+46 machine-configuration-omarchy-basement/shell/install-shell.sh:35-80 machine-configuration-omarchy-main/shell/install-shell.sh:35-80 bash
+38 machine-configuration-omarchy-basement/yubikey/polkit-dialog/install-fido-contention-watch.sh:30-67 omarchy-auth-prompts/polkit-dialog/install-fido-contention-watch.sh:30-67 bash
+38 machine-configuration-omarchy-basement/monitoring/debug-with-agent.sh:11-48 machine-configuration-omarchy-main/monitoring/debug-with-agent.sh:21-58 bash
+37 local-generation-services/blender/anthro.py:140-176 mpfb-extended/library/knee/patella_api.py:19-62 python
+36 book-workbench/src/book_workbench/prep/scan_recipe.py:89-124 series-engine/series_engine/prep_scan/contracts.py:55-90 python
+
+# top 25 file pairs by summed cloned lines
+207 machine-configuration-omarchy-basement/yubikey/polkit-dialog/research/release-security-key.py omarchy-auth-prompts/polkit-dialog/research/release-security-key.py
+178 machine-configuration-omarchy-basement/yubikey/polkit-dialog/live-test/swap-in.sh omarchy-auth-prompts/polkit-dialog/live-test/swap-in.sh
+173 machine-configuration-omarchy-basement/yubikey/polkit-dialog/fido-contention-watch.py omarchy-auth-prompts/polkit-dialog/fido-contention-watch.py
+167 machine-configuration-omarchy-basement/yubikey/install-yubikey-auth.sh omarchy-auth-prompts/install-yubikey-auth.sh
+151 machine-configuration-omarchy-basement/yubikey/polkit-dialog/live-test/stock-lock-test.sh omarchy-auth-prompts/polkit-dialog/live-test/stock-lock-test.sh
+147 machine-configuration-omarchy-basement/yubikey/polkit-dialog/live-test/instrument.py omarchy-auth-prompts/polkit-dialog/live-test/instrument.py
+126 machine-configuration-omarchy-basement/yubikey/polkit-dialog/install-pam-u2f-logging.sh omarchy-auth-prompts/polkit-dialog/install-pam-u2f-logging.sh
+112 machine-configuration-omarchy-basement/yubikey/polkit-dialog/fido-wait-free.py omarchy-auth-prompts/polkit-dialog/fido-wait-free.py
+89 machine-configuration-omarchy-basement/yubikey/polkit-dialog/live-test/rollback.sh omarchy-auth-prompts/polkit-dialog/live-test/rollback.sh
+82 machine-configuration-omarchy-basement/sunshine/virtual-display-watch.sh machine-configuration-omarchy-main/sunshine/virtual-display-watch.sh
+73 book-workbench/src/book_workbench/prep/scan_recipe.py series-engine/series_engine/prep_scan/contracts.py
+68 machine-configuration-omarchy-basement/yubikey/polkit-dialog/install-fido-contention-watch.sh omarchy-auth-prompts/polkit-dialog/install-fido-contention-watch.sh
+67 local-generation-services/blender/projected_turntable.py mpfb-extended/library/face/render_projected_head.py
+60 machine-configuration-omarchy-basement/yubikey/polkit-dialog/install-fido-wait-free.sh omarchy-auth-prompts/polkit-dialog/install-fido-wait-free.sh
+56 machine-configuration-omarchy-basement/monitoring/debug-with-agent.sh machine-configuration-omarchy-main/monitoring/debug-with-agent.sh
+54 machine-configuration-omarchy-basement/yubikey/polkit-dialog/pam-u2f-trace.py omarchy-auth-prompts/polkit-dialog/pam-u2f-trace.py
+53 machine-configuration-omarchy-basement/yubikey/polkit-dialog/live-test/case.sh omarchy-auth-prompts/polkit-dialog/live-test/case.sh
+49 machine-configuration-omarchy-basement/yubikey/polkit-dialog/security-key-status.py omarchy-auth-prompts/polkit-dialog/security-key-status.py
+48 machine-configuration-omarchy-basement/yubikey/polkit-dialog/live-test/watch.sh omarchy-auth-prompts/polkit-dialog/live-test/watch.sh
+46 machine-configuration-omarchy-basement/shell/install-shell.sh machine-configuration-omarchy-main/shell/install-shell.sh
+46 machine-configuration-omarchy-basement/sunshine/virtual-display.sh machine-configuration-omarchy-main/sunshine/virtual-display.sh
+43 agent-plugins/scripts/release_contract.py shared-devtools/scripts/agent_plugins_source.py
+38 machine-configuration-omarchy-basement/yubikey/polkit-dialog/fido_locks.py omarchy-auth-prompts/polkit-dialog/fido_locks.py
+37 local-generation-services/blender/anthro.py mpfb-extended/library/knee/patella_api.py
+29 machine-configuration-omarchy-basement/backup/capture-system-config.sh machine-configuration-omarchy-main/backup/capture-system-config.sh

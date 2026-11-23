@@ -1,0 +1,6 @@
+book-workbench imports-from series-engine (1)
+mpfb-extended imports-from human-metrics (1)
+mpfb-extended imports-from local-generation-services (2)
+face-photo-fit imports-from local-generation-services (4)
+vid-invocation imports-from local-generation-services (17)
+vid-invocation imports-from mpfb-extended (10)
