@@ -20,7 +20,7 @@ This table is where follow-ups are tracked. Each status here is checked against 
 | D4 | pytest timeout for growth-checks | lane A | open | plan 1b Task D |
 | D5 | The checks as a gate in agent-plugins, failing `make test` | lane A | open | plan 1b Task D; waits for D1–D4, E1 and E2 |
 | D6 | Run the checks on our own code at the end of every plan | lane A | open | plan 1b Task D |
-| E1 | pytest timeout for agent-runs | lane B | open | plan 2b Task E |
+| E1 | pytest timeout for agent-runs | lane B | closed | agent-runs commit `dffcc4e` |
 | E2 | agent-runs' five worst functions brought to 15 or below | lane B | open | plan 2b Task E |
 | E3 | Run the checks on our own code at the end of every plan | lane B | open | plan 2b Task E |
 
