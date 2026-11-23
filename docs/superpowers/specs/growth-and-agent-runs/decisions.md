@@ -14,7 +14,7 @@ This table is where follow-ups are tracked. Each status here is checked against 
 | F6 | Live test of the Codex and Grok Stop hooks for growth-checks | lane A | open | |
 | F7 | Commit the pilot record | coordinator | closed | agentic-building commit `e80ae8c` |
 | F8 | WalkyTalky can't reach the moved build panes | Collie project | open | lanes report through files meanwhile |
-| D1 | growth-check finds packages anywhere, such as `scripts/<pkg>` | lane A | open | plan 1b Task D |
+| D1 | growth-check finds packages anywhere, such as `scripts/<pkg>` | lane A | closed | growth-checks commits `3df3ae5`, `6bbd224` (135 edges in growth_check; `[graph] python_roots`, `[graph] loose`) |
 | D2 | `init --paths`, with subpackages as modules | lane A | open | plan 1b Task D |
 | D3 | One helper that runs tools | lane A | closed | growth-checks commits `1b06aff`, `9a0b23d` (tools.py `failed`, `parse_output`; one `jsonshape`) |
 | D4 | pytest timeout for growth-checks | lane A | closed | growth-checks commits `664e12c`, `e753a26` (120 s in the plugin pyproject) |
