@@ -98,7 +98,7 @@ On 2026-11-23 the owner said to continue the build. Questions 1–4 below start 
 - **Limits:** the run limits and code thresholds as listed below.
 - **Pilots:** book-workbench and omarchy-auth-prompts, measured only on throwaway copies.
 
-Questions 5 (the qlty binary) and 6 (library-search network calls) stay open. Plans 1b and 5 wait for them.
+Question 5 is settled. On 2026-11-23 the owner ruled that the qlty binary is never used: everything qlty-like is built clean-room from its documentation, as plan 1b does. Question 6, library-search network calls, stays open, and plan 5 waits for it.
 
 ## Open questions for the owner
 
@@ -113,7 +113,7 @@ Questions 5 (the qlty binary) and 6 (library-search network calls) stay open. Pl
    - A module refactor score of 3.
    - Library proposals after 4 weekly snapshots; split proposals after 8.
 4. **Pilot repos.** book-workbench and omarchy-auth-prompts, both in observe mode. You set budgets and charters after `growth-check init`.
-5. **qlty.** May we run the binary for personal use, or stay clean-room only?
+5. **qlty.** Settled: no qlty binary; clean-room only.
 6. **Library search.** May it query crates.io, npm, ecosyste.ms, deps.dev and GitHub with generic terms?
 
 ## Research
