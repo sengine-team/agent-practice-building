@@ -183,6 +183,8 @@ This task ships nothing. Its job is to settle the facts the later tasks depend o
     - `progress: list[str]`, `stuck_minutes: int`, `agents_per_item: int`
     - `notify: list[str]`, `report: str`
     - `status: str`, `sessions: list[str]`, `source: str`, which is `declared`, `overnight`, `codex-goal`, `loop`, `coordinator` or `env`
+    - `repos: list[str]` (the repos this run has touched, cached for speed), `units_repo: str | None` (set by plan 2b), `integrator_session: str | None` (set by plan 2b)
+  - `hook.py` exposes `ON_STOP: list[Callable[[Event, SessionState, Run], None]]`, an empty list of extension functions run at every Stop. Plan 2b adds its collision check there, so plan 2's code doesn't change.
   - `def parse_short(text: str, now: float) -> Run`. It understands short forms:
     - `8h`, `90m`, `till 6am`, `until 06:00`, `overnight`. A bare `overnight` means until 07:00 local time.
     - An optional goal after the time.

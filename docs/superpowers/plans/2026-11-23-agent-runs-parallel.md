@@ -24,7 +24,9 @@
 
 ## Global Constraints
 
-**Order.** Plans 2 and 1 must be merged first. Plan 1 provides `growth.toml` modules and `growth-check`.
+**Order.** Plans 2 and 1 must be merged first. Plan 1 provides `growth.toml` modules and `growth-check`. It uses `growth_check.config.load_config(root)` and `growth_check.files.module_of(cfg, path) -> str`. Task 2 adds a contract test against those signatures, plus a repo with no `growth.toml`, where every path is in one module, `unassigned`.
+
+**Extension points.** Collision checks register in plan 2's `hook.ON_STOP` list. The run record's `units_repo` and `integrator_session` fields are set here.
 
 **`units.json` format:**
 
