@@ -21,7 +21,7 @@ This table is where follow-ups are tracked. Each status here is checked against 
 | D5 | The checks as a gate in agent-plugins, failing `make test` | lane A | open | plan 1b Task D; waits for D1–D4, E1 and E2 |
 | D6 | Run the checks on our own code at the end of every plan | lane A | open | plan 1b Task D |
 | E1 | pytest timeout for agent-runs | lane B | closed | agent-runs commit `dffcc4e` |
-| E2 | agent-runs' five worst functions brought to 15 or below | lane B | open | plan 2b Task E |
+| E2 | agent-runs' five worst functions brought to 15 or below | lane B | closed | agent-runs commits `66728f9`..`9749367`; `9749367` finishes E2 |
 | E3 | Run the checks on our own code at the end of every plan | lane B | open | plan 2b Task E |
 
 The owner's decisions on this design, newest first, with what each one changes and the follow-up work it creates. Lane A's evidence for the 2026-11-23 pilot decisions is in [pilot.md](../../../../research_notes/growth-checks/pilot.md) and [lane-a-plan-1-report.md](../../../../research_notes/growth-checks/lane-a-plan-1-report.md).
