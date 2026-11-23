@@ -16,7 +16,7 @@ This table is where follow-ups are tracked. Each status here is checked against 
 | F8 | WalkyTalky can't reach the moved build panes | Collie project | open | lanes report through files meanwhile |
 | D1 | growth-check finds packages anywhere, such as `scripts/<pkg>` | lane A | open | plan 1b Task D |
 | D2 | `init --paths`, with subpackages as modules | lane A | open | plan 1b Task D |
-| D3 | One helper that runs tools | lane A | open | plan 1b Task D |
+| D3 | One helper that runs tools | lane A | closed | growth-checks commits `1b06aff`, `9a0b23d` (tools.py `failed`, `parse_output`; one `jsonshape`) |
 | D4 | pytest timeout for growth-checks | lane A | closed | growth-checks commits `664e12c`, `e753a26` (120 s in the plugin pyproject) |
 | D5 | The checks as a gate in agent-plugins, failing `make test` | lane A | open | plan 1b Task D; waits for D1–D4, E1 and E2 |
 | D6 | Run the checks on our own code at the end of every plan | lane A | open | plan 1b Task D |
