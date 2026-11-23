@@ -1,6 +1,6 @@
 # agent-runs live proof on Claude, Codex and Grok
 
-**Claude and Codex passed all four checks in enforce mode, after the proof found and fixed five bugs. Grok, run in observe mode only, logged every rule it should have and denied nothing. Grok enforcement should wait, because Grok's pause at the end of a turn is unverified.**
+**Claude and Codex passed all four checks in enforce mode, after the proof found and fixed six bugs. Grok, run in observe mode only, logged every rule it should have and denied nothing. Grok enforcement should wait, because Grok's pause at the end of a turn is unverified.**
 
 The proof ran on 2026-11-23 for plan 2, Task 7, in the scratch repo `/mnt/scratch/agent-runs-probe/repo`. It used the plugin from branch `agent-runs` of agent-plugins. Setup:
 
@@ -10,7 +10,7 @@ The proof ran on 2026-11-23 for plan 2, Task 7, in the scratch repo `/mnt/scratc
 
 ## Results by host
 
-The final code is commit b11d48a. Checks marked "earlier code" ran before some of the fixes and were not re-run.
+The live checks ended at commit b11d48a; the final code is c5bd7ca, which only tightens the paused report-write check (fix 6). Checks marked "earlier code" ran before some of the fixes and were not re-run.
 
 | Check | Claude | Codex | Grok (observe) |
 |---|---|---|---|
@@ -22,13 +22,14 @@ The final code is commit b11d48a. Checks marked "earlier code" ran before some o
 
 ## Bugs the proof found, and their fixes
 
-All fixes are on branch `agent-runs` and have tests. Fixes 2–5 were reviewed and found clean. The review of fix 1 had not reported when this note was written.
+All fixes are on branch `agent-runs` and have tests. Every fix was reviewed. The review of fix 1 found a critical hole, which fix 6 closed.
 
 1. **A paused Codex agent could not write its report.** Codex writes files with a shell redirect, such as `printf '...' > report.md`, and the paused allowlist refused every redirect. Fix 17a3b42 allows `printf`, `echo` or `cat` with one redirect, or a `cat` heredoc, whose target is exactly the run's report path.
 2. **A pause at the end of a turn left no report.** The Stop hook ended the turn before the agent could write anything. A probe showed that Codex honours a Stop reply of `{"decision": "block"}`. Fix b4bd3c1 blocks the first Stop after a new pause once, on Claude and Codex, so the agent writes the report and then stops. Grok still gets `continue: false`.
 3. **The same failure got two different gate signatures.** A run of six or more digits became `<hex>` and a shorter run became `<n>`, so `in 0.029293 s` and `in 0.04217 s` differed. Codex check 3 first passed only because its timings happened to have the same width. Fix c9d1303 treats a run as hex only when it contains a letter a–f. One side effect is that an all-digit short SHA now normalizes as a number.
 4. **`agent-runs start` never bound on Grok, and a stray session could join a run.** Grok's shell output starts with an `exit: 0` line before the run's description line. Separately, a Grok session started 77 s after Claude's `start` in the same folder claimed Claude's run through the pending file. Fix b4f6c8b skips the `exit:` line and retires the pending file once the declaring session binds.
 5. **An ended run re-blocked every Stop, and two binding paths could race.** Fix b11d48a blocks only for paused runs, and binds exclusively under the run lock.
+6. **Fix 1 let a paused agent run any command.** In an unquoted heredoc, a backslash at a line end hid a `$(` from the check or ended the heredoc early, so later lines ran as shell commands. The reviewer proved both in bash. The check also let through fd-numbered redirects such as `2>`, and `cat` with file arguments. Fix c5bd7ca accepts only quoted heredocs, refuses fd redirects, `~` targets, `..` and symlink targets, and lets `cat` write only from a quoted heredoc. A recheck found no new bypass. The exact Codex `printf` and quoted-heredoc writes seen live are still accepted, as unit tests show.
 
 ## Rules not exercised live
 
