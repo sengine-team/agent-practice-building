@@ -2,6 +2,16 @@
 
 The owner's decisions on this design, newest first, with what each one changes and the follow-up work it creates. Lane A's evidence for the 2026-11-23 pilot decisions is in [pilot.md](../../../../research_notes/growth-checks/pilot.md) and [lane-a-plan-1-report.md](../../../../research_notes/growth-checks/lane-a-plan-1-report.md).
 
+## 2026-11-23: next plans for both lanes
+
+Plan 3's pilot and plan 2's live proof are done. The reports are [plan-3-pilot.md](../../../../research_notes/growth-checks/plan-3-pilot.md) and [lane-b-plan-2-report.md](../../../../research_notes/growth-checks/lane-b-plan-2-report.md).
+
+| # | Decision |
+|---|---|
+| 11 | **Lane A starts plan 1b**, code smells, clean-room from qlty's docs. |
+| 12 | **Lane B starts plan 2b**, parallel runs. Lane B merges the `growth-checks` branch into its own `agent-runs` branch, not into `master`, because `master`'s checkout holds another session's staged files. It resolves the expected registry conflicts by keeping both lanes' entries. |
+| 13 | **Everything stays in observe mode.** Nothing is merged to `master` or installed. A separate step later decides what lands and what gets enforced first. Lane B's open points stay open until then: spent coordinator markers (Ruling S), which rules to enforce, and Grok enforcement. |
+
 ## 2026-11-23: F1 result and the plan 3 pilot
 
 Lane A finished the plan 1 follow-ups (F1, F2, F3 and F5) and built plan 3 up to its pilot. The details are in [lane-a-plan-3-status.md](../../../../research_notes/growth-checks/lane-a-plan-3-status.md).
