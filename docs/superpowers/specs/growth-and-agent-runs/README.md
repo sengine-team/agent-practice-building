@@ -98,7 +98,7 @@ On 2026-11-23 the owner said to continue the build. Questions 1–4 below start 
 - **Limits:** the run limits and code thresholds as listed below.
 - **Pilots:** book-workbench and omarchy-auth-prompts, measured only on throwaway copies.
 
-Question 5 is settled. On 2026-11-23 the owner ruled that the qlty binary is never used: everything qlty-like is built clean-room from its documentation, as plan 1b does. Question 6, library-search network calls, stays open, and plan 5 waits for it.
+Question 5 is settled. On 2026-11-23 the owner ruled that the qlty binary is never used: everything qlty-like is built clean-room from its documentation, as plan 1b does. Question 6 is settled too. On 2026-11-23 the owner approved library-search network calls to crates.io, npm, ecosyste.ms, deps.dev and GitHub, using generic terms only, as plan 5 describes.
 
 ## Open questions for the owner
 
@@ -114,7 +114,7 @@ Question 5 is settled. On 2026-11-23 the owner ruled that the qlty binary is nev
    - Library proposals after 4 weekly snapshots; split proposals after 8.
 4. **Pilot repos.** book-workbench and omarchy-auth-prompts, both in observe mode. You set budgets and charters after `growth-check init`.
 5. **qlty.** Settled: no qlty binary; clean-room only.
-6. **Library search.** May it query crates.io, npm, ecosyste.ms, deps.dev and GitHub with generic terms?
+6. **Library search.** Settled: approved, with generic terms only.
 
 ## Research
 
