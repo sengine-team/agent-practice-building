@@ -2,6 +2,21 @@
 
 The owner's decisions on this design, newest first, with what each one changes and the follow-up work it creates. Lane A's evidence for the 2026-11-23 pilot decisions is in [pilot.md](../../../../research_notes/growth-checks/pilot.md) and [lane-a-plan-1-report.md](../../../../research_notes/growth-checks/lane-a-plan-1-report.md).
 
+## 2026-11-23: F1 result and the plan 3 pilot
+
+Lane A finished the plan 1 follow-ups (F1, F2, F3 and F5) and built plan 3 up to its pilot. The details are in [lane-a-plan-3-status.md](../../../../research_notes/growth-checks/lane-a-plan-3-status.md).
+
+| # | Question | Decision | What changes |
+|---|---|---|---|
+| 8 | F1: jscpd's minimum copy size | **50 tokens, 8 lines.** In a hand-read sample, 17 of 20 newly found pairs were real copies (85%). Going below 50 tokens added only junk, 5 lines was borderline, and runtime did not change. See [f1-jscpd-minimum.md](../../../../research_notes/growth-checks/f1-jscpd-minimum.md). | `init`'s default `dup_min_lines` becomes 8, and jscpd keeps `--min-tokens 50`. Plan 1b's "copied code" smell uses the same minimum, recorded in `rules/smells/DECISIONS.md`. That closes F1. |
+| 9 | A module already above the cluster ratio (clusters ÷ files > 0.2, with 5 or more files) | **Accept: it carries 2 points permanently.** One more signal makes it refactor-due. | No change to plan 3's scoring rule (lane A's Ruling V). |
+| 10 | Plan 3's pilot | **Go ahead,** on fresh copies of the pilot config. | Before running `init` again, delete `growth.toml` and `.growth/` in each clone, and warm the ast-grep download first. |
+
+These gaps are known and accepted for the pilot:
+
+- auth's `lib` reaches D-Bus by running `busctl`, so it won't show the system-bus capability.
+- C headers are not scanned for `#include`.
+
 ## 2026-11-23: after the plan 1 pilot
 
 Plan 1 is built on branch `growth-checks` in `/mnt/work/projects/agent-plugins/.worktrees/growth-checks`: 21 commits, reviewed, gate green. It is not merged, released or installed.
@@ -26,7 +41,7 @@ The owner accepted every recommendation below.
 
 ### Follow-ups
 
-**F1. Pick jscpd's minimum clone size from evidence (decision 5).** This is the most important follow-up.
+**F1. Pick jscpd's minimum clone size from evidence (decision 5).** This is the most important follow-up. Closed by decision 8: 50 tokens and 8 lines.
 
 The problem is that two sources disagree. The qlty clean-room spec flags copies at **12 lines**, with a 50-node minimum. The pilot used jscpd's defaults, **5 lines or 50 tokens**. The pilot also counts copied lines per file pair, whereas `baseline.md` counted the longest single copy. So the number we ratchet depends on settings nobody has chosen on purpose.
 
