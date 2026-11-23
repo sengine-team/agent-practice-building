@@ -90,6 +90,16 @@ These are not edits:
 - No edits to shared tool config in these plans.
 - No function complexity for QML or Bash; no maintained tool measures it.
 
+## Defaults the build starts with
+
+On 2026-11-23 the owner said to continue the build. Questions 1–4 below start with the recommended answers. Every check ships in observe mode, and the plugins are not installed by default, so any of these can change later without rework.
+
+- **Names:** `growth-checks` and `agent-runs`.
+- **Limits:** the run limits and code thresholds as listed below.
+- **Pilots:** book-workbench and omarchy-auth-prompts, measured only on throwaway copies.
+
+Questions 5 (the qlty binary) and 6 (library-search network calls) stay open. Plans 1b and 5 wait for them.
+
 ## Open questions for the owner
 
 1. **Plugin names.** `growth-checks` for code and `agent-runs` for runs. Skills go into agentic-design and agent-workflows.
