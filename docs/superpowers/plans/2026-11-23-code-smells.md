@@ -238,3 +238,25 @@ This is a clean-room task. Do not open qlty's source, AntiSlop, sloppylint or ag
 - [ ] **Step 5: Pilot on the clones from plan 1.** Run `growth-check init` again on the pilot clones. Record the count of each smell and the runtime of each source. Confirm that `check` runs in under 30 s on book-workbench. In `pilot.md`, lead with the five most common smells in each repo.
 - [ ] **Step 6: Commit** both repos.
 - [ ] **Step 7: Hand off the copy check.** Plan 5 Task 6 runs the clean-room comparison against qlty's source.
+
+### Task D: Fix what the checks found in this plugin, and make the checks a standing gate
+
+Added on 2026-11-23 from the first run on our own code, `research_notes/growth-checks/dogfood-1.md`. Do this after Task 4 and before Task 5. Each item below is one task with its own review. Its id is the matching row in the follow-ups list in `specs/growth-and-agent-runs/decisions.md`.
+
+- [ ] **D1. Find packages anywhere.**
+  - In `graph.py`, treat any folder that holds `__init__.py` under the source globs as a package, including `<plugin>/scripts/<pkg>/`.
+  - Add an optional `[graph] python_roots = [...]` setting that adds source roots.
+  - Test on a fixture laid out like agent-plugins. The graph must find the edges between `growth_check` modules.
+- [ ] **D2. Let `init` measure part of a monorepo, with smaller modules.**
+  - Add `growth-check init --paths <glob>...`. It writes those globs as `source` and measures only them.
+  - Have `init` propose subpackages as modules (for example `growth-checks/scripts/growth_check`), and `hooks/` as a module of its own, rather than one module per top-level folder.
+  - Test both.
+- [ ] **D3. One helper that runs tools.** Pull the repeated tool-running code out of `astgrep.py`, `duplication.py`, `graph.py` and `hook.py` into a single helper in `tools.py`. Afterwards the `clones` section for those files must be empty.
+- [ ] **D4. A timeout for growth-checks' own tests.** Add a pytest timeout to the plugin's test command, using pytest-timeout or an equivalent, with a test that the setting is present.
+- [ ] **D5. Make the checks a gate in agent-plugins.**
+  - On branch `growth-checks`, run `growth-check init --paths 'marketplace/plugins/growth-checks/**' 'marketplace/plugins/agent-runs/**'` at the agent-plugins root.
+  - Commit `growth.toml` and `.growth/`.
+  - Set every section listed in decisions.md (D5) to `fail`. That is `functions`, `clones`, `smell-*` and the hygiene timeout check, so the gate blocks on them.
+  - Add `growth-check check` to the test command `components.toml` lists for growth-checks, so `make test` fails on a regression in either plugin.
+  - Keep the baseline honest. Commit it only after D1 to D4, and after lane B's E1 and E2 have been merged into this branch, so the gate doesn't lock in the problems we are fixing.
+- [ ] **D6. Make this a standing step.** At the end of every plan, run `growth-check check --full --verbose` from the agent-plugins root, and put the output in the plan's report. Fix or `accept` each new finding, with the reason.

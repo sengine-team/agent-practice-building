@@ -1,5 +1,29 @@
 # Decisions and follow-ups
 
+## Follow-ups and their status
+
+This table is where follow-ups are tracked. Each status here is checked against commits, not against anyone's memory, so update the row in the same commit that closes the item.
+
+| Id | Follow-up | Owner | Status | Evidence |
+|---|---|---|---|---|
+| F1 | jscpd minimum copy size | lane A | closed | decision 8; growth-checks commit `6468d92` |
+| F2 | Runtime for each source | lane A | closed | growth-checks commit `2c5251a` |
+| F3 | No config-change noise before the config is committed | lane A | closed | growth-checks commit `1790e3f` |
+| F4 | Module edges for auth's `sys.path` imports | — | deferred | decision 6 |
+| F5 | Install the Grok hook from the hook manifest | lane A | closed | growth-checks commit `a7842d6` |
+| F6 | Live test of the Codex and Grok Stop hooks for growth-checks | lane A | open | |
+| F7 | Commit the pilot record | coordinator | closed | agentic-building commit `e80ae8c` |
+| F8 | WalkyTalky can't reach the moved build panes | Collie project | open | lanes report through files meanwhile |
+| D1 | growth-check finds packages anywhere, such as `scripts/<pkg>` | lane A | open | plan 1b Task D |
+| D2 | `init --paths`, with subpackages as modules | lane A | open | plan 1b Task D |
+| D3 | One helper that runs tools | lane A | open | plan 1b Task D |
+| D4 | pytest timeout for growth-checks | lane A | open | plan 1b Task D |
+| D5 | The checks as a gate in agent-plugins, failing `make test` | lane A | open | plan 1b Task D; waits for D1–D4, E1 and E2 |
+| D6 | Run the checks on our own code at the end of every plan | lane A | open | plan 1b Task D |
+| E1 | pytest timeout for agent-runs | lane B | open | plan 2b Task E |
+| E2 | agent-runs' five worst functions brought to 15 or below | lane B | open | plan 2b Task E |
+| E3 | Run the checks on our own code at the end of every plan | lane B | open | plan 2b Task E |
+
 The owner's decisions on this design, newest first, with what each one changes and the follow-up work it creates. Lane A's evidence for the 2026-11-23 pilot decisions is in [pilot.md](../../../../research_notes/growth-checks/pilot.md) and [lane-a-plan-1-report.md](../../../../research_notes/growth-checks/lane-a-plan-1-report.md).
 
 ## 2026-11-23: next plans for both lanes

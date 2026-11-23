@@ -278,3 +278,18 @@ The skill also sets these limits:
   - A unit that breaks a test is reverted.
   - `drain` makes every worker commit WIP and release its claim.
 - [ ] **Step 4: Write the note and clean up.** Lead with what worked. Close the panes only after the owner says to, remove the worktrees and the scratch repo, then commit the note.
+
+### Task E: Fix what the checks found in this plugin
+
+Added on 2026-11-23 from the first run on our own code, `research_notes/growth-checks/dogfood-1.md`. Do this after the current task. Each item is one task with its own review, and its id is the matching row in `specs/growth-and-agent-runs/decisions.md`.
+
+- [ ] **E1. A timeout for agent-runs' own tests.** Add a pytest timeout to the plugin's test command, using pytest-timeout or an equivalent, with a test that the setting is present.
+- [ ] **E2. Bring the worst functions under the limit.** Refactor these to cyclomatic complexity 15 or below, without changing behaviour:
+  - `hook.py::_reply` (27)
+  - `hook.py::_rules_step` (26)
+  - `cli.py::main` (25)
+  - `scope_gate.py::claim_step` (24)
+  - `claims.py::claim` (22)
+
+  Measure with `uvx lizard==1.26.1`. The existing tests must pass unchanged, and the live-proof fixtures must replay the same results.
+- [ ] **E3. Make this a standing step.** At the end of every plan, run growth-check on agent-runs, using lane A's `--paths` once D2 lands, and put the output in the plan's report. Fix or explain each new finding.
