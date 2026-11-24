@@ -11,7 +11,7 @@ This table is where follow-ups are tracked. Each status here is checked against 
 | F3 | No config-change noise before the config is committed | lane A | closed | growth-checks commit `1790e3f` |
 | F4 | Module edges for auth's `sys.path` imports | — | deferred | decision 6 |
 | F5 | Install the Grok hook from the hook manifest | lane A | closed | growth-checks commit `a7842d6` |
-| F6 | Live test of the Codex and Grok Stop hooks for growth-checks | lane A | open | |
+| F6 | Live test of the Codex and Grok Stop hooks for growth-checks | lane B (decision 18) | closed | agentic-building commit `2ae6aa2`, `research_notes/growth-checks/f6-stop-hooks.md` |
 | F7 | Commit the pilot record | coordinator | closed | agentic-building commit `e80ae8c` |
 | F8 | WalkyTalky can't reach the moved build panes | Collie project | open | lanes report through files meanwhile |
 | D1 | growth-check finds packages anywhere, such as `scripts/<pkg>` | lane A | closed | growth-checks commits `3df3ae5`, `6bbd224` (135 edges in growth_check; `[graph] python_roots`, `[graph] loose`) |
