@@ -27,6 +27,7 @@ Each owner request from the 2026-11-23 planning session, and each problem or ide
 | 19 | Orchestrate multiple sessions, cross-workspace agents and worktree agents | 9 | plan 2b Tasks 2–5 |
 | 20 | Declared runs as short as 1 hour | 8 | plan 2 Task 2, `test_1h_run` |
 | 21 | Break the design into components and keep everything captured | all | this folder |
+| 22 | Carry the evidence-guided writing work into agentic-building, keep the checker advisory and apart from code gates (decision 20) | 11 | plan 11 Tasks 1–7; `references/checking-writing.md` |
 
 ## Problems found in the two repos and the audits
 
@@ -112,6 +113,8 @@ These were cut so the plans don't build more than they need. Each waits for evid
 | A cap on reviewer subagents per run | 8 | Needs data from run events first |
 | Trials of CodeScene MCP and fallow | 1 | Paid, or still young |
 | gitleaks, cargo-deny, pytest-testmon | 1 | Useful additions, but not about growth; propose them separately |
+| The checker's 14 unresolved Git-shaped strings, corpus false positives, 3 partly covered templates, optional NLP measures | 11 | Backlog of the checker; plan 11 wires and measures what exists first |
+| Rollout of the edit-for-readability wiring | 11 | Needs plan 11's reader check and the owner's decision |
 
 ## Not covered, on purpose
 

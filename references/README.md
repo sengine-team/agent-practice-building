@@ -18,5 +18,6 @@ Choose the reference by the decision you need to make.
 | Follow one product through every design and verification stage. | [Worked example: a layered drawing app](worked-example-drawing.md) |
 | Pick the language or platform skill for implementation. | [Implementation skills](implementation-skills.md) |
 | Apply the owner's key map and shared components. | [Owner conventions](owner-conventions.md) |
+| Check a document with reproducible evidence and keep its protected text intact. | [Checking writing](checking-writing.md) |
 
 Start with the [flow design skill](../skills/design-a-user-flow/SKILL.md) for a new or changed interaction. Use the [flow verification skill](../skills/verify-user-flow/SKILL.md) to test it on the product's supported surfaces.

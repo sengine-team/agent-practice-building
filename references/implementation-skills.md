@@ -18,6 +18,8 @@ The design and verification skills end at a handoff. Load the skill that matches
 | C++ | `writing-cpp:writing-cpp` |
 | Bash | `writing-bash:writing-bash` |
 | POSIX shell | `writing-posix-shell:writing-posix-shell` |
+| A new durable document: spec, plan, runbook or report | `writing-docs:write-readably`. Follow [checking writing](checking-writing.md) for its evidence. |
+| Cleanup of an existing document or draft | `writing-docs:edit-for-readability`, with the same pattern |
 | Implementation tests | `superpowers:test-driven-development` |
 | A task that calls for an isolated workspace | `superpowers:using-git-worktrees`. A worktree separates edits; run the structural checks in that workspace as well. |
 | A new Omarchy desktop app | `omarchy-app` |

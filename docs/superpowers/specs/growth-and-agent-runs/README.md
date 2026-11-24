@@ -2,7 +2,7 @@
 
 Status: draft for owner review, 2026-11-23. This folder replaces the single spec `2026-11-23-growth-and-agent-runs-design.md`.
 
-The work is split into ten components. Each has its own spec here and its own implementation plan. [coverage.md](coverage.md) maps every request and research finding to a component and a plan task, or to the "later" list, so nothing is lost.
+The work is split into eleven components. Each has its own spec here and its own implementation plan. [coverage.md](coverage.md) maps every request and research finding to a component and a plan task, or to the "later" list, so nothing is lost.
 
 The owner's decisions and the follow-ups they create are in [decisions.md](decisions.md).
 
@@ -22,8 +22,9 @@ Two plugins, `growth-checks` and `agent-runs`, ship eight of the components. The
 | 8 | Agent runs | Is a run still making progress? Is undeclared work looping or left unattended? | agent-runs | [08](08-agent-runs.md) | [plan 2](../../plans/2026-11-23-agent-runs.md) | agent hooks |
 | 9 | Parallel runs | Can several sessions and worktrees work on one plan without colliding? | agent-runs | [09](09-parallel-runs.md) | [plan 2b](../../plans/2026-11-23-agent-runs-parallel.md) | agent hooks and `agent-runs` |
 | 10 | Planning gates and skills | Before code exists: is the plan inside budget, searched for libraries, decided, split into units? | agentic-design, agent-workflows, growth-checks lint | [10](10-planning-gates-and-skills.md) | [plan 6](../../plans/2026-11-23-planning-gates-and-skills.md) | planning time and every check |
+| 11 | Evidence-guided writing | Did a prose edit keep its protected text, and did the editor get evidence instead of orders? | writing-docs | [11](11-evidence-guided-writing.md) | [plan 11](../../plans/2026-11-23-evidence-guided-writing.md) | when a document is edited; never a code gate |
 
-**Build order.** Components 1 → 3 → 2 → 4 → 5 → 6 → 10 → 7 go one after another, because they all edit `growth-check`'s core files. Components 8 and 9 go in a separate worktree, in parallel. Component 9 needs component 1 merged first, for module names.
+**Build order.** Components 1 → 3 → 2 → 4 → 5 → 6 → 10 → 7 go one after another, because they all edit `growth-check`'s core files. Components 8 and 9 go in a separate worktree, in parallel. Component 9 needs component 1 merged first, for module names. Component 11 is lane C's, in its own worktree. It shares no code with the others.
 
 ## Why
 
