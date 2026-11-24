@@ -84,6 +84,14 @@ This table is the record of follow-ups. Each status is checked against commits, 
 
 Each decision says what it changes and what follow-up work it creates. Lane A's evidence for the 2026-11-23 pilot decisions is in [pilot.md](../../../../research_notes/growth-checks/pilot.md) and [lane-a-plan-1-report.md](../../../../research_notes/growth-checks/lane-a-plan-1-report.md).
 
+## 2026-11-24: lane A's remaining plans shared out
+
+Lane C finished the writing work: the readability-editing skill now runs the prose checker before and after an edit. See [lane-c-build-report.md](../../../../research_notes/growth-checks/lane-c-build-report.md).
+
+| No. | Decision |
+|---|---|
+| 22 | **The remaining plans are split across the three lanes so they run in parallel.** Lane A keeps architecture smells (plan 3b) and plan 6's two lints. Lane B builds readability and performance budgets (plan 7) on branch `perf-budgets`. Lane C builds the weekly scan across repos (plan 4), then reuse and licenses (plan 5), on branch `portfolio-scan`. Both new branches start at growth-checks `f9ada90`. Each lane merges `growth-checks` again before its pilot, and keeps both lanes' entries in shared files. |
+
 ## 2026-11-24: lane C's writing plan approved
 
 | No. | Decision |
