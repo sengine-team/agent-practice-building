@@ -2,29 +2,19 @@
 
 ## What is open now
 
-After the overnight build of 2026-11-23 to 24, 14 items wait on the owner. Two build rows are still running and five smaller fixes are queued. The older outside, deferred and standing items are unchanged.
+The owner settled every overnight item on the morning of 2026-11-24 (decisions 26 to 41). Nothing waits on the owner now except the merge, release and install steps themselves, which the owner starts.
 
-**Waiting for the owner:**
+**Work the decisions created, before the merge:**
 
-- Read the rollout plan and settle the decisions it lists before its first step: merge, release, per-repo opt-in and which checks to enforce first (R4).
-- Decide whether and when to merge the writing checker on branch `writing-checker` (C1).
-- Run the live hook test, answering the trust prompts. A wiring test with recorded Codex and Grok Stop events passed (F12).
-- Write module charters, starting with `growth_check.reuse`. That module makes HTTPS calls, and the first updating check would record network use without a warning. Proposed charters are in `research_notes/growth-checks/charter-proposals.md` (N9).
-- Decide how the shared tests budget should work. Every test file counts against one limit, so a plan cannot get a tests budget of its own (N8).
-- Decide whether `growth-check accept` should ever raise a module budget. The rollout plan recommends that it should not (N7).
-- Get master's 82 test failures on this machine passing, or waive them by name. They come from tools missing here (N6).
-- Give the writing-docs test command markdown-it-py, so about 140 to 160 checker tests stop skipping (N3).
-- Approve or reject the coordinator-marker fix in agent-runs, which must come before enforcing `deadline` (N4).
-- Run one live enforce-mode proof of agent-runs on Grok, with the owner present (N5).
-- Apply or drop the four config-repo proposals; nothing is applied (R5).
-- Read the sprawl audit's verdicts for book-workbench and omarchy-auth-prompts (R3).
-- Decide whether to remove the 789 pack files the first cross-repo scan downloaded into herdr-web-ui (N10).
-- Decide whether to allow osv-scanner's online lookup, which is off until approved (N11).
+- Move library search out of `growth_check.reuse` into its own module with a network charter (decision 26). Lane A.
+- Count tests against their own module's limit (decision 39). Lane A.
+- Add shfmt, bats, Bash 4.4, corepack and markdown-it-py through mise, so master's 82 failures and the 141 skipped writing-docs tests go away (decision 29). Lane A.
+- Build the coordinator-marker fix with its seven tests (decision 33). Lane B.
+- Turn on osv-scanner's online lookup in the weekly scan (decision 41). Lane C.
+- Run the live enforce-mode proof of agent-runs on Grok (decision 34). Coordinator.
+- Apply the scratch age rule and the nightly disk index in main's config repo (decision 36). Coordinator.
 
-**Still running in the build:**
-
-- Lane B is folding plan 5 into the rehearsal branch and bringing its growth gate to 0 failures. No result is recorded yet (R7).
-- Lane C has built all six tasks of plan 5. Its whole-branch review is running, and a fix wave is due for a license check that silently did nothing on clones with no installed environment (C2, overnight).
+**Then the merge (decision 30):** rebuild the rehearsal from the latest heads, run the full gate, merge as one commit, then unstage master's 10 leftover files (decision 27).
 
 **Queued:**
 
@@ -151,6 +141,29 @@ A code in brackets after an older code, as in F12 (A3), G1 (B1), G2 (A4) and G3 
 ## Decisions, newest first
 
 Each decision says what it changes and what follow-up work it creates. Lane A's evidence for the 2026-11-23 pilot decisions is in [pilot.md](../../../../research_notes/growth-checks/pilot.md) and [lane-a-plan-1-report.md](../../../../research_notes/growth-checks/lane-a-plan-1-report.md).
+
+## 2026-11-24 morning: the owner's review of the overnight build
+
+The owner went through the overnight report's open items in four rounds of questions. The live test of the shipped hook files ran during the review and passed on Codex and Grok: [live-hook-test-2026-11-24.md](../../../../research_notes/growth-checks/live-hook-test-2026-11-24.md).
+
+| No. | Decision |
+|---|---|
+| 26 | **Library search moves out of `growth_check.reuse` into its own module.** That module's charter allows network use; `reuse` stays offline. The move must land before any updating check runs on a branch that contains `reuse/`. Lane A. |
+| 27 | **The 10 staged files on agent-plugins' master are unstaged and discarded after the writing-checker merge,** which brings the same bytes. |
+| 28 | **The writing checker goes into the first master merge, and its own size limits are not raised.** Its tests (3,158 lines against 2,044) and skills (3,415 against 2,378) stay over, as a prompt to cut the code back. |
+| 29 | **Missing test tools come through mise:** shfmt, bats, Bash 4.4 and corepack in agent-plugins' mise config, and markdown-it-py in the repo's environment. The merge gate then runs without waivers. |
+| 30 | **The branches reach master as one tested merge.** Rebuild the rehearsal from each branch's latest head, run the full gate, merge it as one commit. |
+| 31 | **growth-checks and agent-runs join the default install with the next release, in observe mode.** They only act in a repo with the opt-in marker. |
+| 32 | **No agent-runs rule pauses yet.** Every rule, `gate-repeat` included, observes for two weeks; then the owner decides all of them together. |
+| 33 | **Build the coordinator-marker fix before the merge,** with the seven tests the enforcement proposal lists. Lane B. |
+| 34 | **Run the live enforce-mode proof of agent-runs on Grok now,** in a scratch repo with a temporary hook, removed afterwards. The coordinator answers the scratch-folder trust prompt. |
+| 35 | **Both size-limit raises on growth-checks are approved:** plan 5's on core and tests, and plan 7's on the rehearsal branch. |
+| 36 | **Apply two config-repo proposals: the scratch age rule and the nightly disk index.** The Codex goal budget and the weekly scan timer are not applied. |
+| 37 | **The sprawl-audit findings stay as notes.** No refactor plans for book-workbench or omarchy-auth-prompts until the owner next works there. |
+| 38 | **`growth-check accept` never raises a size limit.** An agent raises one only when the owner asks, by editing `budget_lines` in `growth.toml` with a reason, which shows as a config change. |
+| 39 | **Tests count against their own module's limit,** matched by path, instead of one shared tests limit. Lane A. |
+| 40 | **The 789 pack files in herdr-web-ui stay.** |
+| 41 | **osv-scanner's online lookup is allowed.** It sends package names and versions to osv.dev, nothing personal. Lane C turns it on in the weekly scan. |
 
 ## 2026-11-24: after the readability and performance budgets pilot
 
