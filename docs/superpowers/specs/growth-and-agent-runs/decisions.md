@@ -68,6 +68,9 @@ This table is the record of follow-ups. Each status is checked against commits, 
 | Test the plugin's real hook files and the Grok installer live, not through a wrapper | lane A | open | the Stop-hook live test report | F12 |
 | Make agent-runs block a stop once on Grok, as it does on Claude and Codex, instead of ending the run (`continue: false`) | lane B | closed | agent-plugins commit `d877649` on branch `agent-runs`; tests use the Grok Stop events from the live test | F13 |
 | Wire the writing checker into the readability-editing skill: spec, plan, build and measurement (component 11) | lane C | closed: built and measured on branch `writing-checker`, not merged | decisions 20 and 21; agent-plugins commits `69d3772`..`82942ec`; measurement record `docs/measurements/2026-11-23-edit-for-readability-checker.md` on that branch; report `/mnt/scratch/writing-checker/lane-c-build-report.md` | C1 |
+| Count moved files the way git does in the diff-size check (decision 23) | lane B | open | | G1 |
+| Split growth-check's own size budget into modules, and raise each with a reason that names the plan (decision 24) | lane A, then lanes B and C | open | | G2 |
+| Judge diff size on what changed since the last passing check, not the whole branch (decision 25) | lane B | open | | G3 |
 | Find Python packages anywhere, such as `scripts/<pkg>`, not just under `src/` | lane A | closed | growth-checks commits `3df3ae5`, `6bbd224` (135 edges in growth_check; `[graph] python_roots`, `[graph] loose`) | D1 |
 | Let `init` measure part of a monorepo (`init --paths`), with subpackages as modules | lane A | closed | growth-checks commits `018851a`, `882c9fb` | D2 |
 | Run every measuring tool through one shared helper, instead of repeating the code | lane A | closed | growth-checks commits `1b06aff`, `9a0b23d` (tools.py `failed`, `parse_output`; one `jsonshape`) | D3 |
@@ -83,6 +86,16 @@ This table is the record of follow-ups. Each status is checked against commits, 
 ## Decisions, newest first
 
 Each decision says what it changes and what follow-up work it creates. Lane A's evidence for the 2026-11-23 pilot decisions is in [pilot.md](../../../../research_notes/growth-checks/pilot.md) and [lane-a-plan-1-report.md](../../../../research_notes/growth-checks/lane-a-plan-1-report.md).
+
+## 2026-11-24: after the readability and performance budgets pilot
+
+Lane B built plan 7 on branch `perf-budgets`. See [lane-b-plan-7-report.md](../../../../research_notes/growth-checks/lane-b-plan-7-report.md).
+
+| No. | Decision |
+|---|---|
+| 23 | **The diff-size check counts moved files the way git does,** with rename detection. A refactor that only moves files should not warn. Lane B. |
+| 24 | **growth-check's own size budget is split, and raised with reasons.** It had reached 8,959 lines against a budget of 8,700, more than double its size a day earlier. In agent-plugins' own `growth.toml`, the cross-repo scan (`growth_check/portfolio`), the performance budgets and the smell sources each become a module with its own budget. Each approved plan then raises only its own module's budget, with `accept` and a reason that names the plan, so the growth stays visible. Lane A splits the config, and lanes B and C raise their modules' budgets that way. |
+| 25 | **The Stop hook judges diff size on what changed since the last passing check,** not the whole branch. The whole-branch figure is reported but never blocks, so long-lived lane branches don't fail by design. Lane B. |
 
 ## 2026-11-24: lane A's remaining plans shared out
 
