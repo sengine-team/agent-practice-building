@@ -67,7 +67,7 @@ This table is the record of follow-ups. Each status is checked against commits, 
 | Have growth-checks' Stop hook ignore Grok's shutdown Stop (`reason: "shutdown"`) | lane A | closed | growth-checks commit `e1f26a5` | F11 |
 | Test the plugin's real hook files and the Grok installer live, not through a wrapper | lane A | open | the Stop-hook live test report | F12 |
 | Make agent-runs block a stop once on Grok, as it does on Claude and Codex, instead of ending the run (`continue: false`) | lane B | closed | agent-plugins commit `d877649` on branch `agent-runs`; tests use the Grok Stop events from the live test | F13 |
-| Wire the writing checker into the readability-editing skill: spec, plan, build and measurement (component 11) | lane C | open: spec and plan written, waiting for the owner | decision 20 (lane C takes over the work); [11-evidence-guided-writing.md](11-evidence-guided-writing.md), [plan 11](../../plans/2026-11-23-evidence-guided-writing.md) | C1 |
+| Wire the writing checker into the readability-editing skill: spec, plan, build and measurement (component 11) | lane C | open: plan approved (decision 21), being built | decision 20 (lane C takes over the work); [11-evidence-guided-writing.md](11-evidence-guided-writing.md), [plan 11](../../plans/2026-11-23-evidence-guided-writing.md) | C1 |
 | Find Python packages anywhere, such as `scripts/<pkg>`, not just under `src/` | lane A | closed | growth-checks commits `3df3ae5`, `6bbd224` (135 edges in growth_check; `[graph] python_roots`, `[graph] loose`) | D1 |
 | Let `init` measure part of a monorepo (`init --paths`), with subpackages as modules | lane A | closed | growth-checks commits `018851a`, `882c9fb` | D2 |
 | Run every measuring tool through one shared helper, instead of repeating the code | lane A | closed | growth-checks commits `1b06aff`, `9a0b23d` (tools.py `failed`, `parse_output`; one `jsonshape`) | D3 |
@@ -83,6 +83,12 @@ This table is the record of follow-ups. Each status is checked against commits, 
 ## Decisions, newest first
 
 Each decision says what it changes and what follow-up work it creates. Lane A's evidence for the 2026-11-23 pilot decisions is in [pilot.md](../../../../research_notes/growth-checks/pilot.md) and [lane-a-plan-1-report.md](../../../../research_notes/growth-checks/lane-a-plan-1-report.md).
+
+## 2026-11-24: lane C's writing plan approved
+
+| No. | Decision |
+|---|---|
+| 21 | **The owner approved lane C's plan for evidence-guided writing** (plan 11, 7 tasks). The checker gains `prepare` and `verify` commands, and the readability-editing skill calls them. Each task gets a fresh implementer and a fresh reviewer. Lane C also weighs the two checker gaps the coordinator found while rewriting this file: table cells aren't scanned, and a code that trails its plain description still gets flagged. |
 
 ## 2026-11-24: lane C takes over evidence-guided writing
 
