@@ -181,7 +181,19 @@ Sources for this section:
   - add hotspot ranking and pattern choice;
   - route mechanical steps to `sprawl move`;
   - add the removal-date register and a contract-and-delete phase.
-- **design-module-boundaries:** write `may_import`, `public` and `exceptions` into the charter, with a numeric target for each cross-module edge that ratchets toward it.
+- **design-module-boundaries:** write `may_import`, `public` and `exceptions` into the charter, with a numeric target for each cross-module edge that ratchets toward it. It also covers **redesign**, when a module's scope grows or shrinks, not only new designs:
+  - **Triggers to start a redesign:**
+    - module scope's refactor-due signal;
+    - an `owns` sentence that no longer describes the code;
+    - a new capability, or a consumer the charter doesn't list;
+    - a module whose size limit has been raised more than once;
+    - a sprawl-audit verdict of split or extract.
+
+    Shrinking counts too: a module with almost no code or consumers left.
+  - **Operations:** split into two or more modules, merge or inline into a neighbour, extract to a package or library (component 5), re-charter in place when only the `owns` sentence is stale, or retire.
+  - **Output: a charter change proposal for the owner.** It holds the before and after charters, which files go to which new module, the rule diff that component 12 would generate, and the decision record. Charter changes stay owner decisions.
+  - **Hand-off to refactor-into-modules:** the approved proposal becomes the plan's goal. The old module is frozen, so it may only shrink, and every import that crosses the new line becomes a dated exception, so the count can only fall.
+  - **A check that a split finished:** the old charter is gone or re-chartered, and no file is left in two modules.
 - **work-within-a-module:**
   - add a size cap per commit, structure-or-behavior tags and a link to the plan step;
   - never retype a moved body.
