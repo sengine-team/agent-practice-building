@@ -19,13 +19,13 @@ This table is where follow-ups are tracked. Each status here is checked against 
 | F11 | growth-checks' Stop hook ignores Grok's `reason: "shutdown"` Stop | lane A | open | F6 report |
 | F12 | Exercise the plugin's own hook manifests and the Grok installer live, not a wrapper | lane A | open | F6 report |
 | F13 | agent-runs: use block-once on Grok instead of `continue: false` | lane B | closed | agent-plugins commit `d877649` on branch `agent-runs`; tests use the F6 Grok Stop events |
-| C1 | Component 11: wire the prose checker into edit-for-readability (spec, plan, build, measure) | lane C | open | decision 20 |
+| C1 | Component 11: wire the prose checker into edit-for-readability (spec, plan, build, measure) | lane C | open: spec and plan written, waiting for the owner | decision 20; [11-evidence-guided-writing.md](11-evidence-guided-writing.md), [plan 11](../../plans/2026-11-23-evidence-guided-writing.md) |
 | D1 | growth-check finds packages anywhere, such as `scripts/<pkg>` | lane A | closed | growth-checks commits `3df3ae5`, `6bbd224` (135 edges in growth_check; `[graph] python_roots`, `[graph] loose`) |
 | D2 | `init --paths`, with subpackages as modules | lane A | closed | growth-checks commits `018851a`, `882c9fb` |
 | D3 | One helper that runs tools | lane A | closed | growth-checks commits `1b06aff`, `9a0b23d` (tools.py `failed`, `parse_output`; one `jsonshape`) |
 | D4 | pytest timeout for growth-checks | lane A | closed | growth-checks commits `664e12c`, `e753a26` (120 s in the plugin pyproject) |
-| D5 | The checks as a gate in agent-plugins, failing `make test` | lane A | open | plan 1b Task D; waits for D1–D4, E1 and E2 |
-| D6 | Run the checks on our own code at the end of every plan | lane A | open | plan 1b Task D |
+| D5 | The checks as a gate in agent-plugins, failing `make test` | lane A | closed | growth-checks commits `94d1b02`, `68302b9`, `14a11c6` (enforce mode; `make test` runs `growth-check check --no-update --strict`) |
+| D6 | Run the checks on our own code at the end of every plan | lane A | done for plan 1b; standing | growth-checks commit `7476305`; `check --full --verbose` at `14a11c6`: 0 fail, 6 warn (module charters for the owner); `/mnt/scratch/growth-checks-pilot/d6-check-full.txt` |
 | E1 | pytest timeout for agent-runs | lane B | closed | agent-runs commit `dffcc4e` |
 | E2 | agent-runs' five worst functions brought to 15 or below | lane B | closed | agent-runs commits `66728f9`..`9749367`; `9749367` finishes E2 |
 | S1 | Tune four smells (decision 16) | lane A | closed | growth-checks commits `e6bf34d`, `87e7903`; auth hedging 7→0, placeholder 10→1, numbered 22→20, vague 9→0 |
