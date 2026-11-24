@@ -168,6 +168,7 @@ The owner went through the overnight report's open items in four rounds of quest
 | 43 | **Four new components go on the roadmap:** 12 boundary rules generated from charters, 13 a mechanical move command with safety nets, 14 staged refactor plans with countable progress, and 15 design before code with a generated repo map. See [design-and-refactoring-tools.md](../../../../research_notes/growth-checks/design-and-refactoring-tools.md). Each covers Rust and shell scripts as well as Python and TypeScript; research for those two is running. |
 | 44 | **The new components are built after the merge,** on master, so the tested rehearsal branch doesn't move again. |
 | 45 | **The architecture-skill test runs now,** after the rename, with today's skills, as a baseline for measuring what the new components add. |
+| 46 | **The writing checker's engine moves into docgraph; the workflow stays in writing-docs.** docgraph takes the prose scan, path and link resolution, the protected-text verify and the standard itself, so the vendored copy goes away. writing-docs keeps the skills, the editor agent and its brief, and a fallback for repos without docgraph. The writing-checker branch still merges as it is; the move is follow-up work in a docgraph Claude session that the coordinator directs. Handoff: [2026-11-24-writing-checker-into-docgraph.md](../../../../handoffs/2026-11-24-writing-checker-into-docgraph.md). |
 
 ## 2026-11-24: after the readability and performance budgets pilot
 
