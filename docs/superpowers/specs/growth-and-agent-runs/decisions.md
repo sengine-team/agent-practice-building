@@ -23,7 +23,7 @@ This table is where follow-ups are tracked. Each status here is checked against 
 | E1 | pytest timeout for agent-runs | lane B | closed | agent-runs commit `dffcc4e` |
 | E2 | agent-runs' five worst functions brought to 15 or below | lane B | closed | agent-runs commits `66728f9`..`9749367`; `9749367` finishes E2 |
 | S1 | Tune four smells (decision 16) | lane A | closed | growth-checks commits `e6bf34d`, `87e7903`; auth hedging 7→0, placeholder 10→1, numbered 22→20, vague 9→0 |
-| T1 | One pytest timeout setting the hygiene check can see (decision 17) | lane B | open | |
+| T1 | One pytest timeout setting the hygiene check can see (decision 17) | lane B | closed | agent-plugins commit `1236ea5` on branch `agent-runs`, on top of the merge `0f4f26f` of growth-checks `7476305` |
 | E3 | Run the checks on our own code at the end of every plan | lane B | done for plan 2b; standing | agent-runs commits `9683aa6`, `87fb8fb`; `/mnt/scratch/agent-runs-probe/lane-b-plan-2b-report.md` |
 
 The owner's decisions on this design, newest first, with what each one changes and the follow-up work it creates. Lane A's evidence for the 2026-11-23 pilot decisions is in [pilot.md](../../../../research_notes/growth-checks/pilot.md) and [lane-a-plan-1-report.md](../../../../research_notes/growth-checks/lane-a-plan-1-report.md).
