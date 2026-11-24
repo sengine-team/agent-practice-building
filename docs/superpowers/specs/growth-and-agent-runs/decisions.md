@@ -6,7 +6,7 @@ One item waits on the owner. The rest is queued, outside the build, deferred or 
 
 **Waiting for the owner:**
 
-- Lane C has written the spec and plan for wiring the writing checker into the readability-editing skill. Both need the owner's review (C1).
+- Lane C has built and measured the writing checker inside the readability-editing skill, on branch `writing-checker`. Whether and when to merge it is the owner's call (C1, closed as a build item).
 
 **Small fixes queued for lane A, after its current work:**
 
@@ -67,7 +67,7 @@ This table is the record of follow-ups. Each status is checked against commits, 
 | Have growth-checks' Stop hook ignore Grok's shutdown Stop (`reason: "shutdown"`) | lane A | closed | growth-checks commit `e1f26a5` | F11 |
 | Test the plugin's real hook files and the Grok installer live, not through a wrapper | lane A | open | the Stop-hook live test report | F12 |
 | Make agent-runs block a stop once on Grok, as it does on Claude and Codex, instead of ending the run (`continue: false`) | lane B | closed | agent-plugins commit `d877649` on branch `agent-runs`; tests use the Grok Stop events from the live test | F13 |
-| Wire the writing checker into the readability-editing skill: spec, plan, build and measurement (component 11) | lane C | open: plan approved (decision 21), being built | decision 20 (lane C takes over the work); [11-evidence-guided-writing.md](11-evidence-guided-writing.md), [plan 11](../../plans/2026-11-23-evidence-guided-writing.md) | C1 |
+| Wire the writing checker into the readability-editing skill: spec, plan, build and measurement (component 11) | lane C | closed: built and measured on branch `writing-checker`, not merged | decisions 20 and 21; agent-plugins commits `69d3772`..`82942ec`; measurement record `docs/measurements/2026-11-23-edit-for-readability-checker.md` on that branch; report `/mnt/scratch/writing-checker/lane-c-build-report.md` | C1 |
 | Find Python packages anywhere, such as `scripts/<pkg>`, not just under `src/` | lane A | closed | growth-checks commits `3df3ae5`, `6bbd224` (135 edges in growth_check; `[graph] python_roots`, `[graph] loose`) | D1 |
 | Let `init` measure part of a monorepo (`init --paths`), with subpackages as modules | lane A | closed | growth-checks commits `018851a`, `882c9fb` | D2 |
 | Run every measuring tool through one shared helper, instead of repeating the code | lane A | closed | growth-checks commits `1b06aff`, `9a0b23d` (tools.py `failed`, `parse_output`; one `jsonshape`) | D3 |
