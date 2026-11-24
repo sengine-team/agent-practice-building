@@ -21,8 +21,14 @@ Work through the steps in order. Steps 3 and 4 always apply, even when step 1 or
    | Web UI | TypeScript | React 19, Vite and TanStack Query are the current stack. |
    | Terminal UI | Rust, or the core's language | Ratatui first. Textual has had no release since 2026-06-30. |
    | The game engine and anything sharing its types | Rust | ggengine is a Rust server with a three.js client. |
+   | A JVM-only library: PDFBox, Tika, Lucene, Kafka, Flink | Java, or Kotlin when the code is shared with Android | These have no equal elsewhere. Agents write Java well on repository benchmarks. |
+   | An Android app | Kotlin with Jetpack Compose | The first-class Android stack, with the best agent evidence and F-Droid build guidance. |
+   | Statistics Python lacks, such as mixed models | R, in scripts or Quarto documents that read Parquet | lme4 and brms have no Python equal. Keep R to that step. |
+   | Counting and joining large tables, such as corpus statistics | SQL in DuckDB, behind a thin Python wrapper | A query replaces a page of Python and is easy to check. |
+   | Config, plugins or filters for a host that embeds Lua | Lua | Hyprland, Neovim, Yazi and Pandoc filters all take Lua, and a Pandoc Lua filter runs almost as fast as no filter. |
+   | A microcontroller or home-automation device | ESPHome YAML first, then Rust with esp-hal | ESPHome covers common sensors with no code. Embedded Rust is stable since esp-hal 1.0. |
 
-   Library details, licenses and versions: [frameworks-and-libraries.md](frameworks-and-libraries.md).
+   Library details, licenses and versions: [frameworks-and-libraries.md](frameworks-and-libraries.md). Languages beyond the main ones: [jvm-and-dotnet-languages.md](jvm-and-dotnet-languages.md), [other-languages.md](other-languages.md) and [mobile-and-embedded.md](mobile-and-embedded.md).
 3. **Check the license of that library.** AGPL or GPL changes what you may ship. PyMuPDF, the `mupdf` crate, go-fitz and EbookLib are AGPL. The Rust `epub` crate is GPL-3. Slint is GPL-3 or commercial. Marker and Surya model weights are free only for personal use and small organizations. Pick another library, or another language, if the license does not fit.
 4. **Check how it must run.**
    - It runs from a hook, a keybind or a polling loop, so start-up matters: a Go binary started in about 1.1 ms here, and small Rust binaries start in 1–4 ms in published tests; C++ was not measured. Python 3.14 takes 7 ms with `-I -S` and 14 ms with site-packages loaded. Importing `rich` took 35 ms and `asyncio` 40–52 ms. A cached `uv run --script` file takes 29 ms. Bash takes about 1 ms.
@@ -32,9 +38,11 @@ Work through the steps in order. Steps 3 and 4 always apply, even when step 1 or
    Measurements and sources: [why-and-when-each-language.md](why-and-when-each-language.md).
 5. **Check its size and shape.** Glue under about 100 lines that runs commands and holds no structured data stays Bash. Once it parses data, branches much or grows past 100 lines, write it as Python run with `uv run --script`. Use POSIX sh only where Bash is truly missing.
 6. **Weigh how well agents will write it.**
-   - Prefer a language that has a strict gate in the owner's plugins: Python, TypeScript, Rust, C++, Bash and POSIX sh have one. Go, C# and Zig have none yet, so choosing one means building a gate first.
+   - Prefer a language that has a strict gate in the owner's plugins: Python, TypeScript, Rust, C++, Bash and POSIX sh have one. Go, Java, Kotlin, C# and Zig have none yet, so choosing one means building a gate first.
    - Treat Rust as no handicap for agents. On the newest repository benchmarks it scores at or near the top, and the compiler catches mistakes early.
    - Expect weaker agent results in Go and Swift on the current benchmarks. The Go result rests on about 42 tasks per language.
+   - Do not rule out a less common language for agent difficulty alone. In November 2026, Opus 5.5 solved 81.5% of repository tasks across 13 less common languages. Its weakest were F# at 66.7, Swift at 69.2 and Dart at 71.4. Weak open models and languages with almost no public code, such as Gleam, still score poorly.
+   - Do not pick a language for its type system alone. No study that controls for training-data volume shows strong types help agents.
    - Avoid Zig. Its three breaking releases in about 14 months mean agents write outdated code.
    - List any deciding library with a breaking release after mid-2025, such as Typer 0.29, zbus 6, Bevy 0.20 or transformers 5. Pin its version and keep its migration guide in the repo.
 
@@ -56,6 +64,11 @@ When no library decides, use these defaults.
 | Web app | Python FastAPI API with a TypeScript React UI, types generated from OpenAPI | TypeScript end to end, if no Python library is needed | SvelteKit 3 or Solid 2 for now: agents do not know them yet |
 | Desktop app | Qt 6 with PySide6 or C++ | egui over a Rust core for a quick tool; C# with GTK 4 for a standard-controls app | Tauri, Wails and other WebKitGTK webviews on Hyprland with NVIDIA |
 | Terminal UI | Ratatui | Textual over a Python core, if slow maintenance is acceptable; Bubble Tea v2 over a Go core | Textual when the core is not Python |
+| Typed service with auth, OpenAPI or gRPC, wrapping no Python library | Rust with axum | C# with ASP.NET Core, or Java when a JVM library decides it, after building a gate | Rails or Laravel: neither can use the owner's Python libraries |
+| Sideloaded Android utility | Kotlin with Jetpack Compose | Flutter, only for one UI shared with the desktop | A stack whose builds F-Droid cannot reproduce, since you install only verified APKs |
+| Logic shared between phone and desktop | A Rust crate exposed to Kotlin through UniFFI | Kotlin Multiplatform | Two copies of the logic |
+| Sensor or device firmware | ESPHome YAML | Rust with esp-hal and embassy | Firmware tested only by compiling it: flash it and read the serial output |
+| Corpus statistics, reports and plots | Python with SQL in DuckDB | R for statistics Python lacks | Julia or Mojo for routine work |
 | Game code | Rust, in ggengine | Godot with GDScript for a native client | Bevy, which breaks every release |
 | Local IPC between components | Newline-delimited JSON or JSON-RPC 2.0 over stdio or a Unix socket | D-Bus for desktop integration | gRPC for local tools |
 

@@ -12,10 +12,12 @@ Pick the language whose libraries do the component's main work, then check start
 - **C** is only for patching existing C code or writing a tiny C ABI shim.
 - **Zig** the language is not for owner projects now. Its `zig cc` toolchain is still a good cross-compiler for C and C++.
 - **Bash** is for glue under about 100 lines with no data model. **POSIX sh** is only for targets without Bash: busybox, an initramfs or `/bin/sh` hooks.
-- **C#** is for Linux desktop apps that need many standard controls, through GTK4 with Gir.Core or through Avalonia.
-- **Kotlin** is for Android apps only, and **Lua** only as a scripting layer embedded in Rust. GDScript is only for a native Godot client, if one is ever needed. Java, Swift, Dart/Flutter, Elixir and OCaml are ruled out.
+- **C#** is for Linux desktop apps that need many standard controls, through GTK4 with Gir.Core or through Avalonia. It is also a strong pick for a typed HTTP or gRPC service that wants auth, OpenAPI and container publishing in one framework.
+- **Java** is narrow but real. Pick it when a JVM-only library does the main work, such as PDFBox, Tika, Lucene or Kafka, or for a long-lived typed service. Do not pick it for CLIs, terminal UIs, OCR, ML or Hyprland desktop apps.
+- **Kotlin** is for Android apps, for UI or a Kotlin-only data model shared with one through Kotlin Multiplatform, and for JVM services with Ktor or Spring. It is not limited to Android.
+- **The rest are narrow tools or ruled out.** Lua is right wherever a host program embeds it, SQL through DuckDB suits corpus statistics, and GDScript only a native Godot client. The short list is in [Narrow tools and languages ruled out](#narrow-tools-and-languages-ruled-out); depth is in [other-languages.md](other-languages.md) and [jvm-and-dotnet-languages.md](jvm-and-dotnet-languages.md).
 
-Agent benchmark evidence is summarized here in one or two lines per language. The full evidence is in [agent-difficulty.md](agent-difficulty.md). Library detail per area is in [frameworks-and-libraries.md](frameworks-and-libraries.md); this note names only the libraries that decide the language.
+Agent benchmark evidence is summarized here in one or two lines per language. The full evidence is in [agent-difficulty.md](agent-difficulty.md), and evidence from industry use is in [industry-evidence.md](industry-evidence.md). Library detail per area is in [frameworks-and-libraries.md](frameworks-and-libraries.md); this note names only the libraries that decide the language. Android, iOS and microcontroller targets are in [mobile-and-embedded.md](mobile-and-embedded.md).
 
 ## Comparison table
 
@@ -31,7 +33,9 @@ Start-up times marked "here" were measured on omarchy-main on 2026-11-24. The re
 | C | Patching C projects, ABI shims | Anything new and larger than a shim | Native | Same as C++ | Manual strings and buffers; no owner gate |
 | Zig | `zig cc` as a cross-compiler only | Agent-written code, long-lived code | Native | One-binary toolchain | Pre-1.0 breaking releases; project bans LLM contributions |
 | Bash / POSIX sh | Glue, hooks, wrappers under about 100 lines | JSON, untrusted file names, retries, anything that grows | bash 1.2 ms, dash 0.78 ms, busybox sh 0.45 ms here | Nothing to install | Quoting, unreliable `set -e`, no data structures |
-| C# | Linux desktop apps with many standard controls | CLIs that Rust or Python already cover | About 7 ms for a Native AOT hello world, published | AOT console about 1.06 MB; Avalonia AOT app 15–44 MB | Avalonia's native Wayland is experimental; AOT needs care |
+| C# | Linux desktop apps with many standard controls; typed HTTP and gRPC services | CLIs that Rust or Python already cover; OCR, ML, PDF generation | About 7 ms for a Native AOT hello world, published | AOT console about 1.06 MB; Avalonia AOT app 15–44 MB; AOT service container 11.60 MB compressed | Avalonia's native Wayland is experimental; AOT needs care; a major release every November |
+| Java | JVM-only libraries such as PDFBox, Tika, Lucene, Kafka; long-lived typed services | CLIs, TUIs, OCR, ML, Hyprland desktop apps, pixel loops | Hello world 15 ms with default CDS, 13–14 ms with an AOT cache, 29 ms with CDS off, here | Fat JAR plus a JDK; jlink runtime 56 MB for `java.base`; or a Native Image binary | JVM memory; heavy builds; framework magic; mainline JDK toolkits run through XWayland; java-gi, still a release candidate, is the native Wayland route |
+| Kotlin | Code shared with Android; JVM services with Ktor or Spring | Often-run CLIs, OCR, ML, Linux-only UIs | About 0.5–2 s for a JVM tool, one issue's estimate (unverified) | JVM bundle about 120–180 MB, one issue's estimate (unverified); Kotlin/Native binaries much smaller | Gradle; JVM size; Compose Desktop runs under XWayland |
 
 ## Rust
 
@@ -44,7 +48,7 @@ Rust is the default for new compiled components here. Current stable is Rust 1.1
 - **Real parallelism.** `rayon` 1.12.0 makes data-parallel loops safe, and the compiler rejects data races. That suits per-page OCR and image batches, though no measured speedup for these workloads was found (unverified).
 - **One binary to ship.** A `*-musl` target gives a fully static Linux binary. `cargo-zigbuild` cross-compiles and can pin the minimum glibc, for example `--target x86_64-unknown-linux-gnu.2.17`, but cannot make a static glibc build. `cargo-dist` 0.34.0, released 2026-11-02, builds release archives and installers.
 - **Stable language.** Editions let old crates compile next to new ones; edition 2024 has been stable since 1.85.0 on 2025-02-20. Cargo's MSRV-aware resolver has been stable since 1.84.0, but projects must opt in.
-- **Developers like it.** It was Stack Overflow's most admired language again in 2026, at 67.4% of 14,099 respondents, down from 72% in 2025. Use rose from 14.9% to 18%.
+- **Developers like it.** It was Stack Overflow's most admired language again in 2026, at 67.4% of 14,099 respondents, down from 72% in 2025. Use rose from 14.8% to 18%.
 
 **Costs**
 
@@ -191,7 +195,7 @@ Go is a strong language for daemons, network services and terminal UIs, but here
 - **Fast compiles and one standard toolchain.** `gofmt`, `go vet`, `go test`, native fuzzing, `govulncheck` and, since 1.26, `go fix` modernizers ship with the language. Google's Go team calls its compile speed "orders of magnitude faster than Java, C#, or Rust", which is marketing, not a benchmark.
 - **Long-term stability.** The Go 1 promise says programs "will continue to compile and run correctly, unchanged". Since 1.21, behaviour changes are gated by GODEBUG settings tied to the `go` line in `go.mod`. Russ Cox wrote: "There will not be a Go 2 that breaks Go 1 programs".
 - **Falling runtime costs.** The Green Tea garbage collector became the default in 1.26, cutting GC overhead 10–40% for GC-heavy programs; cgo call overhead fell about 30% in the same release.
-- **A fit for porting tree-walking code.** Microsoft ported the TypeScript compiler to Go, not Rust, because idiomatic Go "strongly resembles" the existing code, a GC is acceptable and Go handles graph traversal well.
+- **A fit for porting tree-walking code.** Microsoft ported the TypeScript compiler to Go, not Rust, because idiomatic Go "strongly resembles" the existing code, a GC is acceptable and Go makes walking a tree up and down over polymorphic nodes easy (typescript-go discussion 411).
 
 **Costs**
 
@@ -338,37 +342,119 @@ Rewrite into Python with `uv run --script` and inline dependencies by default; i
 
 ## C#
 
-C# earns a place for one job: Linux desktop apps with many standard controls, such as data grids, forms and editors, where Rust GUI toolkits are thin. .NET 10 is the LTS line, at 10.0.15 from 2026-11-10 with support until 2028-11-14. .NET 11 shipped the same day as STS, and .NET 8 and 9 reached end of life that day.
+C# earns a place for two jobs. The first is Linux desktop apps with many standard controls, such as data grids, forms and editors, where Rust GUI toolkits are thin. The second is a typed HTTP or gRPC service that wants one framework with everything built in. .NET 10 is the LTS line, at 10.0.15 from 2026-11-10 with support until 2028-11-14. .NET 11 shipped the same day as STS, and .NET 8 and 9 reached end of life that day.
 
 **Good at**
 
 - **Two real Linux GUI routes.** Gir.Core 0.8.0 provides generated GTK4 and libadwaita bindings for GNOME 50, meaning GTK 4.22 and libadwaita 1.9, and is native on Wayland because GTK is. Pinta, the owner's image editor, is built on it. Avalonia 12.2.0, MIT, published 2026-11-23, is a cross-platform XAML toolkit drawn with Skia; it adds .NET 11 support and a Fluent2 theme.
 - **Small fast binaries with Native AOT.** A .NET 10 console hello world is about 1.06 MB and starts in about 7 ms; Microsoft's own .NET 8 figure was 1.84 MB stripped on Linux x64.
 - **A mature, funded runtime** with a stable LTS line.
+- **Batteries-included services.** ASP.NET Core ships minimal APIs, gRPC, SignalR, auth, rate limiting, output caching, health checks and OpenAPI 3.2 in the box, and `dotnet publish` builds container images without a Dockerfile. Grpc.AspNetCore 2.85.0, Apache-2.0, is fully supported under Native AOT. In TechEmpower Round 23, the last round before the project was archived on 2026-03-24, the bare `aspnetcore` entry ranked 35th in Fortunes at 741,878 responses per second, 55.9% of the top. That puts it among the fastest mainstream frameworks, behind the top Rust and C++ entries.
+- **Small service containers.** The official dotnet-docker sample API on `noble-chiseled` is 52.81 MB framework-dependent, 21.86 MB self-contained and trimmed, and 11.60 MB with Native AOT, all compressed.
+- **A new release with union types.** .NET 11 and C# 15 shipped on 2026-11-10. C# 15 adds union types with exhaustive `switch`, `closed` classes, extension indexers and labeled `break` and `continue`. System.CommandLine 3.0.0 shipped the same day and is stable.
 
 **Costs**
 
 - **Avalonia's Wayland support is experimental.** It arrived in 12.1 on 2026-07-08, is opt-in through the `Avalonia.Wayland` package and `UseWayland()`, and X11 through XWayland stays the default. Mouse, touch, keyboard, clipboard and drag-and-drop work; tray support is not mentioned, and v2rayN calls the tray a risk on Wayland.
 - **Size.** An Avalonia app with Native AOT is about 15–44 MB because Skia, HarfBuzz and Avalonia's native libraries are bundled; one app was 18 MB compressed and 44 MB unpacked. Without AOT, a self-contained build is about 95 MB or more.
 - **AOT needs care.** Reflection breaks trimming, so compiled bindings and source-generated System.Text.Json are needed, and the default ViewLocator needs rewriting.
-- **Install size on Arch.** `dotnet-sdk` 10.0.13 in [extra] installs at 358 MiB and `dotnet-runtime` at 74 MiB; the runtime is already installed, probably for Pinta.
+- **Install size on Arch.** `dotnet-sdk` 10.0.13 in [extra] installs at 358 MiB and `dotnet-runtime` at 74 MiB; the runtime is already installed, probably for Pinta. A new C# 15 project needs the .NET 11 SDK, which Arch's [extra] did not carry on 2026-11-24.
+- **AOT services lose part of ASP.NET Core.** gRPC, health checks, JWT auth and rate limiting work; minimal APIs and SignalR work in part; MVC, Blazor Server and OData do not. Every JSON body type needs the System.Text.Json source generator.
+- **Churn after model cut-offs.** .NET ships a major release every November. A model trained in mid-2026 knows .NET 10 but not C# 15 unions, System.CommandLine 3.0 or Microsoft Agent Framework, which replaced Semantic Kernel. Pin the target framework and give the agent the release notes.
+- **Thin OCR, ML and PDF libraries.** The Tesseract wrappers lag, and QuestPDF is source-available, not open source. Python stays better for those pipelines.
 
 **Agents.** On AutoCodeBench's small tasks, Claude Opus 4 scored 74.9 on C# in reasoning mode. On SWE-Sharp-Bench's 150 repository tasks the best score was 47.3%, by OpenHands with GPT-5, because C# fixes average 10.0 hunks and 131 lines against 2.4 hunks and 14 lines in Python.
 
+**F# is not recommended for agent-written code.** F# 11 shipped with .NET 11, and FSharp.Core 11.0.101 is MIT. On Longtail-SWE (Nov 2026), Opus 5.5 scored 66.7 on F#, its weakest of 13 languages, on 13–16 tasks; no benchmark gives a small-task score for current models. The community is small, and source files must be listed in compile order in the `.fsproj`. C# 15's union types remove one of F#'s main advantages. Detail is in [jvm-and-dotnet-languages.md](jvm-and-dotnet-languages.md).
+
 - **Choose it when** a Linux desktop app needs many standard controls. Prefer GTK4 through Gir.Core when Wayland must be native today, and Avalonia when cross-platform matters and XWayland is acceptable.
-- **Avoid it when** the component is a CLI or pipeline tool that Rust or Python already covers.
+- **Choose it when** a typed service needs auth, OpenAPI, gRPC or SignalR in one framework. Here it beats TypeScript on throughput and types, and beats Rust on time to build.
+- **Choose it when** the component extends .NET code already in use, such as Pinta plugins or a Godot desktop game.
+- **Avoid it when** the component is a CLI or pipeline tool that Rust or Python already covers. A Native AOT CLI starts close to Rust, about 7 ms against 1–4 ms, but `dotnet run app.cs` scripts take about 130 ms cached and `dnx` about 500 ms.
+- **Avoid it when** OCR, ML or PDF generation is the core work, or a game must run in the browser, since Godot C# has no web export.
 
-## Ruled out or narrow
+## Java
 
-- **Kotlin: Android only.** It is the first-class Android language with Jetpack Compose; Kotlin 2.4.21 and Compose Multiplatform 1.12.2 came out in October 2026. Compose Desktop runs on AWT, so on Hyprland it uses XWayland; forcing WLToolkit crashed on the first window with Compose 1.11.1 and Skiko 0.144.6. Apps bundle a JVM at about 90–170 MB, one blog reported 1.5 s start-up, and Gradle builds are slow (opinion). JetBrains' own Kotlin Benchmark, July 2026, had Claude Code with Opus 4.7 resolve 90 of 105 tasks, 85.7%; it is a vendor benchmark.
-- **Swift: ruled out.** Swift 6.4.2, from 2026-10-30, runs on Linux with a static Linux SDK, and two one-person GTK4 wrappers exist: adwaita-swift and swift-adwaita 2.0.2. Neither Swift nor these wrappers are in Arch's official repos. On AutoCodeBench Opus 4 scored 50.0 and Sonnet 4 48.0, the lowest of these languages. It offers nothing Rust does not.
-- **Java: ruled out.** It has a huge library ecosystem, such as PDFBox, Tika and Lucene, and JDK 25 is the LTS from 2025-09-16. The JDK is still an X11 client on Linux, with native Wayland only in Project Wakefield branches and JetBrains' runtime. java-gi offers GTK4 bindings through the FFM API at 1.0.0-RC3 and needs JDK 25. Use a Java library from Kotlin only if an Android app needs it.
-- **Dart and Flutter: ruled out for now.** One codebase covers Android and desktop, the GTK3 Linux embedder runs natively on Wayland, and Canonical became lead maintainer of Flutter Desktop in May 2026. Stable is 3.50.1, from 2026-11-20. Multi-window is still behind a flag, and OCR, ML and image libraries would go through FFI. Reconsider only for one UI shared between Android phones and the desktop, once multi-window is stable.
-- **Lua: embedding only.** Lua 5.5 was released 2025-12-22 and 5.5.1 is current; lua, luajit and luarocks are already installed. The `mlua` crate, 0.12 under MIT, embeds Lua 5.5, LuaJIT or Luau in Rust with async support. Use it for mod, config or scripting hooks in the game engine or in Rust tools.
-- **Elixir: ruled out.** Elixir tops AutoCodeBench: Opus 4 scored 80.3 in reasoning mode and 82.3 without it, o4-mini 82.3, and 97.5% of tasks were solved by at least one model. But the BEAM fits long-running concurrent servers, which this owner does not build. "Elixir is best for LLMs" comes from Elixir blogs, not the paper.
-- **OCaml 5.5.0: ruled out.** It is good for compilers and type-heavy tools, but its GUI, OCR and ML libraries are thin.
-- **GDScript: narrow.** Use it only for a native Godot client that talks to the Rust server, if one is ever needed. It only makes sense inside Godot, at 4.7.2 in Arch [extra], and the owner has their own Rust engine.
-- **Mono 6.12: ruled out.** It is a legacy .NET runtime; use modern .NET.
+Java is narrow but real for this owner. It wins when a JVM-only library does the main work, or for a typed service that should still compile in ten years. The earlier version of this note ruled Java out on desktop grounds alone, because the JDK is an X11 client on Hyprland. That was too narrow: desktop is one job among many, and Java is strong on several others. JDK 25 is the LTS, GA on 2025-09-16, and Temurin 25.0.4.1 is installed here through mise. JDK 27 went GA on 2026-09-15, and JDK 28 is due on 2027-03-09.
+
+**Good at**
+
+- **Library depth in four areas.** Documents: PDFBox 3.0.8 and Tika 4.2.0. Search: Lucene 10.6.0, the library under Elasticsearch, OpenSearch and Solr. Streaming: the Kafka 4.4.0 reference client, Flink and Spark. Enterprise backends: Spring Boot 4.2.0 of 2026-11-19 and Quarkus 4.0.0 of 2026-11-18.
+- **A modern language.** Records, sealed interfaces and pattern matching in `switch` give sum types with exhaustive matching. Virtual threads scale blocking code without async colouring (from memory, unverified). Structured concurrency, JEP 543, is integrated as final for JDK 28.
+- **Backward compatibility and a fixed cadence.** Old JARs usually run unchanged, and a feature release ships every six months by date.
+- **Fast enough start-up for small programs.** Measured here with Temurin 25.0.4.1 as a mean of 20 runs, a hello world took 15 ms with the default CDS archive, 13–14 ms with a JDK 25 AOT cache of 9.0 MB, and 29 ms with CDS off. A framework app loads thousands of classes, so a hello world tells little about it.
+- **Free JDKs and good Arch packaging.** OpenJDK is GPLv2 with Classpath Exception. Arch ships `jdk-openjdk` 27, `jdk25-openjdk`, Maven 3.10.0 and Gradle 9.8.1.
+
+**Costs**
+
+- **Desktop is still X11.** Mainline OpenJDK has no native Wayland toolkit; Project Wakefield's prototype lives in a branch with no target release. JetBrains' runtime uses its Wayland toolkit by default in IntelliJ 2026.1, but without fractional scaling. java-gi 1.0.0-RC3 gives GTK4 through the FFM API and needs JDK 25 or newer; it is the only native Wayland route.
+- **Value classes are not here yet.** JEP 401 arrives as a first preview in JDK 28. Until it is final, arrays of small objects cost a pointer and a header each, so pixel and numeric loops are weaker than in Rust or C#.
+- **Native binaries need extra work.** GraalVM Native Image builds one executable but needs reflection metadata and minute-long builds. Oracle reportedly moved Native Image out of its Java SE products in September 2025; that page blocked direct fetching, so this is not checked. The Leyden AOT cache is the long-term path inside OpenJDK but still needs a JVM.
+- **Memory, build tools and framework magic.** A JVM service idles at tens to hundreds of MB (unverified). Each `mvn` call starts a fresh JVM. Spring wiring mistakes compile and then fail at start-up.
+- **A sixth language** to review beside Rust, Python, TypeScript, C++ and Bash (opinion).
+
+**Agents.** Agents write Java well. On Claw-SWE-Bench, GPT 5.5 and Claude Opus 4.7 both scored 86.0 on Java, and Java was the best language for 3 of 11 models against Rust's 7; the two tie for DeepSeek-V4 Pro at 79.1. Java was second to Rust on SWE-bench Multilingual at 23/43, or 53.49%, and ahead of JavaScript and TypeScript for 6 of 8 agents on SWE-PolyBench. The Stack v2 holds 154.28 million Java files against Python's 56.93 million.
+
+Two hazards apply. Long Maven and JUnit stack traces filled the retry context in one Aider run, so keep test output short. Spring Boot 4, Quarkus 4.0 and Helidon's jump to version 27 all post-date most training data.
+
+- **Choose it when** the job needs a JVM-only library such as Lucene, Tika, PDFBox, Kafka Streams or Flink; when a long-running typed service with many integrations fits Spring Boot or Quarkus; or when a document pipeline needs PDFBox and Tika in one process with threads and Python's speed is the problem.
+- **Avoid it when** the component is a CLI, TUI or small daemon, where Rust wins on start-up and one-binary shipping. Avoid it for a Hyprland desktop app, for OCR, ML or quick data scripts, where Python has the examples, and for pixel or numeric hot loops.
+
+Detail, including libraries, build tools and Native Image, is in [jvm-and-dotnet-languages.md](jvm-and-dotnet-languages.md).
+
+## Kotlin
+
+Kotlin is worth more than "Android only". It is the first-class Android language with Jetpack Compose. Kotlin Multiplatform is one of two routes to share code between the owner's Android phones and the desktop. The other is a Rust core exposed through UniFFI, which is preferred when the desktop side is Rust. On the JVM, pick Java when agents write most of the code, since its agent evidence is stronger; pick Kotlin when the code is shared with Android or brevity matters. Kotlin 2.4.21 and Compose Multiplatform 1.12.2 came out in October 2026, and Kotlin 2.5.0 is planned for December 2026.
+
+**Good at**
+
+- **Shared code across targets.** Kotlin Multiplatform is stable for Android, iOS, desktop JVM, server JVM and Kotlin/JS. Compose Multiplatform UI is stable on Android, iOS and desktop.
+- **Services.** Ktor 3.6.1 and Spring Boot 4 both treat Kotlin as first-class; Spring Boot 4 sets Kotlin 2.2 as its minimum. Kotlin calls every Java library directly, so PDFBox, Tika and Lucene are all in reach.
+- **Strong agent scores.** JetBrains' Kotlin Benchmark 1.0, July 2026, had Claude Code with Opus 4.7 resolve 90 of 105 tasks, 85.7%. Version 2.0, updated 2026-11-20, has 100 harder tasks, 30 of them from private repositories; Claude Code with Opus 5.5 high topped it at 75.3%. Both are vendor benchmarks. On the independent AutoCodeBench, Opus 4 in reasoning mode scored 72.5 on Kotlin against a 52.4 average, though those problems were machine-translated and not hand-checked.
+- **Editor support outside IntelliJ.** An official Kotlin LSP went Alpha on 2026-05-28, which helps agents that use LSP diagnostics.
+
+**Costs**
+
+- **Gradle is required in practice.** Gradle builds are slow (opinion). Kotlin 2.4.20 tests Gradle only up to 9.7.0, so Arch's Gradle 9.8.1 is already ahead of the tested range; use the pinned wrapper.
+- **JVM size and start-up.** Apps bundle a JVM at about 120–180 MB, and a JVM tool starts in about 0.5–2 s, both one GitHub issue's estimates (unverified). Kotlin/Native gives JVM-free binaries but has a thin Linux library choice.
+- **Compose Desktop runs under XWayland.** It runs on AWT; forcing WLToolkit crashed on the first window with Compose 1.11.1 and Skiko 0.144.6.
+
+- **Choose it when** the code is an Android app, UI or a Kotlin-only data model shared with one through Kotlin Multiplatform, or a new Ktor or Spring service. For shared logic such as sync or a protocol client, a Rust core exposed through UniFFI is preferred.
+- **Avoid it when** the component is an often-run CLI, OCR or ML, or a Linux-only UI. Use Rust, Python, or TypeScript and GTK instead.
+
+Scala 3 and Clojure are covered in [jvm-and-dotnet-languages.md](jvm-and-dotnet-languages.md).
+
+## Narrow tools and languages ruled out
+
+Each language below either wins one narrow job or is ruled out for this owner. Depth is in [other-languages.md](other-languages.md), [jvm-and-dotnet-languages.md](jvm-and-dotnet-languages.md) and [mobile-and-embedded.md](mobile-and-embedded.md).
+
+**Narrow tools that win one job**
+
+- **Lua: wherever a host program embeds it.** That covers Hyprland config since 0.55 moved it to Lua, Yazi plugins, Neovim, Pandoc filters and `mlua` hooks in Rust. Lua 5.5 was released 2025-12-22 and 5.5.1 is current; lua, luajit and luarocks are already installed. The `mlua` crate, 0.12 under MIT, embeds Lua 5.5, LuaJIT or Luau in Rust with async support. It is not a language for standalone tools. See [other-languages.md](other-languages.md).
+- **SQL with DuckDB: corpus statistics.** DuckDB 2.0.1 runs from Python with no extra runtime, and SQL files plus a thin Python wrapper are shorter and easier for agents to check than the same work in pandas. See [other-languages.md](other-languages.md).
+- **R: statistics Python lacks.** Use it for models such as lme4 mixed models or brms Bayesian models, and for ggplot2 figures, as an analysis script that reads files the Python pipeline wrote. See [other-languages.md](other-languages.md).
+- **Elixir: an always-on local dashboard.** Phoenix LiveView with Oban fits a long-lived dashboard or job runner where the server holds state and the browser needs no JavaScript app. Elixir tops AutoCodeBench: Opus 4 scored 80.3 in reasoning mode and 82.3 without it, o4-mini 82.3, and 97.5% of tasks were solved by at least one model. Those problems were machine-translated and never hand-checked, and "Elixir is best for LLMs" comes from Elixir blogs, not the paper. See [other-languages.md](other-languages.md).
+- **Babashka: fast glue past Bash's limit.** It runs Clojure as a native binary that starts in about 17–20 ms, with JSON, files and processes built in. Use it for a data-heavy glue script that has outgrown about 100 lines of Bash when Python's imports would start too slowly. It is only in the AUR. See [jvm-and-dotnet-languages.md](jvm-and-dotnet-languages.md).
+- **Julia: numeric kernels.** It beats Python and NumPy only for loop-heavy numeric kernels or differential-equation work that NumPy cannot vectorise, as a long-running batch job called from Python. It costs a second runtime and first-call compile delays. See [other-languages.md](other-languages.md).
+- **GDScript: narrow, native Godot client only.** Use it only for a native Godot client that talks to the Rust server, if one is ever needed. It only makes sense inside Godot, which is 4.7.2 in Arch [extra], and the owner has their own Rust engine.
+- **Odin: watch for game tools.** It is the only newer systems language with a case here, for standalone game tools, with JangaFX as a real commercial user. Its first stable release, "Odin 2027", is said to be planned for January 2027, but only a forum comment says so (unverified). Agents know it poorly. See [other-languages.md](other-languages.md).
+
+**Ruled out**
+
+- **Swift.** Swift 6.4.3, from 2026-11-20, runs on Linux with a static Linux SDK, and two one-person GTK4 wrappers exist: adwaita-swift and swift-adwaita 2.0.2. Neither Swift nor these wrappers are in Arch's official repos. On AutoCodeBench Opus 4 scored 50.0 and Sonnet 4 48.0, the lowest of these languages. It offers nothing Rust does not. See [mobile-and-embedded.md](mobile-and-embedded.md).
+- **Dart and Flutter, for now.** One codebase covers Android and desktop, the GTK3 Linux embedder runs natively on Wayland, and Canonical became lead maintainer of Flutter Desktop in May 2026. Stable is 3.50.1, from 2026-11-20. Multi-window is still behind a flag, and OCR, ML and image libraries would go through FFI. Reconsider only for one UI shared between Android phones and the desktop, once multi-window is stable. See [mobile-and-embedded.md](mobile-and-embedded.md).
+- **F#.** On Longtail-SWE (Nov 2026), Opus 5.5 scored 66.7 on F#, its weakest of 13 languages, on 13–16 tasks; there is no small-task score, and its community is small; see the C# section and [jvm-and-dotnet-languages.md](jvm-and-dotnet-languages.md).
+- **Scala 3.** Agents score about 22 points lower on it than on Kotlin in AutoCodeBench, and its library styles are split three ways. See [jvm-and-dotnet-languages.md](jvm-and-dotnet-languages.md).
+- **Clojure as a main language.** It has no compiler check and little agent evidence; Babashka above is the exception. See [jvm-and-dotnet-languages.md](jvm-and-dotnet-languages.md).
+- **Erlang and Gleam.** They add nothing Elixir or Rust does not; Gleam scored at most 1.1% for every model on McEval-Hard. See [other-languages.md](other-languages.md).
+- **Haskell.** Models write worse Haskell than Java: on FPEval GPT-5 scored 42.3% on Haskell against 61.1% on Java. Pandoc stays a tool to call, with Lua filters. See [other-languages.md](other-languages.md).
+- **OCaml.** OCaml 5.5.2 is current, and Arch has 5.5.0. It is good for compilers and type-heavy tools, but its GUI, OCR and ML libraries are thin, and GPT-5 scored 52.2% on it in FPEval. Use Rust for parsers and analyzers. See [other-languages.md](other-languages.md).
+- **Mojo.** It reached 1.0 in August 2026 and its compiler is Apache-2.0, but it changes too fast and has too little agent support to build on in 2026. See [other-languages.md](other-languages.md).
+- **Ruby and PHP.** Rails 8 is a strong one-person framework, but the owner's hard libraries are in Python, so keep FastAPI and React. Use PHP only for existing PHP sites. See [other-languages.md](other-languages.md).
+- **Perl.** Use it only for one-liners and existing code. See [other-languages.md](other-languages.md).
+- **Nim, Crystal and D.** Nim overlaps Rust and Python, Crystal overlaps Go, and D is shrinking with a weak LSP. All have thin training data. See [other-languages.md](other-languages.md).
+- **Carbon and other C++ successors.** Carbon cannot ship 0.1 before the end of 2026 at the soonest, and Safe C++ is abandoned. The practical path stays C++ plus Rust. See [other-languages.md](other-languages.md).
+- **Mono 6.12.** It is a legacy .NET runtime; use modern .NET.
 
 ## Not verified
 
@@ -430,6 +516,20 @@ C# earns a place for one job: Linux desktop apps with many standard controls, su
 - Avalonia tray, IME and portal support on Hyprland under the Wayland backend.
 - Compose Desktop cold-start time and current Flutter bundle size.
 - Arch versions read from the local sync database, which may lag the mirrors by days.
+- C# build times and `dotnet run app.cs` start-up on this machine, which has no .NET SDK installed; Microsoft's 2.05 M and 2.5 M JSON responses-per-second figures, treated as marketing.
+
+**Java and Kotlin**
+
+- That Native Image left Oracle's Java SE products in September 2025; the Oracle blog returned 403 and was read only through a search summary.
+- Release years for records, sealed classes, switch patterns, virtual threads and the FFM API, given from memory; JVM service memory use.
+- Native Image size and start-up for a real CLI; Maven and Gradle start-up and incremental build times.
+- The JetBrains runtime's Wayland default and the Wakefield prototype status, read through search summaries.
+- Kotlin JVM tool start-up of 0.5–2 s, the 120–180 MB bundle and Kotlin/Native binary sizes, which are one GitHub issue's estimates; Kotlin Benchmark 2.0 open-source-only scores, read from search snippets because the JetBrains blog returned 403.
+
+**Other languages**
+
+- The "Odin 2027" stable release in January 2027, which only a forum comment states; GitHub releases and the October 2026 newsletter do not mention it.
+- BEAM start-up, Haskell compile times and OCaml binary sizes.
 
 ## Sources
 
@@ -653,6 +753,59 @@ C# earns a place for one job: Linux desktop apps with many standard controls, su
 - https://arxiv.org/abs/2511.02352 (SWE-Sharp-Bench)
 - https://github.com/microsoft/prose/tree/main/misc/SWE-Sharp-Bench
 - https://www.sota2.com/research/sota/software-engineering-problem-solving-on-swe-bench-c-sharp
+- https://devblogs.microsoft.com/dotnet/announcing-dotnet-11/
+- https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15
+- https://learn.microsoft.com/en-us/dotnet/fsharp/whats-new/fsharp-11
+- https://arxiv.org/html/2611.10304 (Longtail-SWE, F# scores)
+- https://learn.microsoft.com/en-us/aspnet/core/fundamentals/native-aot
+- https://www.techempower.com/benchmarks/
+- https://startdebugging.net/2026/09/framework-dependent-vs-self-contained-vs-native-aot-for-a-dotnet-11-container-image/
+- https://blog.ndepend.com/csharp-file-based-apps/
+- https://www.nuget.org/packages/System.CommandLine
+- https://www.questpdf.com/pricing.html
+- https://github.com/microsoft/semantic-kernel
+- https://docs.godotengine.org/en/latest/tutorials/export/exporting_for_web.html
+- https://jvaneyck.wordpress.com/2025/12/04/fsi-mcp-injecting-ai-coding-agents-into-my-f-repl-workflow/ (opinion)
+- https://api.nuget.org/v3/registration5-gz-semver2/ (package versions and dates)
+
+**Java**
+
+- https://openjdk.org/projects/jdk/ and https://openjdk.org/projects/jdk/28/
+- https://openjdk.org/jeps/401 ; https://openjdk.org/jeps/543 ; https://openjdk.org/jeps/544
+- https://inside.java/2026/09/15/jdk-27-available/
+- https://www.graalvm.org/latest/reference-manual/native-image/ ; https://www.graalvm.org/release-calendar/
+- https://blogs.oracle.com/java/detaching-graalvm-from-the-java-ecosystem-train (search summary only)
+- https://www.oracle.com/java/technologies/javase/jdk-faqs.html
+- https://www.happycoders.eu/java/ahead-of-time-code-compilation/
+- https://blog.jetbrains.com/platform/2026/02/wayland-by-default-in-2026-1-eap/ (search summary only)
+- https://youtrack.jetbrains.com/issue/JBR-6969/Wayland-support-wpfractionalscalev1
+- https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Release-Notes
+- https://arxiv.org/html/2504.08703 (SWE-PolyBench)
+- https://repo1.maven.org/maven2/ (artifact versions and POM dates, checked 2026-11-24)
+- Local Temurin 25.0.4.1 start-up runs on omarchy-main, 2026-11-24
+
+**Kotlin**
+
+- https://kotlinlang.org/docs/releases.html
+- https://kotlinlang.org/docs/whatsnew2420.html
+- https://kotlinlang.org/docs/gradle-configure-project.html
+- https://kotlinlang.org/benchmark/
+- https://kotlinlang.org/docs/multiplatform/supported-platforms.html
+- https://ktor.io/docs/releases.html
+- https://spring.io/blog/2025/12/18/next-level-kotlin-support-in-spring-boot-4/
+- https://blog.jetbrains.com/kotlin/2026/05/official-kotlin-support-for-visual-studio-code-is-now-available-in-alpha/
+- https://github.com/heckenmann/visual-agent/issues/57
+
+**Narrow tools and languages ruled out**
+
+- https://wiki.hypr.land/0.55.0/configuring/start/
+- https://github.com/duckdb/duckdb/releases
+- https://github.com/babashka/babashka
+- https://arxiv.org/html/2601.02060v1 (FPEval)
+- https://arxiv.org/html/2606.16827v1 (McEval-Hard, no-resource languages)
+- https://www.modular.com/blog/modcon-announcements
+- https://github.com/carbon-language/carbon-lang/blob/trunk/docs/project/roadmap.md
+- https://github.com/odin-lang/Odin/releases ; https://news.ycombinator.com/item?id=48813850 (Odin 2027 date, forum comment only)
 
 **Kotlin, Java, Swift, Dart, Lua and others**
 
