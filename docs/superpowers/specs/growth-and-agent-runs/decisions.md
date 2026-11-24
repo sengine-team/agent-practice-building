@@ -22,7 +22,7 @@ This table is where follow-ups are tracked. Each status here is checked against 
 | D6 | Run the checks on our own code at the end of every plan | lane A | open | plan 1b Task D |
 | E1 | pytest timeout for agent-runs | lane B | closed | agent-runs commit `dffcc4e` |
 | E2 | agent-runs' five worst functions brought to 15 or below | lane B | closed | agent-runs commits `66728f9`..`9749367`; `9749367` finishes E2 |
-| S1 | Tune four smells (decision 16) | lane A | open | |
+| S1 | Tune four smells (decision 16) | lane A | closed | growth-checks commits `e6bf34d`, `87e7903`; auth hedging 7→0, placeholder 10→1, numbered 22→20, vague 9→0 |
 | T1 | One pytest timeout setting the hygiene check can see (decision 17) | lane B | open | |
 | E3 | Run the checks on our own code at the end of every plan | lane B | done for plan 2b; standing | agent-runs commits `9683aa6`, `87fb8fb`; `/mnt/scratch/agent-runs-probe/lane-b-plan-2b-report.md` |
 
