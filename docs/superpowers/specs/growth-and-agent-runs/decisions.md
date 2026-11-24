@@ -10,9 +10,6 @@ One item waits on the owner. The rest is queued, outside the build, deferred or 
 
 **Small fixes queued for lane A, after its current work:**
 
-- The test-timeout check must look for a real `timeout` setting. Today it passes if the word `pytest-timeout` appears anywhere in the config (F9).
-- A change that was blocked once, then passed, should be blocked again if the same regression comes back. Today it only gets a message (F10).
-- growth-checks' Stop hook should ignore the Stop event Grok sends when it shuts down (F11).
 - The plugin's real hook files and the Grok installer still need a live test. So far a wrapper ran the hook instead (F12).
 
 **Outside the build:**
@@ -65,9 +62,9 @@ This table is the record of follow-ups. Each status is checked against commits, 
 | Test growth-checks' Stop hook live on Codex and Grok | lane B | closed | decision 18 (lane B tests the hook live); agentic-building commit `2ae6aa2`, `research_notes/growth-checks/f6-stop-hooks.md` | F6 |
 | Commit the pilot record to agentic-building | coordinator | closed | agentic-building commit `e80ae8c` | F7 |
 | Let WalkyTalky reach the build sessions again after their panes moved | Collie project | open | the lanes report through files meanwhile | F8 |
-| Make the test-timeout check require a real `timeout` setting, not just the text `pytest-timeout` | lane A | open | the Stop-hook live test report | F9 |
-| Block an identical regression again after a change that was blocked once has passed | lane A | open | the Stop-hook live test report | F10 |
-| Have growth-checks' Stop hook ignore Grok's shutdown Stop (`reason: "shutdown"`) | lane A | open | the Stop-hook live test report | F11 |
+| Make the test-timeout check require a real `timeout` setting, not just the text `pytest-timeout` | lane A | closed | growth-checks commits `123da45`, `3980b32` (follows pytest 9.1.1's config order) | F9 |
+| Block an identical regression again after a change that was blocked once has passed | lane A | closed | growth-checks commit `f6755d4` | F10 |
+| Have growth-checks' Stop hook ignore Grok's shutdown Stop (`reason: "shutdown"`) | lane A | closed | growth-checks commit `e1f26a5` | F11 |
 | Test the plugin's real hook files and the Grok installer live, not through a wrapper | lane A | open | the Stop-hook live test report | F12 |
 | Make agent-runs block a stop once on Grok, as it does on Claude and Codex, instead of ending the run (`continue: false`) | lane B | closed | agent-plugins commit `d877649` on branch `agent-runs`; tests use the Grok Stop events from the live test | F13 |
 | Wire the writing checker into the readability-editing skill: spec, plan, build and measurement (component 11) | lane C | open: spec and plan written, waiting for the owner | decision 20 (lane C takes over the work); [11-evidence-guided-writing.md](11-evidence-guided-writing.md), [plan 11](../../plans/2026-11-23-evidence-guided-writing.md) | C1 |
