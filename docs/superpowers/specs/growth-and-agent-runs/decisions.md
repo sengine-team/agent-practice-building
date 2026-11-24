@@ -19,6 +19,7 @@ This table is where follow-ups are tracked. Each status here is checked against 
 | F11 | growth-checks' Stop hook ignores Grok's `reason: "shutdown"` Stop | lane A | open | F6 report |
 | F12 | Exercise the plugin's own hook manifests and the Grok installer live, not a wrapper | lane A | open | F6 report |
 | F13 | agent-runs: use block-once on Grok instead of `continue: false` | lane B | closed | agent-plugins commit `d877649` on branch `agent-runs`; tests use the F6 Grok Stop events |
+| C1 | Component 11: wire the prose checker into edit-for-readability (spec, plan, build, measure) | lane C | open | decision 20 |
 | D1 | growth-check finds packages anywhere, such as `scripts/<pkg>` | lane A | closed | growth-checks commits `3df3ae5`, `6bbd224` (135 edges in growth_check; `[graph] python_roots`, `[graph] loose`) |
 | D2 | `init --paths`, with subpackages as modules | lane A | closed | growth-checks commits `018851a`, `882c9fb` |
 | D3 | One helper that runs tools | lane A | closed | growth-checks commits `1b06aff`, `9a0b23d` (tools.py `failed`, `parse_output`; one `jsonshape`) |
@@ -32,6 +33,12 @@ This table is where follow-ups are tracked. Each status here is checked against 
 | E3 | Run the checks on our own code at the end of every plan | lane B | done for plan 2b; standing | agent-runs commits `9683aa6`, `87fb8fb`; `/mnt/scratch/agent-runs-probe/lane-b-plan-2b-report.md` |
 
 The owner's decisions on this design, newest first, with what each one changes and the follow-up work it creates. Lane A's evidence for the 2026-11-23 pilot decisions is in [pilot.md](../../../../research_notes/growth-checks/pilot.md) and [lane-a-plan-1-report.md](../../../../research_notes/growth-checks/lane-a-plan-1-report.md).
+
+## 2026-11-24: lane C takes over evidence-guided writing
+
+| # | Decision |
+|---|---|
+| 20 | **The owner confirmed the handoff of the writing-checker work from a closed Codex session to a new lane C.** Lane C works in `/mnt/work/projects/agent-plugins/.worktrees/writing-checker`, on branch `writing-checker`, starting from handoff commit `0966144`; the checker itself is commit `75afb39`. It writes component 11, a spec and plan in agentic-building, then stops for the owner before implementing. The checker stays advisory and separate from the code gates. The handoff note is `docs/handoff/2026-11-24-005223-evidence-guided-writing-to-agentic-building.md` on that branch. |
 
 ## 2026-11-23: after plan 1b's pilot and plan 6's skills
 
