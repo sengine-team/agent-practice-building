@@ -165,6 +165,9 @@ The owner went through the overnight report's open items in four rounds of quest
 | 40 | **The 789 pack files in herdr-web-ui stay.** |
 | 41 | **osv-scanner's online lookup is allowed.** It sends package names and versions to osv.dev, nothing personal. Lane C turns it on in the weekly scan. |
 | 42 | **growth-check is renamed `sprawl` before the merge.** The tool now lints plans and decision records, searches for libraries, runs performance budgets and scans every repo, so "growth-check" no longer says what it does. The command, plugin, `growth.toml` and `.growth/` become `sprawl`, `sprawl.toml` and `.sprawl/`, with the hooks, skills and docs. A `growth-check` alias and old config names keep working for a while. Done once, on the rebuilt rehearsal branch, so the lane branches don't conflict. Lane A. |
+| 43 | **Four new components go on the roadmap:** 12 boundary rules generated from charters, 13 a mechanical move command with safety nets, 14 staged refactor plans with countable progress, and 15 design before code with a generated repo map. See [design-and-refactoring-tools.md](../../../../research_notes/growth-checks/design-and-refactoring-tools.md). Each covers Rust and shell scripts as well as Python and TypeScript; research for those two is running. |
+| 44 | **The new components are built after the merge,** on master, so the tested rehearsal branch doesn't move again. |
+| 45 | **The architecture-skill test runs now,** after the rename, with today's skills, as a baseline for measuring what the new components add. |
 
 ## 2026-11-24: after the readability and performance budgets pilot
 
