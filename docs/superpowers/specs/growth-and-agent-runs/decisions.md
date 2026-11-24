@@ -2,7 +2,7 @@
 
 ## What is open now
 
-After the overnight build of 2026-11-23 to 24, most open items wait on the owner. Two build rows are still running, five smaller fixes are queued, and the older outside, deferred and standing items are unchanged.
+After the overnight build of 2026-11-23 to 24, 14 items wait on the owner. Two build rows are still running and five smaller fixes are queued. The older outside, deferred and standing items are unchanged.
 
 **Waiting for the owner:**
 
@@ -74,7 +74,9 @@ After the overnight build of 2026-11-23 to 24, most open items wait on the owner
 
 This table is the record of follow-ups. Each status is checked against commits, not memory. Update a row in the same commit that closes it. The build lanes find rows by the code in the last column.
 
-The rows after E3 come from the overnight build of 2026-11-23 to 24. Their codes are the build's row ids in `/mnt/scratch/overnight-2026-11-24/inventory.tsv`. Lane C's C1 and C2 there are marked "overnight", because C1 here is the writing checker. Codes starting with N mark items the build found that have no row of their own there. A code in brackets after an older code, as in F12 (A3), G1 (B1), G2 (A4) and G3 (B1), names the overnight row that handled that follow-up.
+The rows after E3 come from the overnight build of 2026-11-23 to 24. Their codes are the build's row ids in `/mnt/scratch/overnight-2026-11-24/inventory.tsv`. Codes starting with N mark items the build found that have no row of their own there. Lane C's C1 and C2 there are marked "overnight", because C1 here is the writing checker.
+
+A code in brackets after an older code, as in F12 (A3), G1 (B1), G2 (A4) and G3 (B1), names the overnight row that handled that follow-up.
 
 | Follow-up | Owner | Status | Evidence | Code |
 |---|---|---|---|---|

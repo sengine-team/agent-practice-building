@@ -2,7 +2,7 @@
 
 Each owner request from the 2026-11-23 planning session, and each problem or idea the research turned up, maps to a component and a plan task. Items with no task are on the **Later** list or the **Not covered** list, with the reason. Component numbers are those in [README.md](README.md).
 
-The overnight build of 2026-11-23 to 24 changed some rows. Plans 3b, 4 and plan 6's lints are now built, plan 5 is built and in review, and the config-repo proposals, the sprawl audit and the rollout plan are written. Those rows name the new branch commits and files; nothing proposed for the owner has been applied. The follow-ups and their codes are in [decisions.md](decisions.md).
+The overnight build of 2026-11-23 to 24 changed some rows. Plans 3b, 4 and plan 6's lints are now built. Plan 5 is built and in review. The config-repo proposals, the sprawl audit and the rollout plan are written. Those rows name the new branch commits and files. Nothing proposed for the owner has been applied. The follow-ups and their codes are in [decisions.md](decisions.md).
 
 ## Owner requests
 
