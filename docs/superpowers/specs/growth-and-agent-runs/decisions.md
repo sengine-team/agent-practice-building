@@ -18,7 +18,7 @@ This table is where follow-ups are tracked. Each status here is checked against 
 | F10 | A tree blocked once and later passed should block again on an identical regression | lane A | open | F6 report |
 | F11 | growth-checks' Stop hook ignores Grok's `reason: "shutdown"` Stop | lane A | open | F6 report |
 | F12 | Exercise the plugin's own hook manifests and the Grok installer live, not a wrapper | lane A | open | F6 report |
-| F13 | agent-runs: use block-once on Grok instead of `continue: false` | lane B | open | F6 report |
+| F13 | agent-runs: use block-once on Grok instead of `continue: false` | lane B | closed | agent-plugins commit `d877649` on branch `agent-runs`; tests use the F6 Grok Stop events |
 | D1 | growth-check finds packages anywhere, such as `scripts/<pkg>` | lane A | closed | growth-checks commits `3df3ae5`, `6bbd224` (135 edges in growth_check; `[graph] python_roots`, `[graph] loose`) |
 | D2 | `init --paths`, with subpackages as modules | lane A | closed | growth-checks commits `018851a`, `882c9fb` |
 | D3 | One helper that runs tools | lane A | closed | growth-checks commits `1b06aff`, `9a0b23d` (tools.py `failed`, `parse_output`; one `jsonshape`) |
