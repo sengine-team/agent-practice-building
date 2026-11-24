@@ -14,7 +14,7 @@ The owner settled every overnight item on the morning of 2026-11-24 (decisions 2
 - Run the live enforce-mode proof of agent-runs on Grok (decision 34). Coordinator.
 - Apply the scratch age rule and the nightly disk index in main's config repo (decision 36). Coordinator.
 
-**Then the merge (decision 30):** rebuild the rehearsal from the latest heads, run the full gate, merge as one commit, then unstage master's 10 leftover files (decision 27).
+**Then the merge (decision 30):** rebuild the rehearsal from the latest heads, rename growth-check to `sprawl` there (decision 42), run the full gate, merge as one commit, then unstage master's 10 leftover files (decision 27).
 
 **Queued:**
 
@@ -164,6 +164,7 @@ The owner went through the overnight report's open items in four rounds of quest
 | 39 | **Tests count against their own module's limit,** matched by path, instead of one shared tests limit. Lane A. |
 | 40 | **The 789 pack files in herdr-web-ui stay.** |
 | 41 | **osv-scanner's online lookup is allowed.** It sends package names and versions to osv.dev, nothing personal. Lane C turns it on in the weekly scan. |
+| 42 | **growth-check is renamed `sprawl` before the merge.** The tool now lints plans and decision records, searches for libraries, runs performance budgets and scans every repo, so "growth-check" no longer says what it does. The command, plugin, `growth.toml` and `.growth/` become `sprawl`, `sprawl.toml` and `.sprawl/`, with the hooks, skills and docs. A `growth-check` alias and old config names keep working for a while. Done once, on the rebuilt rehearsal branch, so the lane branches don't conflict. Lane A. |
 
 ## 2026-11-24: after the readability and performance budgets pilot
 
