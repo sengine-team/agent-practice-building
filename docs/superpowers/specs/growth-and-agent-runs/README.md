@@ -2,7 +2,7 @@
 
 Status: draft for owner review, 2026-11-23. This folder replaces the single spec `2026-11-23-growth-and-agent-runs-design.md`.
 
-The work is split into eleven components. Each has its own spec here and its own implementation plan. [coverage.md](coverage.md) maps every request and research finding to a component and a plan task, or to the "later" list, so nothing is lost.
+The work is split into fifteen components. Each has its own spec here and its own implementation plan. [coverage.md](coverage.md) maps every request and research finding to a component and a plan task, or to the "later" list, so nothing is lost.
 
 The owner's decisions and the follow-ups they create are in [decisions.md](decisions.md).
 
@@ -23,8 +23,12 @@ Two plugins, `growth-checks` and `agent-runs`, ship eight of the components. The
 | 9 | Parallel runs | Can several sessions and worktrees work on one plan without colliding? | agent-runs | [09](09-parallel-runs.md) | [plan 2b](../../plans/2026-11-23-agent-runs-parallel.md) | agent hooks and `agent-runs` |
 | 10 | Planning gates and skills | Before code exists: is the plan inside budget, searched for libraries, decided, split into units? | agentic-design, agent-workflows, growth-checks lint | [10](10-planning-gates-and-skills.md) | [plan 6](../../plans/2026-11-23-planning-gates-and-skills.md) | planning time and every check |
 | 11 | Evidence-guided writing | Did a prose edit keep its protected text, and did the editor get evidence instead of orders? | writing-docs | [11](11-evidence-guided-writing.md) | [plan 11](../../plans/2026-11-23-evidence-guided-writing.md) | when a document is edited; never a code gate |
+| 12 | Boundary rules | Does each import stay inside what the module's charter allows, in Python, TypeScript, Rust and shell? | sprawl | [12](12-boundary-rules.md) | [plan 12](../../plans/2026-11-24-boundary-rules.md) | every check; native rule tools in full |
+| 13 | Moves and safety nets | Can code move to another module by command, with proof that behaviour didn't change? | sprawl | [13](13-moves-and-safety-nets.md) | [plan 13](../../plans/2026-11-24-moves-and-safety-nets.md) | `sprawl move` and `sprawl prove`, on demand |
+| 14 | Staged refactor plans | Is a large refactor or redesign moving, step by step, with a count that falls? | sprawl, agent-runs | [14](14-staged-refactor-plans.md) | [plan 14](../../plans/2026-11-24-staged-refactor-plans.md) | every check; fan-out in agent hooks |
+| 15 | Design and repo map | Did each design step leave a file a check verifies, and is the repo map current? | sprawl | [15](15-design-and-repo-map.md) | [plan 15](../../plans/2026-11-24-design-and-repo-map.md) | every check; design files in full |
 
-**Build order.** Components 1 → 3 → 2 → 4 → 5 → 6 → 10 → 7 go one after another, because they all edit `growth-check`'s core files. Components 8 and 9 go in a separate worktree, in parallel. Component 9 needs component 1 merged first, for module names. Component 11 is lane C's, in its own worktree. It shares no code with the others.
+**Build order.** Components 1 → 3 → 2 → 4 → 5 → 6 → 10 → 7 go one after another, because they all edit `growth-check`'s core files. Components 8 and 9 go in a separate worktree, in parallel. Component 9 needs component 1 merged first, for module names. Component 11 is lane C's, in its own worktree. It shares no code with the others. Components 12 to 15 are built after the merge into master, under the `sprawl` name (decisions 42 to 44). Component 12 comes first, because it adds the charter fields and the shell scanner the others read. Component 14 uses component 13's move command, so 13 comes before 14. Component 15 needs only 12, and can run beside 13 and 14.
 
 ## Why
 
