@@ -2,11 +2,11 @@
 
 **Let the library that does the hard part choose the language. When none does, use Rust for fast tools and the game engine, Python for OCR, document and ML pipelines, TypeScript for UIs, and Bash for short glue.** Agents no longer pay a clear price for picking Rust: on the newest repository benchmarks it scores at or near the top. Go scores lowest there, though its task sets are small. Java and Kotlin also score well, and frontier agents now handle most less common languages, so agent difficulty rarely rules a language out on its own. Keep one language per component unless a measured hot path, a library found only elsewhere, or a web UI forces a second. Record every choice as a decision record.
 
-This is reference material for later work, not for the first release of sprawl or agent-runs. It was researched on 2026-11-24 in two rounds. The first round's 13 agents covered the owner's own languages and areas, and two checkers corrected 4 of 32 claims. The owner found that round too narrow: it had ruled Java out in one line, on desktop grounds alone. A second round of 10 agents covered the JVM and .NET languages, functional, data and web languages, newer systems languages, mobile and embedded work, wider agent evidence and industry practice. Two more checkers corrected 5 of 28 claims and found 1 unsupported.
+This is reference material for later work, not for the first release of sprawl or agent-runs. It was researched on 2026-11-24 in two rounds. The first round's 13 agents covered the owner's own languages and areas, and two checkers corrected 4 of 32 claims. The owner found that round too narrow: it had ruled Java out in one line, on desktop grounds alone. A second round of 10 agents covered the JVM and .NET languages, functional, data and web languages, newer systems languages, mobile and embedded work, wider agent evidence and industry practice. Two more checkers corrected 5 of 28 claims and found 1 unsupported. The owner then asked what languages and runtimes are good and bad at in themselves, apart from agents. A third round of 10 agents covered runtime families, concurrency and safety, language design and published benchmarks. One of them measured every installed runtime on this machine. One checker corrected 2 of 18 claims.
 
 Versions and benchmark results date fast, so recheck them before relying on them.
 
-## Nine notes, and the question each answers
+## Twelve notes, and the question each answers
 
 | Note | Question it answers |
 |---|---|
@@ -18,6 +18,9 @@ Versions and benchmark results date fast, so recheck them before relying on them
 | [other-languages.md](other-languages.md) | The narrow jobs where Elixir, Haskell, OCaml, Julia, R, SQL with DuckDB, Ruby, PHP, Lua, Perl, Odin, Nim and other languages win, and why the rest are ruled out |
 | [mobile-and-embedded.md](mobile-and-embedded.md) | What to use for a sideloaded Android app, a core shared between phone and desktop, and microcontroller or home-automation firmware |
 | [industry-evidence.md](industry-evidence.md) | What usage surveys, rewrites and memory-safety policy show about how the industry chooses languages now that agents write much of the code |
+| [runtimes-good-and-bad.md](runtimes-good-and-bad.md) | What each runtime is technically good and bad at: start-up, memory, garbage collection, CPU speed, parallelism and the cost of calling C, from native code through the JVM, .NET, JavaScript engines, WebAssembly, CPython, the BEAM and shells |
+| [concurrency-safety-and-design.md](concurrency-safety-and-design.md) | Which concurrency model fits which work, which bug classes each language rules out, and what each language's design makes easy or hard, such as text and Unicode, numbers, sum types and packaging |
+| [performance-evidence.md](performance-evidence.md) | What published benchmarks and measurements on this machine show about speed, memory, start-up and build time, and how far to trust them. The programs are in [runtime-bench/](runtime-bench/README.md). |
 | [mixing-languages.md](mixing-languages.md) | When to split a component across languages, which binding to use, and how to keep agents oriented in a mixed repo |
 
 ## What each language is for
@@ -35,6 +38,23 @@ Versions and benchmark results date fast, so recheck them before relying on them
 | Kotlin | Android apps, code shared with Android, JVM services | CLIs, OCR and ML, Linux-only UIs |
 | Narrow tools | Lua where a host embeds it; SQL in DuckDB for corpus statistics; R for statistics Python lacks; ESPHome for sensors | Everything else; see other-languages.md |
 | Ruled out | Zig, Swift outside Apple, Dart unless one UI must span phone and desktop, F#, Scala, Gleam, OCaml, Nim, Crystal | Everything here |
+
+## What each runtime is good and bad at
+
+The runtime, not the language, decides how fast a program starts, how much memory it holds, how long it pauses and how many cores it can use. Local figures were measured on this machine on 2026-11-24 under heavy load, so treat gaps under 1.3x as ties. Details and sources are in [runtimes-good-and-bad.md](runtimes-good-and-bad.md) and [performance-evidence.md](performance-evidence.md).
+
+| Runtime | Good at | Bad at |
+|---|---|---|
+| Native code: C, C++, Rust, Zig | Starting in under 1.5 ms, top CPU speed, no garbage-collection pauses, calling C for free | Slow builds in C++ and Rust; memory bugs in C and C++; musl's allocator made one threaded program nearly 3x slower |
+| Go | Small static binaries, cheap goroutines for many connections, fast builds, a predictable garbage collector | Calls into C cost 20–170 ns and break easy cross-compiling; about 3.4x the fastest program on the Benchmarks Game |
+| JVM | Long-running services, huge heaps with pauses under 1 ms on ZGC, the best profiling, every core from one process | Framework start-up in seconds; 909 MB for the local word count; small default heaps in containers |
+| .NET | Numeric and memory-tight code, value types, Native AOT for fast-starting binaries | Native AOT served about 11% fewer requests in Microsoft's test (762k to 681k requests/s) and drops runtime code generation |
+| Node and other JavaScript engines | Thousands of waiting connections on one event loop, web UIs, fast JIT for a dynamic language | One JavaScript thread for CPU work; 18–26 ms start-up; 629 MB for the local word count |
+| WebAssembly | Sandboxed plugins, portable code; instances start in microseconds after compiling, in one 2022 measurement | 1.45–1.67x slower than native for C and C++; no threads on servers yet |
+| CPython | Gluing native libraries such as NumPy, PyTorch and polars; quick start for a dynamic language | Pure-Python loops about 70x the fastest program on the Benchmarks Game; the GIL limits CPU parallelism unless you use processes or the free-threaded build |
+| Lua and LuaJIT | Embedding inside a host, start in about 1 ms (0.7 ms minimum), LuaJIT's fast FFI | Few libraries for standalone tools; LuaJIT stays on Lua 5.1 rules |
+| BEAM: Erlang and Elixir | Fair latency under load, per-process heaps, supervision and restarts | Arithmetic about 131x the fastest program on the Benchmarks Game; boot in about 0.1–0.5 s, published, not measured here |
+| Bash, dash and busybox | Starting other programs, pipelines, glue | Loops: each external command costs about 0.5 ms, and awk ran the same loop 28–70x faster |
 
 ## Eleven findings that should change how agents work
 
@@ -65,6 +85,9 @@ AGPL or GPL changes what you may ship. PyMuPDF, the `mupdf` crate, go-fitz and E
 - In the second round, 10 agents covered Java and the JVM; Kotlin, Scala and Clojure; C# and F#; Elixir, Erlang, Gleam, Haskell and OCaml; Julia, R, Mojo and SQL; Ruby, PHP, Lua and Perl; newer systems languages; mobile and embedded; agent evidence for all of these; and industry evidence.
 - Two checkers re-opened primary sources for 16 benchmark and 12 ecosystem claims. The shared web-search budget ran out partway through this round, so these notes carry more "(unverified)" marks.
 - Six writers built four new notes and widened the per-language and agent-difficulty notes.
+- In the third round, 10 agents worked. Six covered runtime families: native code; compiled with garbage collection or automatic reference counting (ARC); the JVM and .NET; JavaScript and WebAssembly; dynamic interpreters; and the BEAM, Julia, R and shells. Three covered concurrency and safety, language design and published benchmarks. One measured every installed runtime on this machine.
+- One checker re-opened primary sources for 18 runtime claims and corrected 2.
+- Three writers built the three new notes on runtimes, concurrency and design, and performance.
 
 The work built on the earlier growth-checks research in [../growth-checks/](../growth-checks/), especially `existing-tools-and-skills.md`, `tools-and-limits.md` and `design-and-refactoring-tools.md`. It does not repeat their tool lists.
 
