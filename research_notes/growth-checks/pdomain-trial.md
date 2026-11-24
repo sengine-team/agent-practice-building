@@ -89,3 +89,57 @@ The counts are totals over all four repos and 220 Markdown files.
   - **One growth-checks function,** `findings.ratchet_detail`, has too many returns.
 
   The refreshed rehearsal's tests still fail only the 82 that fail on master (`/mnt/scratch/perf-budgets/overnight/rehearsal-r6.failed.txt` against `master.failed.txt`).
+
+## Reuse and license checks on the same clones (plan 5)
+
+**The reuse and license checks ran on all four clones in 2 to 7 seconds each, with no write in the real repos.**
+
+- **Standard-library reimplementations.** The reimplementation check found 29 functions across three repos that do by hand what the standard library already does, mostly JSON file reading and writing. Those are cheap, real clean-ups.
+- **License fails.** The license check failed 20 dependencies in each of the three Python ML repos, and none of them is a problem for these repos:
+  - 4 are false fails, because the tool does not recognise common spellings of permissive licenses;
+  - 16 are 15 NVIDIA CUDA runtime packages and cuda-toolkit, which torch pulls in at install time and the repos never ship.
+- **Missing environments pass silently.** Without `node_modules`, pdomain-ui's npm license check passed with nothing to read, instead of saying it could not run. The Python check behaves the same without a `.venv`.
+
+These ran on 2026-11-24 with the tools from the rehearsal branch at `5fc5900`. That branch held the latest commit of every lane at the time, including `c631cea` for portfolio-scan.
+
+### How the checks were run
+
+- **Configuration.** The script added only `[licenses] ship = "permissive"` to each clone's `growth.toml`. All four repos are released under the Unlicense or MIT. The clones also still carry the `docs-bytes` size budget from the earlier trial.
+- **Environments.** Each clone's Python environment was built with `uv sync --frozen --offline` from the local cache, so nothing was downloaded. pdomain-ui's `pnpm install --offline` failed, because packages such as `@dnd-kit/core` are not in the local store.
+- **The run.** Each clone ran `check --full --no-update`, in JSON and verbose text.
+- **Outputs.** The outputs are in `/mnt/scratch/overnight-2026-11-24/pdomain/out5-<repo>/`. The counts in this section are in `pdomain/plan5-summary.txt`.
+- **The real repos.** The output of `git status --porcelain` in each real repo was the same before and after.
+- **Library search.** Not run. It needs only generic terms, and nothing in this trial depended on it.
+
+### Results by repo
+
+| Measure | pdomain-ocr-cli | pdomain-ui | pdomain-book-tools | pdomain-ops |
+|---|---|---|---|---|
+| Hand-written standard-library work | 7: file hash 3, JSON I/O 2, codec 1, argument parsing 1 | 0 | 5: path containment 3, JSON I/O 2 | 17: JSON I/O 12, atomic write 2, path containment 2, file hash 1 |
+| Heavy dependency used for at most 2 names | torch (28 packages), huggingface_hub (24) | none | none | torch (28), modal (28) |
+| Reach into a dependency's internals | 0 | 0 | 0 | 0 |
+| Python dependencies whose license was read | 145 | 14 | 135 | 145 |
+| License fails | 20 | 0 | 20 | 20 |
+| `check --full` time | 2.8 s | 7.2 s | 2.7 s | 2.1 s |
+
+### What the license fails are
+
+The same 20 dependencies fail in pdomain-ocr-cli, pdomain-book-tools and pdomain-ops.
+
+- **4 are false fails.** The tool rates as "avoid" any license spelling it does not know:
+  - `pillow` reports `MIT-CMU`;
+  - `protobuf` reports `3-Clause BSD License`;
+  - `transformers` reports `Apache 2.0 License`;
+  - `pypdfium2` reports `BSD-3-Clause, Apache-2.0, dependency licenses`.
+
+  All are permissive. The license table needs these common spellings. Alternatively, a step could first turn them into SPDX names, the standard license identifiers.
+- **16 are 15 NVIDIA CUDA runtime packages and cuda-toolkit.** The NVIDIA packages include `nvidia-cublas`, `nvidia-cudnn-cu13` and `nvidia-nccl-cu13`. 14 of them report `LicenseRef-NVIDIA-Proprietary`, `nvidia-cusparselt-cu13` reports `NVIDIA Proprietary Software`, and cuda-toolkit reports `UNKNOWN`. The labels are accurate. But torch installs these at install time, and the pdomain repos never copy or ship them. "Avoid" is therefore the wrong verdict for a permissive project that only depends on them. `[licenses.overrides]` swaps in an SPDX id with a reason of at least 5 words, and no SPDX id fits NVIDIA's proprietary terms. So the check needs to tell install-time dependencies from shipped ones.
+
+### Other observations: heavy dependencies, empty environments and reimplementations
+
+- **The heavy-dependency proposals are not practical here.** Torch, huggingface_hub and modal are each used for at most 2 names but bring 24 to 28 packages. So the check suggests vendoring the used part or a clean-room rewrite. For machine-learning frameworks neither option is realistic, so the check could skip known frameworks.
+- **The license checks pass with nothing to read.** In pdomain-ui, `licenses-npm` reported `ok` in 0.58 s although `node_modules` was missing. The Python check has the same gap: with no `.venv` it reads nothing and reports nothing. Both should report the check as unavailable when the environment they read is missing.
+- **The reimplementation findings look right.** The examples checked are real hand-written versions of standard-library work:
+  - `pdomain_ops/suite/component_files.py::fingerprint` hashes a file;
+  - `pdomain_book_tools/ocr/document.py::to_json_file` writes JSON;
+  - `pdomain_ocr_cli/_update_stage.py::_read_release` hashes a file.
