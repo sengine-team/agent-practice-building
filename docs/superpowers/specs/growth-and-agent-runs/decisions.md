@@ -14,6 +14,11 @@ This table is where follow-ups are tracked. Each status here is checked against 
 | F6 | Live test of the Codex and Grok Stop hooks for growth-checks | lane B (decision 18) | closed | agentic-building commit `2ae6aa2`, `research_notes/growth-checks/f6-stop-hooks.md` |
 | F7 | Commit the pilot record | coordinator | closed | agentic-building commit `e80ae8c` |
 | F8 | WalkyTalky can't reach the moved build panes | Collie project | open | lanes report through files meanwhile |
+| F9 | Hygiene check must require an actual pytest `timeout` setting, not just the text `pytest-timeout` | lane A | open | F6 report |
+| F10 | A tree blocked once and later passed should block again on an identical regression | lane A | open | F6 report |
+| F11 | growth-checks' Stop hook ignores Grok's `reason: "shutdown"` Stop | lane A | open | F6 report |
+| F12 | Exercise the plugin's own hook manifests and the Grok installer live, not a wrapper | lane A | open | F6 report |
+| F13 | agent-runs: use block-once on Grok instead of `continue: false` | lane B | open | F6 report |
 | D1 | growth-check finds packages anywhere, such as `scripts/<pkg>` | lane A | closed | growth-checks commits `3df3ae5`, `6bbd224` (135 edges in growth_check; `[graph] python_roots`, `[graph] loose`) |
 | D2 | `init --paths`, with subpackages as modules | lane A | closed | growth-checks commits `018851a`, `882c9fb` |
 | D3 | One helper that runs tools | lane A | closed | growth-checks commits `1b06aff`, `9a0b23d` (tools.py `failed`, `parse_output`; one `jsonshape`) |
