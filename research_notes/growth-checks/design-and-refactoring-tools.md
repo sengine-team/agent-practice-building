@@ -122,6 +122,58 @@ Agents can carry a large refactor across sessions only when the plan lives in th
 
 It stays under about 2k tokens. This follows matklad's ARCHITECTURE.md shape, but it is generated, so it cannot go stale. Before building, try codebase-memory-mcp 0.12 (MIT), whose `get_architecture` comes closest to this.
 
+## Rust and shell scripts
+
+The owner asked that all four components cover Rust and shell as well (decision 43). Two more research passes on 2026-11-24 found most of a kit for Rust, and much less for shell. Each language has two gaps we would fill ourselves.
+
+### Rust
+
+| Component | Kit | Gap |
+|---|---|---|
+| 12 boundaries | Split crates where charters draw hard lines, so `may_import` becomes the `[dependencies]` list. Generate cargo-deny 0.22 (MIT/Apache) bans and `wrappers` from the charters. Inside a crate, check cargo-modules 0.28 (MPL-2.0) module edges against `may_import`, and use `--acyclic` and `orphans --deny`. `pub(crate)` covers `public`, and `#[expect(lint, reason)]` fails when an exception goes stale. | Nothing on stable Rust forbids one sibling module from using another. cargo_pup needs nightly and compiler internals, so it's a trial at most. cargo-modules has no JSON output, so we parse its DOT. |
+| 13 move and safety nets | `rust-analyzer ssr` repoints callers. Its CLI writes in place, so run it in a worktree and read the diff. Then `cargo fix` and `cargo check`. Safety nets: insta 1.49 snapshots with `--check`, cargo-mutants 27.1 `--in-diff`, cargo-llvm-cov with diff-cover, cargo-public-api 0.52 (needs nightly), cargo-semver-checks for library crates. | No tool moves an item to another module and fixes imports. rust-analyzer issue #2178 has been open since 2020. We write `sprawl move` for Rust: cut, paste, repoint with ssr, fix, check, and compare syntax-tree hashes. |
+| 14 staged plans | `#[deprecated(since, note)]` warnings counted from `cargo check --message-format=json`, ratcheted down. Clippy `disallowed_methods` with a reason works as the register. Edition migration is the model: lint, then fix, then switch. | No expiry attribute, so removal dates stay in our register. |
+| 15 maps | `cargo metadata` for the crate matrix, cargo-modules for the module matrix, `rust-analyzer scip` or ctags for ranked symbols | None beyond the DOT parsing |
+
+### Shell scripts
+
+In shell, a module is a sourced library file, and its interface is the functions it defines under one prefix, such as `priv_`. Sourcing runs the library in the caller's process, so these boundaries matter more than imports do.
+
+| Component | Kit | Gap |
+|---|---|---|
+| 12 boundaries | shellcheck 0.11 with `-x`: every source path must resolve, and a computed path needs a `# shellcheck source=` directive | No tool maps sources or checks them against an allowed set. We write `sprawl sh-scan` in Python over `shfmt --to-json` (mvdan/sh 3.14, BSD-3, already installed). For each file it records sources, function definitions and calls. From that come the source graph, the `may_import` check, the shrinking exception list, the interface diff and the map. About a day of work. |
+| 13 move and safety nets | ast-grep renames calls. bats with fixture files compared by `diff` stands in for snapshots. kcov's `cobertura.xml` feeds diff-cover `--fail-under=100`. | No tool moves a function between files. `sprawl move` for shell cuts the function's exact bytes using the parsed positions and fixes callers' `source` lines. Mutation testing exists only in new single-author tools: bashtion 0.2 and shmutant 0.5, both from November 2026. Pilot one on the privilege area and report the score, but don't gate on it. POSIX sh gets coverage only when run under bash. |
+| 14 staged plans | A one-line shim per old function that warns with the caller's location, an old library file that sources the new one, and both listed in the register with removal dates. ast-grep `--json` counts real calls and skips comments and strings. | None beyond the scanner |
+| 15 maps | ctags lists functions. The scanner adds sourced libraries and callers to `REPOMAP.md`. | Running another script, as opposed to sourcing it, resolves only when its path is a literal |
+
+Sources for this section:
+
+- **Rust:**
+  - crates.io pages for each crate
+  - github.com/EmbarkStudios/cargo-deny
+  - github.com/regexident/cargo-modules
+  - github.com/datadog/cargo-pup
+  - github.com/rust-lang/rust-analyzer (issue #2178, `cli/ssr.rs`)
+  - github.com/sourcefrog/cargo-mutants
+  - github.com/mitsuhiko/insta
+  - github.com/taiki-e/cargo-llvm-cov
+  - github.com/cargo-public-api/cargo-public-api
+  - github.com/obi1kenobi/cargo-semver-checks
+- **Shell:**
+  - github.com/koalaman/shellcheck
+  - github.com/mvdan/sh
+  - github.com/bash-lsp/bash-language-server
+  - ast-grep.github.io languages reference
+  - github.com/SimonKagstrom/kcov
+  - github.com/noissefnoc/bashtion
+  - github.com/BWBama85/shmutant
+  - github.com/universal-ctags/ctags
+
+**Not verified:**
+
+- cargo-deny's `wrappers` syntax in 0.22, cargo-coupling's output, and whether cargo-semver-checks runs without nightly;
+- none of the new shell tools was run.
+
 ## Changes to the existing skills
 
 - **refactor-into-modules:**
