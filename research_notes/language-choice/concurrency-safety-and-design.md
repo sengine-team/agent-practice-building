@@ -34,11 +34,11 @@ Its main cost is "function colouring", a name Bob Nystrom gave it in 2015. An as
 
 ### Structured concurrency ties child tasks to a scope
 
-Structured concurrency means a task's children cannot outlive the block that started them. When one child fails, the others are cancelled, and errors are not lost. Python 3.11 added `asyncio.TaskGroup`, following Trio's "nursery" design. Kotlin's `coroutineScope` makes it the default style. Swift has `withTaskGroup` and `async let`.
+Structured concurrency means a task's children cannot outlive the block that started them, and errors are not lost. By default, when one child fails, the others are cancelled. Not always: Kotlin's `supervisorScope` keeps the common lifetime but lets siblings keep running after one fails. Python 3.11 added `asyncio.TaskGroup`, following Trio's "nursery" design. Kotlin's `coroutineScope` makes it the default style. Swift has `withTaskGroup` and `async let`.
 
 Rust and JavaScript have nothing built in. Rust uses tokio's `JoinSet` or `tokio-util`'s `CancellationToken`. JavaScript uses `Promise.all` or `allSettled`, which cannot cancel the tasks still running. Go uses `golang.org/x/sync/errgroup`.
 
-Java's structured concurrency API is still in preview. JDK 26 carried the sixth preview, JEP 525, which added an `onTimeout()` hook to Joiners. JDK 27, released 15 September 2026, carried the seventh preview, JEP 533. The final API, JEP 543, is integrated for JDK 28, due 2027-03-09. Until then, Java cancellation still uses interruption.
+Java's structured concurrency API is still in preview. JDK 26 carried the sixth preview, JEP 525, which added an `onTimeout()` hook to Joiners. JDK 27, released 15 September 2026, carried the seventh preview, JEP 533. The final API, JEP 543, is integrated for JDK 28, due 2027-03-09. The JDK 28 API still cancels by interruption, so that does not change when the API becomes final.
 
 ### Green threads let you write plain blocking code
 
@@ -118,7 +118,7 @@ The NSA and CISA guidance of June 2025 lists Ada, C#, Delphi/Object Pascal, Go, 
 The measured effect is large:
 
 - **Microsoft, 2019:** about 70% of the vulnerabilities it assigns a CVE each year are memory-safety issues. The leading causes are heap out-of-bounds access, use-after-free, type confusion and reads of uninitialised memory.
-- **Google Android:** memory-safety bugs fell from 76% of vulnerabilities in 2019 to below 20% in 2025, as new code moved to Rust and other memory-safe languages. Google reports a memory-safety vulnerability density for Rust about 1000× lower than for its C and C++ code, and Rust changes rolled back about 4× less often. The one memory-safety bug in unsafe Rust, CVE-2025-48530 in CrabbyAVIF, was made unexploitable by the hardened Scudo allocator.
+- **Google Android:** memory-safety bugs fell from 76% of vulnerabilities in 2019 to below 20% in 2025, as new code moved to Rust and other memory-safe languages. Google reports a memory-safety vulnerability density for Rust about 1000× lower than for its C and C++ code, though its own figures, about 0.2 against about 1,000 per million lines, divide to about 5,000×, and Rust changes rolled back about 4× less often. The one memory-safety bug in unsafe Rust, CVE-2025-48530 in CrabbyAVIF, was made unexploitable by the hardened Scudo allocator.
 
 Go is on the list with a caveat. The Go memory model says races on interfaces, maps, slices and strings "can lead to arbitrary memory corruption", because those values are multiword pairs. `go build -race` finds races only at run time.
 
@@ -386,7 +386,7 @@ Fast, precise feedback shortens the edit-compile-fix loop for people and agents 
 - **Rust.** Strong: race-free and memory-safe safe code, `enum` with exhaustive `match`, `Result` errors, linear-time regex, cargo and clippy, the best compiler errors. Weak: slow builds, a steep borrow-checker curve, no built-in structured async or async drop, cancellation-by-drop traps in tokio, procedural macros that hide code, possible silent overflow in release builds, no provenance on crates.io yet.
 - **C++.** Strong: zero-cost templates, `constexpr`, every library, OpenMP and TBB for CPU parallelism. Weak: undefined behaviour for races, overflow and uninitialised reads; no package manager; pages-long template errors; weak `std::regex` and `std::variant`; needs sanitizers and hardened modes in CI.
 - **C.** Strong: simple, universal ABI, every platform. Weak: no generics, sum types or safe strings; preprocessor only; signed overflow undefined; no safe cancellation; `errno` errors.
-- **Zig.** Strong: `comptime` as plain code, error unions and optionals, explicit allocators, easy C interop, built-in SIMD vectors. Weak: pre-1.0 with breaking releases, 0.16 and a reported 0.17 beta; no race checking; safety checks off in `ReleaseFast` (unverified); small ecosystem; no regex in std.
+- **Zig.** Strong: `comptime` as plain code, error unions and optionals, explicit allocators, easy C interop, built-in SIMD vectors. Weak: pre-1.0 with breaking releases, 0.16 and now 0.17.1, the current stable release on Zig's download index; no race checking; safety checks off in `ReleaseFast` (unverified); small ecosystem; no regex in std.
 - **Go.** Strong: goroutines with plain blocking code, a tiny language, gofmt and one toolchain, RE2 regex, fast builds, checksummed modules. Weak: races that can corrupt memory, nil, ignorable errors, no sum types, limited generics with no generic interface methods, silent overflow, goroutine leaks, `context` passed by hand.
 - **Python.** Strong: `str` of code points, unlimited ints, the NumPy ecosystem, decorators, uv, `TaskGroup` since 3.11. Weak: optional types that checkers disagree on, backtracking `re`, slow pure-Python loops, the GIL or a 1–10% slower free-threaded build that re-enables the GIL for unmarked extensions, `match` not exhaustive alone.
 - **TypeScript.** Strong: expressive structural types, discriminated unions, a fast native compiler, a simple single-threaded model. Weak: unsound, erased types; UTF-16 strings; one float type; huge npm trees; backtracking regex; `Promise.all` cannot cancel.
@@ -414,7 +414,6 @@ Fast, precise feedback shortens the edit-compile-fix loop for people and agents 
 - Java compact strings and PEP 393 details; Go `string` not validated as UTF-8; Haskell `text` 2.0 being UTF-8.
 - Lockfile and audit details for Maven Central signing, Gradle, NuGet, SwiftPM, Hex, LuaRocks and opam.
 - crates.io's signing status rests on a secondary survey.
-- The Zig 0.17 beta date comes from a search summary citing Wikipedia.
 - All error-message quality ratings are opinion.
 
 ## Sources
@@ -429,7 +428,7 @@ Memory safety:
 
 Concurrency:
 - JEP 444: https://openjdk.org/jeps/444 ; JEP 491: https://openjdk.org/jeps/491 ; InfoQ: https://www.infoq.com/articles/virtual-threads-after-jdk24/
-- Structured concurrency: https://openjdk.org/jeps/525 ; https://inside.java/2025/11/24/jep525-target-jdk26/ ; https://openjdk.org/projects/jdk/27/ ; https://openjdk.org/projects/jdk/28/ ; https://openjdk.org/jeps/543
+- Structured concurrency: https://openjdk.org/jeps/525 ; https://inside.java/2025/11/24/jep525-target-jdk26/ ; https://openjdk.org/projects/jdk/27/ ; https://openjdk.org/projects/jdk/28/ ; https://openjdk.org/jeps/543 ; JDK 28 StructuredTaskScope draft: https://cr.openjdk.org/~alanb/sc-jdk28/api/java.base/java/util/concurrent/StructuredTaskScope.html ; Kotlin supervisorScope: https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/supervisor-scope.html
 - Python 3.14 What's New: https://docs.python.org/3/whatsnew/3.14.html ; free-threading HOWTO: https://docs.python.org/3/howto/free-threading-python.html ; guide: https://py-free-threading.github.io/
 - asyncio tasks: https://docs.python.org/3/library/asyncio-task.html ; Trio: https://trio.readthedocs.io/
 - Swift data race safety: https://www.swift.org/migration/documentation/swift-6-concurrency-migration-guide/dataracesafety/ ; https://developer.apple.com/documentation/swift/adoptingswift6
@@ -448,7 +447,7 @@ Type systems and design:
 - Kotlin rich errors: https://universitasscholarium.substack.com/p/the-question-mark-stays-where-it ; https://carrion.dev/en/posts/kotlin-24-rich-errors/
 - Python checkers: https://pypi.org/pypi/pyrefly/json ; https://pydevtools.com/handbook/reference/ty/ ; https://www.danilchenko.dev/posts/pyrefly-vs-mypy-vs-ty/
 - Rust integer overflow: https://doc.rust-lang.org/reference/expressions/operator-expr.html
-- Zig 0.16 release notes: https://ziglang.org/download/0.16.0/release-notes.html
+- Zig 0.16 release notes: https://ziglang.org/download/0.16.0/release-notes.html ; Zig download index: https://ziglang.org/download/
 - TypeScript 7: https://morello.dev/blog/typescript-7-is-here ; https://gibbok.github.io/typescript-book/typescript-news/2026/typescript-7-released/
 
 Text and supply chain:

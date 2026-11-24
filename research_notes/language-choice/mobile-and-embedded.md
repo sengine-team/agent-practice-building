@@ -2,19 +2,19 @@
 
 Researched on 2026-11-24 by parallel research agents; versions checked against release feeds and package registries that day.
 
-**For a sideloaded Android utility, use Kotlin with Jetpack Compose. For logic shared between the phone and the desktop, write a Rust core and generate Kotlin bindings with UniFFI. For one UI on phone and desktop, use Flutter, but only if that need is real, because it adds Dart. For an ESP32 sensor, start with ESPHome's YAML, and drop to embedded Rust with esp-hal or embassy only when ESPHome has no component for the job. For a new Home Assistant device, write a Python integration around a separate Python library.**
+**For a sideloaded Android utility, use Kotlin with Jetpack Compose. For logic shared between the phone and the desktop, write a Rust core and generate Kotlin bindings with UniFFI. For one UI on phone and desktop, use Flutter, but only if that need is real, because it adds Dart. For an ESP32 sensor, start with ESPHome's YAML, and drop to embedded Rust with esp-hal or embassy only when ESPHome has no component for the job. For a new Home Assistant device, write a Python integration, usually with the device code in a separate Python library; whether Home Assistant requires that split was not verified.**
 
-Agents do well on plain Android Kotlin and on Arduino-style C++. They do much worse on vendor C SDKs. In one study, Claude Sonnet 4.5 solved 37 of 42 Arduino tasks without help, but only 26 of 42 ESP-IDF tasks and 24 of 42 Zephyr tasks. Given expert-written notes, it solved 41, 40 and 39. Most failures were firmware that compiled but behaved wrongly on the board. A firmware gate therefore needs a step that flashes the board and reads its output; no compiler replaces it.
+Agents do well on plain Android Kotlin and on Arduino-style C++. They do much worse on vendor C SDKs. In one study, Claude Sonnet 4.5 solved 37 of 42 Arduino tasks without help, but only 26 of 42 ESP-IDF tasks and 24 of 42 Zephyr tasks. Given expert-written notes, it solved 41, 40 and 39. Most first-attempt failures were firmware that compiled but behaved wrongly on the board. A firmware gate therefore needs a step that flashes the board and checks its behaviour; no compiler replaces it, and a line on the serial port cannot by itself verify a physical output.
 
 The shared web-search budget ran out partway through the research. Several mobile claims, mostly APK sizes, come from memory and are marked "(unverified)".
 
 ## Mobile apps, Android first
 
-The owner installs only verified APKs over USB, so two things matter more than store features. First, the app must build from the command line on Arch. Second, a second build should produce the same bytes, so a published APK can be checked against its source. F-Droid's reproducible-build rules are the practical test of the second point.
+The owner installs only verified APKs over USB, so two things matter more than store features. First, the app must build from the command line on Arch. Second, each APK must be verifiable by an expected checksum or signing certificate. A byte-for-byte rebuild is a separate, stronger goal: it lets a published APK be checked against its source. F-Droid's reproducible-build rules are the practical test of that goal; require them when source-to-binary matching or F-Droid distribution is wanted.
 
 | Option | Language | License | Version, date | APK size | F-Droid reproducible | Agent notes |
 |---|---|---|---|---|---|---|
-| Jetpack Compose, native | Kotlin | Apache-2.0 (unverified) | Compose BOM 2026.11.01; Kotlin 2.4.21 (Oct 2026); AGP 9.5.2 | About 1–3 MB with R8 shrinking (unverified) | Yes. F-Droid's Gradle advice targets this stack, and most F-Droid apps use it | Best evidence of any mobile stack. Agents mix up Material 2 and 3 and old and new Navigation APIs (unverified). Pin the Compose BOM |
+| Jetpack Compose, native | Kotlin | Apache-2.0 (unverified) | Compose BOM 2026.11.01; Kotlin 2.4.21 (Oct 2026); AGP 9.5.2 | About 1–3 MB with R8 shrinking (unverified) | Yes. F-Droid's Gradle advice targets this stack, and most F-Droid apps use it | Strong Kotlin evidence from a vendor benchmark, but no matched comparison with other mobile stacks. Agents mix up Material 2 and 3 and old and new Navigation APIs (unverified). Pin the Compose BOM |
 | Kotlin Multiplatform + Compose Multiplatform | Kotlin | Apache-2.0 (unverified) | CMP 1.12.2, 2026-10-15; 1.13.0-rc01 on Maven Central, 2026-11-18 | Not checked | Same Gradle path as native Compose (unverified) | Same Kotlin strengths, fewer examples. The `expect`/`actual` source-set layout is the usual stumble (unverified) |
 | Flutter | Dart | BSD-3-Clause | 3.50.1, 2026-11-20; 3.51 in beta | About 5–8 MB per ABI (unverified) | Yes. F-Droid's guide has a Flutter section, and about 10% of F-Droid apps are Flutter (unverified) | Agents write it well (unverified). Churn is in state-management packages. Dart is a sixth language here |
 | React Native + Expo | TypeScript | MIT | react-native 0.88.1, 2026-10-27, 0.89 at RC3; expo 58.0.26, 2026-11-17 | About 7–15 MB per ABI (unverified) | No guide section. Prebuilt Hermes and Maven native parts make builds harder to audit (unverified) | Many TypeScript examples, but agents still write old-architecture bridge modules and outdated Expo config (unverified) |
@@ -23,9 +23,9 @@ The owner installs only verified APKs over USB, so two things matter more than s
 | Capacitor, or a PWA | TypeScript | MIT | @capacitor/core 8.6.2, 2026-11-12; 9.0.0-rc.0 | A few MB (unverified); a PWA has no APK | Not checked | Agents write the web part well. Native plugins are the weak spot |
 | Rust core through UniFFI | Rust → Kotlin, Swift | MPL-2.0 | uniffi 0.32.2, 2026-09-23 | Adds the Rust library per ABI | Yes. F-Droid's guide has a Rust section | Rust side as in other notes. Agents mix up the UDL and proc-macro styles and the 0.2x to 0.3x changes (unverified). Pin it |
 
-**Jetpack Compose has the shortest path and the best agent evidence.** It builds with `./gradlew assembleRelease` and the command-line SDK from `sdkmanager`; Android Studio is not needed. Gradle is slow and heavy, but every other option except a PWA needs it too.
+**Jetpack Compose has the shortest path and strong agent evidence.** It builds with `./gradlew assembleRelease` and the command-line SDK from `sdkmanager`; Android Studio is not needed. Gradle is slow and heavy, but every other option except a PWA needs it too.
 
-The agent evidence comes from JetBrains' Kotlin Benchmark, a vendor benchmark of 100 tasks with 30 kept private. On its leaderboard, Claude Code with Opus 5.5 leads at 75.3%, as of 2026-11-20. JetBrains' July 2026 launch post reported Claude Code with Opus 4.7 resolving 90 of 105 tasks, 85.7%, on the first version.
+The agent evidence comes from JetBrains' Kotlin Benchmark, a vendor benchmark of 100 tasks with 30 kept private. On its leaderboard, Claude Code with Opus 5.5 leads at 75.3%, as of 2026-11-20. JetBrains' July 2026 launch post reported Claude Code with Opus 4.7 resolving 90 of 105 tasks, 85.7%, on the first version. That benchmark compares agents on Kotlin tasks, not stacks. MobileDev-Bench covers native Android, React Native and Flutter, but on different repositories, so neither shows that Compose beats another stack on the same task.
 
 **Compose Multiplatform shares one Kotlin UI across Android, iOS and desktop.** Its UI is stable on Android, iOS and desktop. On the Linux desktop it runs on the JVM through XWayland, so fractional scaling blurs. A 1.13.0 tag appeared on GitHub on 2026-11-23, but Maven Central's release field still read 1.13.0-rc01 that day.
 
@@ -45,7 +45,7 @@ The agent evidence comes from JetBrains' Kotlin Benchmark, a vendor benchmark of
 - build paths embedded in the output;
 - NDK build IDs.
 
-**Sign with `apksigner` from build-tools 34.** F-Droid says 35.0.0-rc1 and later produce APKs it cannot verify. Record the APK's SHA-256 before the USB install.
+**Watch the signer version when a rebuild must match.** F-Droid says `apksigner` from build-tools 35.0.0-rc1 and later pads APKs in a way its signature copy cannot reproduce by default. Build-tools 34 avoids that, and `apksigcopier`'s `--alignment-preserved` option handles signatures from the newer signers, so build-tools 34 is not required. This concerns reproducing the signed file; Android's own signature check is separate. Record the APK's SHA-256 before the USB install.
 
 **Reproducible builds mostly stay reproducible.** A study submitted on 2026-07-02 rebuilt 18,904 app versions that F-Droid had once confirmed reproducible. 83% rebuilt, and 94% of those still matched bit for bit. Missing dependencies caused 76% of the failures.
 
@@ -59,7 +59,7 @@ The agent evidence comes from JetBrains' Kotlin Benchmark, a vendor benchmark of
 
 ### Pick for mobile
 
-- **Sideloaded Android utility,** such as a UPS status or LAN control app: Kotlin and Jetpack Compose, one module, R8 on, built with `./gradlew assembleRelease` from the command-line SDK. It gives the smallest APK, the fewest toolchains and the best agent evidence, and F-Droid's advice is written for it.
+- **Sideloaded Android utility,** such as a UPS status or LAN control app: Kotlin and Jetpack Compose, one module, R8 on, built with `./gradlew assembleRelease` from the command-line SDK. It needs the fewest toolchains, has strong Kotlin agent evidence, and F-Droid's advice is written for it. Its APK-size lead over other stacks is unverified.
 - **Logic shared between phone and desktop,** such as a parser or sync protocol: a Rust crate with UniFFI bindings to Kotlin; the desktop uses the crate directly. It keeps the owner's main language. Pin `uniffi` and the NDK.
 - **One UI on phone and desktop:** Flutter, only if that need is real. It rebuilds reproducibly on F-Droid and runs natively on Wayland. Compose Multiplatform runs under XWayland on the desktop, and Tauri mobile is too thin.
 
@@ -94,7 +94,7 @@ The agent evidence comes from JetBrains' Kotlin Benchmark, a vendor benchmark of
 
 ### Why agents struggle with firmware
 
-**Firmware compiles and still fails on the board.** IoT-SkillsBench ran 378 real-hardware trials on an Arduino Mega, an ESP32-S3-BOX-3 and an nRF52840. The most common failure type was firmware that compiled and flashed but behaved wrongly: 28 of 39 failures. Hangs and watchdog resets fall inside that group, but the paper does not count them on their own. By platform, 11 of 16 ESP-IDF failures and 15 of 18 Zephyr failures were of this type (unverified). The authors say the QEMU and Wokwi simulators are not faithful enough to replace hardware.
+**Firmware compiles and still fails on the board.** IoT-SkillsBench ran 378 combinations of task, platform and notes setting on real hardware, an Arduino Mega, an ESP32-S3-BOX-3 and an nRF52840, each tried five times. On first attempts without notes, the most common failure type was firmware that compiled and flashed but behaved wrongly: 28 of 39 failures. Hangs and watchdog resets fall inside that group, but the paper does not count them on their own. By platform, 11 of 16 ESP-IDF failures and 15 of 18 Zephyr failures were of this type, from the sums of Table 1. The study judged behaviour with physical tests and a human evaluator. The authors say the QEMU and Wokwi simulators are not faithful enough to replace hardware.
 
 **Expert notes help; notes a model wrote for itself can hurt.** Expert-written notes lifted Arduino, ESP-IDF and Zephyr to 41, 40 and 39 of 42. Notes the model wrote for itself sometimes made things worse: on Zephyr the first-try score fell from 24 to 19. So keep a short, checked notes file per board and SDK in the repo, with pins, versions and init order.
 
@@ -104,17 +104,17 @@ The agent evidence comes from JetBrains' Kotlin Benchmark, a vendor benchmark of
 
 **An agent can flash a board and read its serial output, but it cannot see the board.** It can run `probe-rs run`, `espflash flash --monitor`, `idf.py flash monitor` or `mpremote run` and read what comes back. It cannot see an LED, hear a relay click or read a sensor unless the firmware logs it.
 
-**Design each firmware task so success prints a line the agent can check.** The gate then becomes: build, flash, read serial output for a fixed time, and match the expected line. A missing line within the time limit counts as a failure, which also catches hangs and watchdog resets.
+**Design each firmware task so success prints a line the agent can check.** The gate then becomes: build, flash, read serial output for a fixed time, and match the expected line. A missing line within the time limit counts as a failure, which also catches hangs and watchdog resets. A printed line shows only what the firmware believes it did. Where a physical output matters, such as a relay or an LED, read it back with a sensor or a second board, or have a person check it.
 
 **Keep the board on a USB hub port that can be power-cycled.** A hung board then recovers without the owner touching it.
 
 ### Pick for microcontrollers and home automation
 
 - **ESP32 sensor or relay on the home network:** ESPHome YAML first. There is no code to maintain, it updates over the air, and Home Assistant finds it on its own. Custom components cover most odd sensors.
-- **ESP32 firmware ESPHome cannot express:** Rust with esp-hal, plus embassy for async, on a RISC-V chip such as the C3 or C6. It uses stock Rust and probe-rs over the built-in USB-JTAG, and the core drivers are stable. Use ESP-IDF C only if a needed driver, such as Matter or Zigbee, exists only there (unverified that it does), and give the agent a notes file.
+- **ESP32 firmware ESPHome cannot express:** Rust with esp-hal, plus embassy for async, on a RISC-V chip such as the C3 or C6. It uses stock Rust and probe-rs over the built-in USB-JTAG, and the core drivers are stable. Choose ESP-IDF C when a needed driver or radio stack exists only there; Matter and Zigbee may be such cases, but that was not verified. Give the agent a notes file either way. The firmware benchmark above never tested embedded Rust, so Rust's agent results here are unmeasured.
 - **RP2040 or RP2350 gadget:** embassy-rp, or MicroPython for a quick prototype. MicroPython scored highest in simulation and needs no build step.
 - **nRF or other BLE-heavy device:** embassy-nrf. Use Zephyr only if a certified BLE stack is required, since it was the hardest platform for agents.
-- **Home Assistant support for a new device,** such as an irrigation timer: a Python integration over a separate async library on PyPI, aimed at Silver. HA's own model expects this (unverified that HA requires the separate library). The owner's Python gate, ruff and basedpyright, lines up with Platinum's strict typing.
+- **Home Assistant support for a new device,** such as an irrigation timer: a Python integration aimed at Silver, with the device code in a separate async library on PyPI where that fits. Many integrations follow that pattern, but the quality-scale page did not show it as a requirement. The owner's Python gate, ruff and basedpyright, lines up with Platinum's strict typing.
 - **Off-the-shelf smart plug:** Tasmota or ESPHome firmware, no code.
 
 ## Not verified
@@ -126,7 +126,6 @@ The agent evidence comes from JetBrains' Kotlin Benchmark, a vendor benchmark of
 - React Native's default architecture since 0.76, Expo `prebuild` avoiding the cloud build, and React Native's F-Droid status.
 - The MAUI Android workload on Linux, Tauri mobile with `sdkmanager` alone, and Tauri's mobile plugins.
 - The chip lists for esp-hal, TinyGo, MicroZig and ESPHome; that Xtensa needs `espup`; USB-JTAG on specific ESP32 models.
-- The per-platform split of behaviour failures, 11 of 16 and 15 of 18.
 - Embedded Swift's stability; swift.org's page states none.
 - MicroPython 1.29.0's exact date, inferred from the release feed.
 - That Home Assistant requires device code to live in a separate PyPI library; the quality-scale page did not show it.
@@ -152,7 +151,9 @@ The agent evidence comes from JetBrains' Kotlin Benchmark, a vendor benchmark of
 - Licenses, read from each repo's LICENSE file: esphome/esphome (MIT and GPL-3.0 split), Tasmota (GPL-3.0), arduino-esp32 (LGPL-2.1), esp-idf (Apache-2.0), pico-sdk (BSD-3), uniffi-rs (MPL-2.0), TinyGo (BSD-3), MicroPython and CircuitPython (MIT), home-assistant/core (Apache-2.0), swift-embedded-examples (Apache-2.0)
 - esp-hal 1.0: https://developer.espressif.com/blog/2025/10/esp-hal-1/ ; https://github.com/esp-rs/esp-hal/releases/tag/esp-hal-v1.0.0
 - EmbedAgent and EmbedBench, arXiv 2506.11003: https://arxiv.org/abs/2506.11003
-- IoT-SkillsBench, arXiv 2603.19583: https://arxiv.org/html/2603.19583
+- IoT-SkillsBench, arXiv 2603.19583: https://arxiv.org/html/2603.19583 (Tables 1 and 2 and the evaluation protocol)
+- MobileDev-Bench: https://arxiv.org/html/2603.24946
+- apksigcopier FAQ on newer apksigner: https://github.com/obfusk/apksigcopier ; apksigner: https://developer.android.com/tools/apksigner
 - Embedded LLM benchmark, 27 models on ESP32: https://doi.org/10.3390/fi18020094
 - Embedded Swift: https://github.com/swiftlang/swift-embedded-examples ; https://www.swift.org/get-started/embedded/
 - MicroZig: https://github.com/ZigEmbeddedGroup/microzig

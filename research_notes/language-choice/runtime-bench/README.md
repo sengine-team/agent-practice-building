@@ -9,7 +9,7 @@ The harness's run specs (`spec_*.json`) and raw results (`results_*.jsonl`) were
 - `hello/`: prints "hello" and exits. Measures start-up time and baseline memory. One file per language: C, Rust, Go, Zig, Java (`Hello.java`), Python, JavaScript, Ruby, Lua, Perl and POSIX sh.
 - `fib/`: naive recursive Fibonacci of the number given as the first argument; the default is 32 (20 for `fib.sh`). Measures function-call overhead. Expected output: fib(35) = 9227465, fib(40) = 102334155, fib(22) = 17711. `fib.sh` is POSIX sh, run with bash, dash and busybox sh.
 - `wc/`: reads the file named as the first argument, lowercases it, splits on whitespace, counts words and prints `total distinct topword topcount`. On the generated corpus the answer is `6949992 2974 an 810371`. Same languages as `fib/`, plus `wc.awk`.
-- `par/`: the same word count split into 8 chunks at whitespace, counted in parallel and merged. Rust uses rayon (`wc_par_rs/`, a cargo project), Go uses goroutines, Java a parallel stream, Python `multiprocessing.Pool(8)` and Node `worker_threads`.
+- `par/`: the same word count split into 8 chunks at whitespace, counted in parallel and merged. Rust uses rayon (`wc_par_rs/`, a cargo project), Go uses goroutines, Java a parallel stream, Python `multiprocessing.Pool(8)` and Node `worker_threads`. The parallel programs are not always the single-threaded method split eight ways: Go's parallel version lowercases each chunk into a map per worker, and Python's workers each read their own byte range of the file.
 - `buildbench/wc_cargo/`: the Rust word count as a cargo project with no dependencies, for timing `cargo build`.
 - `gen_corpus.py`: writes the 50 MB test text.
 - `harness.py` and `rssrun.c`: the timing harness and its memory wrapper.
@@ -75,11 +75,11 @@ time cargo build --release --manifest-path buildbench/wc_cargo/Cargo.toml   # no
 
 ## Time with the harness
 
-`harness.py SPEC.json RUNS OUT.jsonl [cpus]` runs each command once to check its output, then runs all commands round-robin `RUNS` times. It records the wall time and the peak RSS, the most physical memory the process held. A spec is a JSON list such as:
+`harness.py SPEC.json RUNS OUT.jsonl [cpus]` runs each command once as a warm-up, then runs all commands round-robin `RUNS` times. It records the wall time and the peak RSS, the most physical memory the process held. A spec is a JSON list such as:
 
 ```json
 [{"label": "rust", "cmd": ["build/fib_rs", "35"], "expect": "9227465"},
  {"label": "python", "cmd": ["python3", "fib/fib.py", "35"], "expect": "9227465"}]
 ```
 
-The optional `cpus` argument is a comma-separated CPU list to pin to. The harness stops if any command's output differs from `expect`. It appends one JSON line per command to `OUT.jsonl` and prints the mean, minimum, standard deviation and peak RSS. `rssrun` exists because a child forked from the Python harness would otherwise report the harness's own 14 MB as its peak. It adds about 0.2 ms per run.
+The optional `cpus` argument is a comma-separated CPU list to pin to. The harness checks output only on the warm-up run, and only for commands whose spec gives `expect`; it stops if that output differs. The timed runs discard their output unchecked, so a spec without `expect` is never checked. It appends one JSON line per command to `OUT.jsonl` and prints the mean, minimum, standard deviation and peak RSS. `rssrun` exists because a child forked from the Python harness would otherwise report the harness's own 14 MB as its peak. It adds about 0.2 ms per run.

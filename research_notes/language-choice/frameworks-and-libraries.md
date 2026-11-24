@@ -12,7 +12,7 @@ Researched on 2026-11-24 by parallel research agents; versions, dates and licens
 - **Image and ML pipelines:** Python with PyTorch and ComfyUI's API. Rust with `ort` only for a fixed inference step. Pulls hard toward Python.
 - **Game engines:** keep ggengine, a Rust server with a three.js client. Godot 4 with GDScript if a native client is ever needed. Pulls toward Rust plus TypeScript.
 - **IPC and RPC:** newline-delimited JSON or JSON-RPC 2.0 over stdio or a Unix socket. D-Bus only for the desktop. Language-neutral.
-- **Packaging:** `uv tool install` for Python, `cargo install --locked` for Rust, an Arch PKGBUILD for anything system-wide.
+- **Packaging:** `uv tool install` for Python, `cargo install` for Rust, which since 1.100 honours the lockfile by default, an Arch PKGBUILD for anything system-wide.
 
 The biggest agent risk across all areas is API churn after the models' training cutoffs. Many libraries in this note shipped breaking majors in 2026. Pin versions and keep the migration guide in the repo.
 
@@ -20,7 +20,7 @@ The biggest agent risk across all areas is API churn after the models' training 
 
 | Library | Language | License | Latest version, date | Health | Agent notes |
 |---|---|---|---|---|---|
-| Qt 6 / QML | C++ | LGPL-3 / GPL / commercial | 6.12.0 LTS, 2026-09-30; Arch qt6-base 6.12.0 | The Qt Company plus KDE; 5-year LTS | Very good for Widgets, good for QML. Watch for Qt5 and Qt6 enum spellings mixed |
+| Qt 6 / QML | C++ | LGPL-3 / GPL / commercial | 6.12.0 LTS, 2026-09-30; 6.12.1, 2026-11-23; Arch qt6-base 6.12.0 | The Qt Company plus KDE; 5-year LTS | Very good for Widgets, good for QML. Watch for Qt5 and Qt6 enum spellings mixed |
 | PySide6 | Python | LGPL-3 or GPL | 6.12.0, 2026-10-08 | Official Qt binding | Very good. Sometimes mixes in PyQt5/6 imports. PyQt6 6.12.1 is GPL-3.0-only |
 | cxx-qt | Rust + Qt | MIT/Apache-2.0 | 0.10.0, 2026-08-24 | KDAB, steady | Weak. Bridge macros change between 0.x releases |
 | GTK 4 + libadwaita | C; gtk-rs, PyGObject | LGPL-2.1+ | gtk4 4.24.1, libadwaita 1.10.0 (Arch, 2026-10-07); gtk4-rs 0.11.5, 2026-09-20; relm4 0.11.0, 2026-04-08; PyGObject 3.58.1, 2026-10-09 | GNOME, very active | Good in Python. gtk-rs subclassing trips agents. Agents still emit GTK3 APIs |
@@ -38,7 +38,7 @@ The biggest agent risk across all areas is API churn after the models' training 
 | Flutter | Dart | BSD-3 | 3.50.1, 2026-11-20 | Google; Canonical leads desktop since May 2026 | Good. Linux desktop is the least tested target |
 | Dear ImGui | C++ | MIT | v1.93.0, 14 Oct, year not shown (likely 2026, unverified) | One lead, sponsored | Very good. Tools and debug UIs only. dearpygui 2.3.1, 2026-05-01 |
 
-**Qt 6** has the most complete Wayland support: fractional scaling, IME, tray icons through QSystemTrayIcon and AT-SPI accessibility. Tray and accessibility on Hyprland specifically are unverified. 6.12 adds QML hot reload and a `QtQuick.Controls.Native` style. Ship under LGPL by linking dynamically against Arch's system Qt. A PySide6 wheel set is several hundred MB (unverified); the system Qt avoids that.
+**Qt 6** has the most complete Wayland support: fractional scaling, IME, tray icons through QSystemTrayIcon and AT-SPI accessibility. Tray and accessibility on Hyprland specifically are unverified. 6.12 adds QML hot reload and a `QtQuick.Controls.Native` style. Ship under LGPL by linking dynamically against Arch's system Qt, and check the other obligations and module-specific licenses in Qt's LGPL guide; linking alone is not the whole duty. Immediate access to extended LTS patches is for commercial customers. A PySide6 wheel set is several hundred MB (unverified); the system Qt avoids that.
 
 **GTK 4** renders at fractional scales since 4.14. GTK 3 does not. GTK 4 has no tray API, so a tray needs a separate StatusNotifierItem library (unverified). libadwaita looks GNOME, which can clash with Omarchy theming.
 
@@ -50,7 +50,7 @@ The biggest agent risk across all areas is API churn after the models' training 
 
 **gpui** may become usable: Zed said on 2026-11-23 it will publish gpui to crates.io "in the coming weeks". gpui-component 0.10.0 came out 2026-11-16. Revisit in 2027.
 
-**Pick.** Polished app: Qt 6 through PySide6 Widgets or C++/QML. Quick tool over Rust: egui, pinned with `egui = "=0.37"` and the CHANGELOG in the repo. Rust-only shipped app: Slint, minding its GPL-3 option. Over a Python core: PySide6 Widgets, not QML. Choose Tauri only when the UI must be web tech; then test on this NVIDIA card early and ship native packages, not an AppImage.
+**Pick.** Polished app: Qt 6 through PySide6 Widgets or C++/QML. Quick tool over Rust: egui, pinned with `egui = "=0.37"` and the CHANGELOG in the repo. Rust-only shipped app: Slint, minding its licenses: GPL-3, royalty-free with attribution for desktop, mobile and web, or commercial. Over a Python core: PySide6 Widgets, not QML. Choose Tauri only when the UI must be web tech; then test on this NVIDIA card early and ship native packages, not an AppImage.
 
 ## Terminal UI: Ratatui, with Textual only over a Python core
 
@@ -130,7 +130,7 @@ The biggest agent risk across all areas is API churn after the models' training 
 |---|---|---|---|---|---|
 | Tesseract | C++ engine, C API | Apache-2.0 | 5.5.4, 2026-10-28 | Steady, slow | Known well. Weak on layout. 5.5.3 and 5.5.4 fixed 19 security advisories |
 | pytesseract | Python, calls the CLI | Apache-2.0 | 0.3.13, 2024-08-16 | Dormant thin wrapper | Trivial; one process per call |
-| tesserocr | Python, C API binding | MIT | 2.13.0, 2026-11-12 | Active | In-process, faster |
+| tesserocr | Python, C++ API binding through Cython | MIT | 2.13.0, 2026-11-12 | Active | In-process, faster |
 | ocrmypdf | Python | MPL-2.0 | 17.14.2, 2026-11-16 | Active | Not assessed for agents |
 | leptess / tesseract crate | Rust | MIT | 0.14.0, 2023-02-21 / 0.15.2, 2025-04-19 | Stale | Avoid |
 | tesseract-rs | Rust | MIT | 0.4.0, 2026-07-31 | Small, young | Check its README before trusting agent guesses |
@@ -157,7 +157,7 @@ The biggest agent risk across all areas is API churn after the models' training 
 | pdfjs-dist | TS | Apache-2.0 | 6.5.438, 2026-11-01 | Active | Good for rendering and text |
 | poppler | C++ / CLI | **GPL-2.0/3.0** | system package | Steady | Fine as a CLI; linking pulls in GPL (unverified) |
 | EbookLib | Python | **AGPL-3.0** | 0.21, 2026-11-01 | Revived | `zipfile` plus `lxml` 6.1.3 is often enough |
-| epub crate | Rust | **GPL-3.0-or-later** | 2.1.6, 2026-11-01 | Low activity | Read-only |
+| epub crate | Rust | **GPL-3.0-or-later** | 2.1.6, 2026-11-01 | Low activity | Read-only. Other Rust EPUB crates are permissive, so its license need not force a move to Python |
 | epubjs | TS | BSD-2 | 0.3.93, 2022-02-16 | Stale | Avoid |
 | OpenCV | C++; `opencv-python` | Apache-2.0 | 5.1.0, 2026-11-06; opencv-python 5.1.0.95, 2026-11-17 | Very active | 5.0 removed the C API; agents know 4.x, which is largely kept (unverified) |
 | scikit-image | Python | BSD-3 | 0.26.0, 2025-12-20 | Active, slower | Sauvola binarization, deskew, morphology |
@@ -169,7 +169,7 @@ The biggest agent risk across all areas is API churn after the models' training 
 
 **PaddleOCR runs on the RTX 5070 Ti.** Paddle lists sm_120 with CUDA 12.9 and installs `paddlepaddle-gpu==3.3.x` from its cu129 index. Keep it in its own environment beside PyTorch.
 
-**Rust OCR is thin.** `oar-ocr` and `retto` run PaddleOCR ONNX models through `ort`. No crate matches the Python tools on layout or reading order.
+**Rust OCR is thin, though not Latin-only.** `oar-ocr` and `retto` run PaddleOCR ONNX models through `ort`; `oar-ocr`'s model list includes an Eastern Slavic PaddleOCR model, and it documents a Rust interface for PaddleOCR-VL. No crate matches the Python tools on layout or reading order, and no Rust pipeline has been tested on historical type or hard pages.
 
 **Pick.** Python, with one uv environment per tool because Paddle, vLLM and PyTorch pin different CUDA wheels. pypdfium2 for pages. Tesseract or kraken for word-level text with confidences. Qwen3-VL 8B, olmOCR-2 or PaddleOCR-VL for hard layouts. Rust only for a standalone CLI step such as pdfium-render page rendering or a fixed ONNX model.
 
@@ -275,7 +275,7 @@ For Python to TS, go from Pydantic models to FastAPI's OpenAPI to openapi-typesc
 | Nuitka | Python | AGPL-3.0 with an exception for created binaries, since 2.8 (2025-11-15) | 4.3.5, 2026-11-08 | Very active | Compiles to C; slow builds |
 | PyApp | Rust wrapper for Python | MIT/Apache (unverified) | v0.31.0, 2026-10-27 (GitHub) | Active again | Installs through uv on first run; PyPI shim stale at 4.16.1 (2024) |
 | pex | Python | Apache-2.0 | 2.107.1, 2026-11-06 | Active | Zipapp; needs system Python |
-| cargo install | Rust | — | Rust 1.100.0, 2026-11-12 | Core | Use `--locked` |
+| cargo install | Rust | — | Rust 1.100.0, 2026-11-12 | Core | Honours the packaged lockfile by default since 1.100; `--locked` is now a no-op |
 | dist (cargo-dist) | Rust | MIT/Apache | 0.34.0, 2026-11-02 | Mostly fixes | Overkill for private tools |
 | bun build --compile | TS | MIT | Bun 1.4.5, 2026-11-19 | Very active | One binary, about 60–100 MB (unverified). Anthropic owns Bun; 1.4 (2026-08-20) is written in Rust |
 | deno compile | TS | MIT | Deno 2.9.8, 2026-10-21 | Active | Permission flags baked in |
@@ -287,14 +287,14 @@ For Python to TS, go from Pydantic models to FastAPI's OpenAPI to openapi-typesc
 
 **PKGBUILD conventions, from memory because the Arch wiki blocked fetches (unverified).** Rust: `cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"` in `prepare()`, then `cargo build --frozen --release` and `cargo test --frozen`, with `RUSTUP_TOOLCHAIN=stable` and `CARGO_TARGET_DIR=target`. Python: `python -m build --wheel --no-isolation`, then `python -m installer --destdir="$pkgdir" dist/*.whl`, with makedepends `python-build`, `python-installer` and the backend such as `python-hatchling`. Use `-git` packages for your own repos, run `namcap`, and never put a network-fetching `uv sync` in `build()`. 3,338 AUR packages list `rust` as a make dependency.
 
-**Pick.** Python tools: `uv tool install --editable` on each machine, and run systemd user units through the uv shim. Rust tools: `cargo install --locked --path .`, plus a local PKGBUILD for anything in `/usr` or run by root. One binary for a machine without uv: PyApp before PyInstaller; Bun compile for TS. Skip AppImage and Flatpak unless the tool is a GUI for others.
+**Pick.** Python tools: `uv tool install --editable` on each machine, and run systemd user units through the uv shim. Rust tools: `cargo install --path .`, plus a local PKGBUILD for anything in `/usr` or run by root. One binary for a machine without uv: PyApp before PyInstaller; Bun compile for TS. Skip AppImage and Flatpak unless the tool is a GUI for others.
 
 ## Licenses to watch
 
 - **AGPL-3.0:** PyMuPDF (or commercial), the Rust `mupdf` crate, Go `go-fitz`, EbookLib. AGPL reaches network-served use. Use pypdfium2 or pdfium-render instead when code may be shared or served.
 - **AGPL-3.0 with an exception for created binaries:** Nuitka, since 2.8 on 2025-11-15. Binaries you build are covered by the exception.
 - **GPL:** poppler (GPL-2.0/3.0; fine as a CLI, linking unverified), the Rust `epub` crate (GPL-3.0-or-later), PyQt6 (GPL-3.0-only; PySide6 is LGPL), ComfyUI (GPL-3.0, unverified). Earlier Marker releases were GPL-3.0 (unverified).
-- **Slint:** GPL-3, a royalty-free license, or commercial. The royalty-free license suits desktop apps.
+- **Slint:** GPL-3, a royalty-free license, or commercial. The royalty-free license covers proprietary desktop, mobile and web apps with attribution, but not embedded systems.
 - **Model weights:** Surya and Marker code is Apache-2.0, but the weights use a modified AI Pubs OpenRAIL-M license. They are free for research, personal use and organizations under $5M in funding or revenue. The owner's use fits; a client deployment for a larger organization would not.
 - **MinerU:** "MinerU Open Source License", Apache-2.0 plus extra conditions. Read LICENSE.md first.
 - **Per-model licenses:** Docling's models, Qwen3-VL and olmOCR-2 each carry their own. olmOCR-2's base model and weight license are not stated in its README.
@@ -380,3 +380,4 @@ Registries, queried 2026-11-24: https://pypi.org/pypi/NAME/json, https://crates.
 - https://modelcontextprotocol.io/specification/2025-11-25/basic/transports ; https://blog.modelcontextprotocol.io/posts/2026-07-28/ ; https://github.com/z-galaxy/zbus/releases/tag/zbus-6.0.0 ; https://github.com/z-galaxy/zbus/pull/2056
 - https://nuitka.net/posts/nuitka-release-28.html ; https://github.com/axodotdev/cargo-dist/releases ; https://astral.sh/blog/openai ; https://nodejs.org/api/single-executable-applications.html ; https://nodejs.org/en/blog/release/v25.5.0 ; https://joyeecheung.github.io/blog/2026/01/26/improving-single-executable-application-building-for-node-js/
 - https://bun.com/1.4 ; https://bun.com/blog/bun-joins-anthropic ; https://wiki.archlinux.org/title/Rust_package_guidelines and https://wiki.archlinux.org/title/Python_package_guidelines (not fetched)
+- Corrections from outside review, 2026-11-24: https://releases.rs/docs/1.100.0/ (cargo install lockfile) ; https://slint.dev/faqs and https://slint.dev/blog/making-slint-desktop-ready (Slint licenses) ; https://doc.qt.io/qt-6/qt-releases.html#long-term-support-releases and https://www.qt.io/development/open-source-lgpl-obligations (Qt LTS and LGPL) ; https://github.com/GreatV/oar-ocr/blob/main/docs/models.md (oar-ocr models) ; https://github.com/sirfz/tesserocr/blob/master/README.rst (tesserocr)

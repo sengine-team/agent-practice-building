@@ -48,15 +48,18 @@ message on stderr, not a dead host. Ruff and uv show this scales [S1][S2].
 Pick the transport by how long the process lives. Use newline-delimited JSON or JSON-RPC 2.0
 over stdio for parent and child processes and agent tools. MCP's stdio transport works this way,
 with logs on stderr only [S33]. Use HTTP and JSON on a Unix socket for long-running user daemons,
-so the React UI and curl can reuse it.
+so curl and other local tools can reuse it. A React UI in a browser cannot reach a Unix socket;
+it needs a reachable HTTP endpoint, such as a backend that proxies to the daemon's socket.
 
 Move in-process only when per-call overhead is measured to matter, or when large buffers must be
 shared without copying, as Polars and Arrow do. Then accept the costs below: rebuilds, wheels for
 every platform, and crashes that take down the host.
 
-Native code also costs some languages their main strength. Go's single static binary depends on
-building without cgo. With cgo you "must specify a C cross-compiler", and the binary links to the
-system's C libraries, so it is no longer one portable file [S34].
+Native code also costs some languages their main strength. Go's single static binary is easiest
+without cgo. With cgo you "must specify a C cross-compiler", and the binary usually links to the
+system's C libraries, so it is no longer one portable file [S34]. Static cgo linking is possible,
+and Go's own tests exercise it [S37], but it needs static C libraries. Rust is the same: its own code
+links statically, but its native dependencies decide whether the binary travels alone.
 
 ## Binding patterns, tools, licenses and versions
 
@@ -92,7 +95,7 @@ this; both `pyproject.toml` files were checked [S2].
 and 3 to 5x smaller binaries than pybind11, by its own benchmarks [S10]. Use pybind11 when the
 C++ predates C++17 or uses features nanobind leaves out. Use cffi or ctypes for a small C API.
 Cython adds a third dialect, so use it only where it already exists. For Tesseract, tesserocr
-2.13.0 binds the C API in-process, while pytesseract 0.3.13 starts the CLI on every call [S32].
+2.13.0 binds the C++ API in-process through Cython, while pytesseract 0.3.13 starts the CLI on every call [S32].
 
 **Rust over C and C++.** Use bindgen for C headers and cxx when you own both sides. Treat autocxx
 as experimental while it is 0.x. Existing bindings vary: `ort` 2.0.0-rc.15 wraps ONNX Runtime 1.31
@@ -147,7 +150,9 @@ build per platform, like wheels. uniffi's MPL-2.0 is the only non-permissive lic
 
 ### Debugging crosses tools, and panics cross the boundary
 
-In-process code shares one address space, so a panic or segfault takes the whole process down.
+In-process code shares one address space, so a segfault takes the whole process down. Whether a
+Rust panic does depends on the build mode and the ABI: a caught panic does not, a `panic = "abort"`
+build always does, and a panic reaching an ABI that does not allow unwinding aborts.
 
 - PyO3 turns a Rust panic into `PanicException`, which derives from `BaseException`, like
   `SystemExit`. An ordinary `except Exception` does not catch it [S19].
@@ -234,6 +239,6 @@ No incident reports turned up, but published AGENTS.md files show what goes wron
 - [S28] Hacker News, evaluating AGENTS.md: https://news.ycombinator.com/item?id=47034087 ; [S29] agents.md: https://agents.md/
 - [S30] ggengine layout, local read of `/mnt/work/projects/ggengine` (Cargo.toml, AGENTS.md, `clients/web-shell/package.json`) ; [S31] C APIs and bindings: https://github.com/tesseract-ocr/tesseract/releases/tag/5.5.4 ; https://github.com/opencv/opencv/wiki/2026 ; https://docs.rs/crate/ort/latest ; https://github.com/utilityai/llama-cpp-rs
 - [S32] llama.cpp 1.0: https://github.com/ggml-org/llama.cpp/releases/tag/v1.0.0 ; tesserocr, pytesseract and opencv crate versions from PyPI and crates.io
-- [S33] MCP transports: https://modelcontextprotocol.io/specification/2025-11-25/basic/transports ; [S34] cmd/cgo: https://pkg.go.dev/cmd/cgo
+- [S33] MCP transports: https://modelcontextprotocol.io/specification/2025-11-25/basic/transports ; [S34] cmd/cgo: https://pkg.go.dev/cmd/cgo ; [S37] static cgo tests: https://go.dev/src/cmd/dist/test.go ; Rust linkage: https://doc.rust-lang.org/reference/linkage.html ; Rustonomicon on FFI unwinding: https://doc.rust-lang.org/nomicon/ffi.html#ffi-and-unwinding ; tesserocr README: https://github.com/sirfz/tesserocr/blob/master/README.rst ; Fetch Standard: https://fetch.spec.whatwg.org/#fetch-api
 - [S35] openapi-typescript, orval, ts-rs and specta versions from npm and crates.io, 2026-11-24 ; [S36] node-gyp worm: https://snyk.io/blog/node-gyp-supply-chain-compromise-self-propagating-npm-worm-binding-gyp/
 - Versions: PyPI JSON API (https://pypi.org/pypi/<name>/json) and crates.io API (https://crates.io/api/v1/crates/<name>), queried 2026-11-24.

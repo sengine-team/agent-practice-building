@@ -19,12 +19,12 @@ Parallel research agents did the work on 2026-11-24, checking versions against M
 | Kotlin | Android; code shared with Android; JVM services | Often-run CLIs; Linux-only UIs; OCR and ML | Same JVM as Java; 0.5–2 s for a JVM tool, one issue's estimate (unverified) | Same as Java; jpackage bundle about 120–180 MB (estimate); Kotlin/Native binary | 75.3% for Claude Code with Opus 5.5 high, Kotlin Benchmark leaderboard, updated 2026-11-20 |
 | C# | Typed services with auth, OpenAPI and gRPC built in; desktop apps with many controls | CLIs Rust already covers; OCR, ML and PDF work; browser games | 7 ms Native AOT hello world, published; 39 ms framework-dependent | Native AOT binary about 1 MB; 11.60 MB AOT container; `dotnet tool` | 47.3% on SWE-Sharp-Bench for OpenHands with GPT-5, entries dated 2025-08-31 |
 | F# | A small hand-written domain model or parser | Agent-written code | Same runtime as C#; not measured | Same as C# | 66.7% for Opus 5.5 high on Longtail-SWE, Nov 2026, its weakest of 13 languages |
-| Scala | Joining existing Scala, Spark or Pekko code | Any new component | JVM; not measured | Same as Java; scala-cli scripts | 50.3 for Opus 4 in reasoning mode on AutoCodeBench, Aug 2025, against 72.5 for Kotlin |
+| Scala | Joining existing Scala, Spark or Pekko code | Any new component | JVM; not measured | Same as Java; scala-cli scripts | 50.3 for Opus 4 in reasoning mode on machine-translated AutoCodeBench problems, Aug 2025, against 72.5 for Kotlin; 87.0 for Opus 5.5 on Longtail-SWE repository tasks |
 | Clojure / Babashka | Babashka for JSON and file glue past Bash's limit | Clojure as a main language | Babashka about 17 ms, published; JVM Clojure about a second (unverified) | Babashka is one native binary, AUR only | 82.1% for Opus 5.5 on Longtail-SWE, but 48.1% averaged over all its configurations |
 
 ## Java
 
-Java is one of the two best languages for agents on repository tasks, and it hosts libraries no other language matches in documents, search and streaming. It loses on CLIs, desktop apps on Hyprland, and dense numeric code. JDK 25 is the LTS, GA 2025-09-16. JDK 27 went GA 2026-09-15, JDK 28 is due 2027-03-09, and the next LTS is expected to be JDK 29 in September 2027, by the two-year pattern.
+Java is one of the two best languages for agents on the 2026 repository benchmark, Claw-SWE, which is one harness on different issues per language, and it hosts libraries no other language matches in documents, search and streaming. It loses on CLIs, desktop apps on Hyprland, and dense numeric code. JDK 25 is the LTS, GA 2025-09-16. JDK 27 went GA 2026-09-15, JDK 28 is due 2027-03-09, and the next LTS is expected to be JDK 29 in September 2027, by the two-year pattern.
 
 ### What Java is good at
 
@@ -72,7 +72,7 @@ The depth is real in documents, search, streaming and enterprise backends. In OC
 
 ### Agents writing Java
 
-- **Claw-SWE-Bench, 2026:** Java scored 86.0% for both GPT 5.5 and Claude Opus 4.7. Java was best for 3 of 11 models and Rust for 7; they tied for DeepSeek-V4 Pro at 79.1.
+- **Claw-SWE-Bench, 2026:** Java scored 86.0% for both GPT 5.5 and Claude Opus 4.7. Java was best for 3 of 11 models and Rust for 7; they tied for DeepSeek-V4 Pro at 79.1. This is the OpenClaw harness with a different set of issues for each language, so a rank there does not isolate a language effect.
 - **SWE-bench Multilingual, 2025, SWE-agent with Claude 3.7 Sonnet:** Java 23/43 = 53.49%, second to Rust.
 - **Multi-SWE-bench, 2025:** Java was the best non-Python language, 23.44 with MSWE-agent.
 - **SWE-PolyBench, Apr 2025:** Java beat JavaScript and TypeScript for 6 of 8 agents. TypeScript was higher for Mistral-Large, 6.9 against 6.7, and for DeepSeek-R1-Distill-Llama-70B, 5.8 against 5.5. With Claude 3.5 Sonnet, Java scored 10.9–16.4 against Python's 20.1–24.1, although Java's fixes were the most complex.
@@ -123,7 +123,7 @@ Kotlin is more than an Android language. It can call every Java library, adds nu
 - **Closed-source tasks are harder.** A search snippet gives open-source-only scores of 84.8% for Opus 5.5, which would put its closed-source rate near 53% by our arithmetic (unverified). The first-round version of [agent-difficulty.md](/mnt/work/projects/agentic-building/research_notes/language-choice/agent-difficulty.md) gave a best closed-set score of 60%, never confirmed. The two disagree and neither is confirmed.
 - **Version 1, July 2026:** Claude Code with Opus 4.7 xhigh resolved 90 of 105 tasks, 85.7%. It is not comparable with version 2, and it is a vendor benchmark.
 - **AutoCodeBench, Aug 2025:** Opus 4 in reasoning mode scored 72.5 on Kotlin against a 52.4 average over 20 languages; without reasoning, 75.5 against 50.9. Kotlin's problems were machine-translated and not checked, so the score may reflect easier problems.
-- **Longtail-SWE, Nov 2026:** Opus 5.5 scored 77.8% on 12 Kotlin tasks (unverified).
+- **Longtail-SWE, Nov 2026:** Opus 5.5 scored 77.8% on 12 Kotlin tasks.
 
 **Choose Kotlin when** the code runs on Android, shares UI or a Kotlin-only data model with Android through Kotlin Multiplatform, or is a new Ktor or Spring service that gains from null safety and coroutines. On the JVM, pick Java when agents write most of the code, since its agent evidence is stronger. Pick Kotlin when the code is shared with Android or brevity matters.
 
@@ -210,7 +210,7 @@ Scala 3 has a strong type system, but nothing here needs it that Kotlin, Rust or
 | Apache Pekko | Apache-2.0 | 2.0.0, POM dated 2026-11-02 |
 | Akka 3 | BSL 1.1 | production needs a license key |
 
-**Agents writing Scala.** The evidence conflicts. On AutoCodeBench, Aug 2025, Opus 4 in reasoning mode scored 50.3 against a 52.4 average and 72.5 for Kotlin; Scala's problems were machine-translated. On FPEval, GPT-5 passed 58.36% in Scala against 61.14% in Java. On Longtail-SWE, Nov 2026, Opus 5.5 scored 87.0% on Scala (unverified), which is high. Trust the 2026 repository result more, but it rests on a few dozen tasks.
+**Agents writing Scala.** The evidence conflicts. On AutoCodeBench, Aug 2025, Opus 4 in reasoning mode scored 50.3 against a 52.4 average and 72.5 for Kotlin; Scala's problems were machine-translated. On FPEval, GPT-5 passed 58.36% in Scala against 61.14% in Java. On Longtail-SWE, Nov 2026, Opus 5.5 scored 87.0% on Scala, which is high. Trust the 2026 repository result more, but it rests on a few dozen tasks.
 
 **Choose Scala when** joining an existing Scala codebase or a Spark or Pekko system someone else runs. **Avoid Scala** for any new component.
 
@@ -236,8 +236,8 @@ Clojure is out as a main language, but Babashka fills a gap between Bash and Pyt
 ## Java, Kotlin, C#, Go or Rust for the same job
 
 - **Typed backend service:** C# when auth, OpenAPI and gRPC should come in one framework, with an 11.60 MB AOT container. Java or Kotlin when the service needs JVM libraries; Java has the stronger agent record, Kotlin the shorter code. Go for a small service that should ship as one 2.35 MB binary. Rust when it must be the fastest or share code with the owner's Rust tools.
-- **Integration-heavy service** with databases, messaging and auth: Java with Spring Boot or Quarkus when agents write most of it, since its agent evidence is stronger; Kotlin when the code is shared with Android or brevity matters. Go has no sum types and scored worst of all languages for all 11 models on Claw-SWE-Bench.
-- **CLI:** Rust. C# Native AOT comes close to Rust: about 7 ms start-up against 1–4 ms, but it rules out reflection-heavy libraries. Go starts in 1.1 ms. Java needs Native Image to compete, and Kotlin needs Kotlin/Native.
+- **Integration-heavy service** with databases, messaging and auth: Java with Spring Boot or Quarkus when agents write most of it, since its agent evidence is stronger; Kotlin when the code is shared with Android or brevity matters. Go has no sum types, and it scored worst of all languages for all 11 models on Claw-SWE-Bench, a caution from one harness, not a property of Go.
+- **CLI:** Rust. C# Native AOT starts in about 7 ms, published, against under 1 ms for Rust here, and it rules out reflection-heavy libraries. Go starts in about 1 ms here, a tie with Rust. Java needs Native Image to compete, and Kotlin needs Kotlin/Native.
 - **Desktop app on Hyprland:** C# with Gir.Core or Avalonia, or Rust. Java and Kotlin desktop toolkits run through XWayland; java-gi is the only native Java route.
 - **Code shared with Android:** a Rust core with Kotlin bindings from UniFFI for shared logic, which the mobile research prefers. Kotlin Multiplatform when the shared part is UI or a Kotlin-only data model. C#, Go and Java are not good fits here.
 
@@ -270,7 +270,7 @@ Add Microsoft.CodeAnalysis.NetAnalyzers 11.0.100, MIT; Roslynator.Analyzers 5.0.
 - Maven and Gradle start-up and incremental build times; Native Image size for a real CLI.
 - The Kotlin Benchmark version 2 open-source-only scores, from search snippets; the closed-source rate derived from them; the 60% figure in the earlier note.
 - Kotlin JVM start-up and bundle sizes, from one GitHub issue's estimates.
-- Longtail-SWE figures for Kotlin at 77.8%, Scala at 87.0% and the F# average at 50.2%; only the F# 66.7%, Clojure 82.1% and Clojure 48.1% figures were checked against the paper.
+- Longtail-SWE's F# average of 50.2%. The F# 66.7%, Clojure 82.1% and Clojure 48.1% figures were checked against the paper here, and an outside review later confirmed Kotlin's 77.8% and Scala's 87.0% in Tables 1 and 2.
 - The Semantic Kernel fix window to April 2027; ONNX Runtime's NuGet license; LibraryImport and csbindgen details.
 - Scala survey percentages and the Akka free tier; JVM Clojure start-up.
 - Error Prone, `javac -Werror`, ktlint and detekt as gate parts.

@@ -4,10 +4,10 @@ Published figures checked on 2026-11-24; local figures measured on this machine 
 
 The numbers support seven conclusions:
 
-1. **Start-up splits runtimes most sharply.** Native binaries from C, Rust, Zig and Go start in 0.3 to 0.9 ms on this machine. Lua, Perl and the shells take about 1 ms, Python 5 to 7 ms, Java about 12 ms, Node about 18 ms and Ruby about 23 ms. On AWS Lambda the order holds: native code about 20 ms, the JVM and .NET's JIT 180 to 241 ms.
+1. **Start-up splits runtimes most sharply.** Native binaries from C, Rust, Zig and Go start in under about 1 ms on this machine, at 0.3 to 0.9 ms minimum. That is at the harness floor of 0.5 to 0.7 ms, and Zig's 0.3 ms sits below it, so treat native start-up as a tie. Lua, Perl and the shells take about 1 ms. At best Python takes 5 to 7 ms, Java about 12 ms, Node about 18 ms and Ruby about 23 ms; on average Python takes about 7 to 9 ms, Java 12 to 17 ms and Node 18 to 26 ms. On AWS Lambda the order holds: native code about 20 ms, the JVM and .NET's JIT 180 to 241 ms.
 2. **Interpreters are 20 to 105 times slower than native code on tight loops.** That is the naive Fibonacci result here, and the Benchmarks Game shows 62 to 131 times for Ruby, Python, Perl, Lua and Erlang. JITs close most of the gap: Java came within 1.6x of Rust and LuaJIT within 1.9x.
-3. **On text word-counting the gap shrinks to 3 to 7 times.** Python, Perl, Lua and Ruby spend that work inside C-coded string and hash functions. Java and Node were slower than the interpreters, 7 to 10 times native, and used 630 to 910 MB against about 50 MB for C and Zig.
-4. **Eight workers gave 1.4 to 2.9 times, never 8 times.** Reading the file, starting workers and merging results stay serial.
+3. **On text word-counting the gap shrinks to 3 to 7 times.** Python, Perl, Lua and Ruby spend that work inside C-coded string and hash functions. Java and Node were slower than the interpreters, 7 to 10 times native, and used 630 to 910 MB against about 50 MB for C and Zig. Those programs build one string per word, and Java ran with its default heap ceiling of about 16 GB.
+4. **Eight workers gave 1.4 to 2.9 times, never 8 times.** Starting workers and merging results stay serial, and in most of the programs so does reading the file. The parallel programs do not always use the same method as the single-threaded ones, so the speed-ups mix worker count with method.
 5. **Build times range from 43 ms to 2.4 s.** gcc compiles one file in 43 ms and Go rebuilds after an edit in 78 ms. Rust takes 0.2 s for one file and 2.0 s for a clean build with one dependency. Zig takes 0.5 s per edit and 2.4 s cold.
 6. **Algorithms and libraries decide more than the language.** C++ lost to C in a well-known energy ranking only because of a slower regex library. Prisma moved its engine away from Rust. The vendor's benchmarks showed it faster, but an independent test found slower first queries (69 ms to 236 ms). Energy use follows run time, so an energy ranking is a speed ranking.
 7. **Most famous 10x rewrites were mostly redesign.** The TypeScript compiler's Go port owes about half its 10x to parallelism. uv's 80 to 115x over pip comes from caching. Polars beats pandas through a query optimizer and threads.
@@ -21,11 +21,12 @@ The benchmark programs are in [runtime-bench/](runtime-bench/README.md), which e
 - **Machine:** omarchy-main, Intel Core i7-14700K with 8 P-cores plus 12 E-cores, 28 logical CPUs, 64 GB RAM, Arch Linux kernel 7.2.15, `powersave` governor with turbo active. Main run 2026-11-24, 07:15 to 07:30.
 - **Load:** the machine was busy. Load average was 20 to 23, a `restic` backup and several agent sessions were running, and 70 GB of swap was in use. Standard deviations reached 20 to 35% on the longer runs. **Treat any difference under 1.3x as a tie.** The minimum is a better estimate than the mean.
 - **Pinning:** single-thread runs were pinned to logical CPUs 0,2,4,...,14, one per P-core. Build runs were not pinned.
-- **Harness:** `harness.py` runs each command once to warm up and checks its output. It then runs all commands round-robin and times each from spawn to exit. Peak RSS, the resident set size or physical memory a process holds at its largest, comes from a small static wrapper, `rssrun.c`, which adds about 0.2 ms.
+- **Harness:** `harness.py` runs each command once to warm up, and on that run only, when the spec gives an expected output, checks it. Timed runs do not check output. It then runs all commands round-robin and times each from spawn to exit. Peak RSS, the resident set size or physical memory a process holds at its largest, comes from a small static wrapper, `rssrun.c`, which adds about 0.2 ms.
 - **Runs:** start-up 40 per command; Fibonacci, word count, parallel and build 10 each.
 - **Versions:** CPython 3.14.8 (GIL on, JIT off), Node v26.12.0, Temurin OpenJDK 25.0.4.1, Go 1.27.3, rustc and cargo 1.99.1, GCC 16.2.1, clang 23.1.3, Zig 0.15.2, Ruby 3.4.10, Lua 5.5.1, LuaJIT 2.1.1792588164, Perl 5.44.0, bash 5.3.20, dash, BusyBox 1.36.1, gawk.
 - **Flags:** `gcc -O2`, `clang -O2`, `rustc -C opt-level=3`, default `go build`, `zig build-exe -O ReleaseFast`, default `javac`, `cargo --release --offline`.
-- **Programs are idiomatic, not tuned.** Each is the plain way to write the task. Faster versions exist in every language and would change the order.
+- **Programs are idiomatic, not tuned.** Each is the plain way to write the task. Faster versions exist in every language and would change the order. The plain ways differ: C and Zig lowercase the buffer in place, while Rust makes a lowercase copy and Java and Node build millions of strings.
+- **Raw data:** the run specs and raw samples were not kept, because they held machine-specific paths, so the uncertainty in these tables cannot be rechecked. The fixed round-robin order and the load can bias the comparison.
 - **Not measured:** .NET (runtime 10.0.13 is installed but no SDK), PyPy, Bun, Deno, PHP, the BEAM, Julia, Haskell, OCaml, Swift, Python's JIT and free-threaded builds, and GraalVM native-image.
 
 Some runtimes were also timed in separate, smaller runs the same day. Those figures appear in an extra column where they differ. They use other methods: means of 20 or 30 runs, best of 3, or five runs timed with the shell's `date`.
@@ -128,7 +129,7 @@ Each program reads a 50,003,978-byte ASCII file, lowercases it, splits on whites
 | gawk, line by line | 1351.0 | 1593.4 | 5.9 | 11.6 |
 | busybox awk | 4084.9 | 4428.0 | 0.7 | 35.1 |
 
-Python, Perl and Ruby sit close to the JIT runtimes here, and YJIT gives Ruby nothing, because the time goes into built-in C code. Java and Node build an array of 6.9 million strings. Java's default heap ceiling, a quarter of RAM or about 16 GB, lets it grow to 909 MB instead of collecting. C and Zig hold only the file and a 2,974-word map, so they stay near 50 MB. Rust uses twice that because it makes a lowercase copy. awk streams lines, so it uses almost no memory but is slowest.
+Zig's lead over clang is 1.41x, just outside the 1.3x tie band, and the longer runs varied by 20 to 35%, so read the native rows as one group. Python, Perl and Ruby sit close to the JIT runtimes here, and YJIT gives Ruby nothing, because the time goes into built-in C code. Java and Node build an array of 6.9 million strings. Java's default heap ceiling, a quarter of RAM or about 16 GB, probably lets it grow to 909 MB instead of collecting; no GC log was taken, so the split between allocation and the ceiling is not measured. C and Zig hold only the file and a 2,974-word map, so they stay near 50 MB. Rust uses twice that because it makes a lowercase copy. awk streams lines, so it uses almost no memory but is slowest.
 
 ### Parallel word count: 8 workers on 8 P-cores
 
@@ -140,7 +141,7 @@ Python, Perl and Ruby sit close to the JIT runtimes here, and YJIT gives Ruby no
 | Node, 8 `worker_threads` over a SharedArrayBuffer | 394.3 | 441.6 | 1011.9 | 2.9x |
 | Java, `parallelStream` over 8 chunks | 569.8 | 619.2 | 965.9 | 1.4x |
 
-None come near 8x. Reading the file, starting workers and merging maps stay serial, and other jobs competed for the P-cores. Python's RSS counts only the parent, because the workers are children of the forkserver. Java gains least because its single-threaded file read and `substring` copies take much of the run.
+None come near 8x. Starting workers and merging maps stay serial, and other jobs competed for the P-cores. Most programs read the file once before splitting it, but Python's workers each read their own byte range, so its reading is not serial. The methods also change: Go's single-threaded program builds one slice of all the words, while its parallel one lowercases each chunk and keeps a map per worker. So each speed-up mixes worker count with a change of method. Python's RSS counts only the parent, because the workers are children of the forkserver, so its 24.2 MB cannot be ranked against a threaded process. Java gains least because its single-threaded file read and `substring` copies take much of the run.
 
 ### Build time for the word-count program
 
@@ -213,7 +214,7 @@ Round 23 ran in early 2025 on 40-gigabit networking. The project was archived on
 | Julia | jewelia | 27,185 | 2 |
 | Zig | httpz | 25,360 | 2 |
 
-Popular full frameworks score far lower on the same test: Fiber 385,513; Spring 243,640; Phoenix 168,507; Gin 110,596; FastAPI 109,167; NestJS 82,444; Express 78,136; Rails 40,161; Django 32,637; Laravel 16,493. On the JSON test the leaders in eight languages land within 13% of each other at 2.8 to 3.1 million requests per second, so the network was the limit. Low scores for Zig, Swift, Julia and Haskell mostly reflect few, less-tuned entries.
+Popular full frameworks score far lower on the same test: Fiber 385,513; Spring 243,640; Phoenix 168,507; Gin 110,596; FastAPI 109,167; NestJS 82,444; Express 78,136; Rails 40,161; Django 32,637; Laravel 16,493. On the JSON test the leaders in eight languages land within 13% of each other at 2.8 to 3.1 million requests per second. That suggests a shared limit, probably the network, but proving it would need link-use data or a run on a faster network. Low scores for Zig, Swift, Julia and Haskell mostly reflect few, less-tuned entries.
 
 ### Cold starts on AWS Lambda
 
@@ -250,11 +251,11 @@ Jangda and others (USENIX ATC 2019) compiled SPEC CPU C and C++ programs to WebA
 | uv | pip in Python → Rust, 2024 | 8 to 10x without cache, 80 to 115x with a warm cache; `uv venv` about 80x | Mostly design: a global cache, links instead of copies, a new resolver. |
 | Ruff | Flake8 and Pylint in Python → Rust | "10 to 100x"; users report 20 s → 0.2 s and 2.5 min → 0.4 s | Mixed: native code plus one shared parse and parallel files. User reports, not controlled tests. |
 | Polars | pandas → Rust engine, PDS-H 2025 | SF-10: 365.71 s → 3.89 s streaming, about 94x; 9.68 s in memory, about 38x | Mostly design: a query optimizer, threads and columnar memory. Run by the Polars team on 96 vCPUs. |
-| Prisma 7 | Rust engine → TypeScript and WebAssembly, 2025 | Up to 3.4x faster queries; one query 1,539 ms → 136 ms; engine 14 MB → 1.6 MB. An independent test found first query 69 ms → 236 ms. | All of it. Leaving Rust removed the cost of passing data between Rust and JavaScript. |
+| Prisma 7 | Rust engine → TypeScript and WebAssembly, 2025 | Up to 3.4x faster queries; one query 1,539 ms → 136 ms; engine 14 MB → 1.6 MB. The vendor's table also has ties and regressions. An independent test found first query 69 ms → 236 ms. | All of it, but the share from the boundary is unknown. Leaving Rust removed the cost of passing data between Rust and JavaScript, and the same change replaced the query compiler and the driver path, so the benchmark measures them together. |
 
 ## Performance tiers
 
-Tiers summarize the evidence above. CPU: **top** is within 1.5x of the fastest, **high** 1.5 to 4x, **middle** 4 to 13x, **low** 40x or more. Memory and start-up figures are from this machine ("here") or Lambda at 512 MB. Compile speed: **fast** means under 0.1 s per edit, **medium** 0.2 to 0.6 s, **slow** seconds.
+Tiers summarize the evidence above. The 1.3x tie band and the tier cut-offs come from one loaded machine and one set of programs, so they are working thresholds, not general ones. CPU: **top** is within 1.5x of the fastest, **high** 1.5 to 4x, **middle** 4 to 13x, **low** 40x or more. Memory and start-up figures are from this machine ("here") or Lambda at 512 MB. Compile speed: **fast** means under 0.1 s per edit, **medium** 0.2 to 0.6 s, **slow** seconds.
 
 | Language or runtime | CPU throughput | Memory | Start-up | Compile speed |
 |---|---|---|---|---|
@@ -292,7 +293,7 @@ BG means the Benchmarks Game summary ratio.
 3. **Compare against typical code, not the leader.** Benchmarks Game leaders use AVX intrinsics. TechEmpower leaders skip framework layers. Plain Python counted words only 5x slower than native code here.
 4. **Keep throughput, start-up and memory apart.** Java is fast on CPU and slow to start. Python on Lambda is the reverse.
 5. **Read an energy ranking as a time ranking** unless it controls core count and run time.
-6. **Look for a shared ceiling.** When many languages tie, as on TechEmpower JSON at about 3 million requests per second, the test measured the network.
+6. **Look for a shared ceiling.** When many languages tie, as on TechEmpower JSON at about 3 million requests per second, the test probably measured a shared limit such as the network rather than the languages.
 7. **Note the hardware, the load and the date.** The Benchmarks Game uses a 2012-era 4-core desktop. TechEmpower stopped in 2025. The local run here shared a machine at load 20, so gaps under 1.3x are ties.
 8. **Measure your own workload.** Profile whether time goes to I/O, the database or the CPU before choosing a language for speed.
 
@@ -304,7 +305,8 @@ BG means the Benchmarks Game summary ratio.
 - Tier cells marked "(unverified)" come from general knowledge, not a fetched source. This includes C++, Haskell and native-image compile speed and all PyPy figures.
 - Dropbox, Figma and Bun rewrite claims were not fetched and are left out.
 - Polars' benchmark is run by the Polars team; Ruff's figures are user reports.
-- Local figures come from one loaded machine, one run each, and idiomatic programs.
+- Local figures come from one loaded machine, one run each, and idiomatic programs. The run specs and raw samples were not kept, so the tables cannot be audited exactly.
+- That the network capped TechEmpower's JSON test; the clustering suggests it but no link-use data was seen.
 
 ## Sources
 

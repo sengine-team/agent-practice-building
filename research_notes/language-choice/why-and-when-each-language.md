@@ -7,11 +7,11 @@ Pick the language whose libraries do the component's main work, then check start
 - **Rust** is the default for new CLIs, terminal UIs, daemons, parsers, image code and the game engine: anything that must start instantly, run in parallel or ship as one binary.
 - **Python** is for components whose main work sits in a Python-first library: OCR, PDF and document processing, PyTorch, data wrangling. It suits batch pipeline steps and personal tools installed with `uv tool install`.
 - **TypeScript** is for components with a UI: web, the front end of an Electron or Tauri app, or a React-style terminal UI. It is also fine for small I/O glue next to the existing TypeScript front ends.
-- **Go** is for network daemons, services and Bubble Tea terminal UIs with no C dependencies. It adds a third toolchain beside Rust and Python, so pick it only when its libraries decide.
+- **Go** is for network daemons, services and Bubble Tea terminal UIs with no C dependencies. It is a normal choice for a standalone network daemon that shares no types with the Rust engine. It adds a third toolchain beside Rust and Python and has no gate yet, so build the gate before the first Go component.
 - **C++** is only for code that runs inside a C++ host, such as Quickshell or Qt/QML, or that needs a C++-only API.
 - **C** is only for patching existing C code or writing a tiny C ABI shim.
 - **Zig** the language is not for owner projects now. Its `zig cc` toolchain is still a good cross-compiler for C and C++.
-- **Bash** is for glue under about 100 lines with no data model. **POSIX sh** is only for targets without Bash: busybox, an initramfs or `/bin/sh` hooks.
+- **Bash** is for short glue with no data model, state or retries. **POSIX sh** is only for targets without Bash: busybox, an initramfs or `/bin/sh` hooks.
 - **C#** is for Linux desktop apps that need many standard controls, through GTK4 with Gir.Core or through Avalonia. It is also a strong pick for a typed HTTP or gRPC service that wants auth, OpenAPI and container publishing in one framework.
 - **Java** is narrow but real. Pick it when a JVM-only library does the main work, such as PDFBox, Tika, Lucene or Kafka, or for a long-lived typed service. Do not pick it for CLIs, terminal UIs, OCR, ML or Hyprland desktop apps.
 - **Kotlin** is for Android apps, for UI or a Kotlin-only data model shared with one through Kotlin Multiplatform, and for JVM services with Ktor or Spring. It is not limited to Android.
@@ -25,19 +25,19 @@ Start-up times marked "here" were measured on omarchy-main on 2026-11-24. The re
 
 | Language | Pick it for | Avoid it for | Start-up | Distribution | Main cost |
 |---|---|---|---|---|---|
-| Rust | CLIs, TUIs, daemons, parsers, image code, game engine | ML training, non-Latin OCR, native-widget GUIs, throwaway scripts | About 1–4 ms for a small binary, published | One binary; fully static with a `musl` target | Slow incremental builds; churn in 0.x crates |
-| Python | OCR, PDF, ML, data, batch pipeline steps | Hot loops, per-keystroke tools, single-binary shipping | 7 ms with `-I -S`, 14–19 ms with site-packages, here; heavy imports add tens to hundreds of ms | `uv tool install`; no good single static binary | Slow pure-Python loops; packaging; runtime errors without a gate |
+| Rust | CLIs, TUIs, daemons, parsers, image code, game engine | ML training, non-Latin OCR, native-widget GUIs, throwaway scripts | 0.5 ms minimum, 0.9 ms mean here; 1–4 ms published | One binary, linked to glibc by default; fully static with a `musl` target, if its native dependencies allow | Slow incremental builds; churn in 0.x crates |
+| Python | OCR, PDF, ML, data, batch pipeline steps | Hot loops, per-keystroke tools, single-binary shipping | 6.6 ms minimum and about 7–9 ms mean with site-packages, about 5–7 ms with `-I -S`, here; heavy imports add tens to hundreds of ms | `uv tool install`; no good single static binary | Slow pure-Python loops; packaging; runtime errors without a gate |
 | TypeScript | Web and desktop UIs, Ink TUIs, I/O glue | OCR, ML, CPU-bound batch work, tools left alone for years | Bun binary 7 ms, Deno 20 ms, Node SEA 24 ms, on macOS | Bun binary 81 MB, Deno 105 MB, Node SEA 150 MB on Linux x64 | Unsound types; npm worm attacks; framework churn |
-| Go | Daemons, network services, Bubble Tea TUIs | ML, OCR, GUIs, game loops | About 1.1 ms here | 2.35 MB static binary; trivial cross-compiling without cgo | A third toolchain; no sum types; cgo removes the static-binary advantage |
+| Go | Daemons, network services, Bubble Tea TUIs | ML, OCR, GUIs, game loops | 0.9 ms minimum, 1.3 ms mean here | 2.35 MB static binary; trivial cross-compiling without cgo | A third toolchain; no sum types; cgo makes a static binary and cross-compiling harder |
 | C++ | Quickshell, Qt/QML, C++-only APIs | New stand-alone tools, untrusted-input parsers | Native; loader plus static initializers, not measured | Build per distro and ABI; Qt updates force rebuilds | Memory safety is opt-in; agents make about twice as many runtime memory errors |
 | C | Patching C projects, ABI shims | Anything new and larger than a shim | Native | Same as C++ | Manual strings and buffers; no owner gate |
 | Zig | `zig cc` as a cross-compiler only | Agent-written code, long-lived code | Native | One-binary toolchain | Pre-1.0 breaking releases; project bans LLM contributions |
-| Bash / POSIX sh | Glue, hooks, wrappers under about 100 lines | JSON, untrusted file names, retries, anything that grows | bash 1.2 ms, dash 0.78 ms, busybox sh 0.45 ms here | Nothing to install | Quoting, unreliable `set -e`, no data structures |
+| Bash / POSIX sh | Short glue, hooks and wrappers that run commands in order | JSON, untrusted file names, retries, anything that grows | bash 1.2 ms, dash 0.78 ms, busybox sh 0.45 ms here | Nothing to install | Quoting, unreliable `set -e`, no data structures |
 | C# | Linux desktop apps with many standard controls; typed HTTP and gRPC services | CLIs that Rust or Python already cover; OCR, ML, PDF generation | About 7 ms for a Native AOT hello world, published | AOT console about 1.06 MB; Avalonia AOT app 15–44 MB; AOT service container 11.60 MB compressed | Avalonia's native Wayland is experimental; AOT needs care; a major release every November |
-| Java | JVM-only libraries such as PDFBox, Tika, Lucene, Kafka; long-lived typed services | CLIs, TUIs, OCR, ML, Hyprland desktop apps, pixel loops | Hello world 15 ms with default CDS, 13–14 ms with an AOT cache, 29 ms with CDS off, here | Fat JAR plus a JDK; jlink runtime 56 MB for `java.base`; or a Native Image binary | JVM memory; heavy builds; framework magic; mainline JDK toolkits run through XWayland; java-gi, still a release candidate, is the native Wayland route |
+| Java | JVM-only libraries such as PDFBox, Tika, Lucene, Kafka; long-lived typed services | CLIs, TUIs, OCR, ML, Hyprland desktop apps, pixel loops | 11.6 ms minimum, 17.4 ms mean with default CDS, here; 13–14 ms with an AOT cache and 29 ms with CDS off in earlier spot checks | Fat JAR plus a JDK; jlink runtime 56 MB for `java.base`; or a Native Image binary | JVM memory; heavy builds; framework magic; mainline JDK toolkits run through XWayland; java-gi, still a release candidate, is the native Wayland route |
 | Kotlin | Code shared with Android; JVM services with Ktor or Spring | Often-run CLIs, OCR, ML, Linux-only UIs | About 0.5–2 s for a JVM tool, one issue's estimate (unverified) | JVM bundle about 120–180 MB, one issue's estimate (unverified); Kotlin/Native binaries much smaller | Gradle; JVM size; Compose Desktop runs under XWayland |
 
-The start-up figures in this table come from earlier spot checks, run as single loops under different load. The round-robin runs in [performance-evidence.md](performance-evidence.md) supersede them, and the gap is unexplained beyond load and caching.
+The Rust, Python, Go and Java start-up cells quote the round-robin runs in [performance-evidence.md](performance-evidence.md). The other cells marked "here" come from earlier spot checks, run as single loops under different load; the round-robin runs supersede them, and the gap is unexplained beyond load and caching. Native binaries all start in under about 1 ms, so do not choose among them on start-up.
 
 ## Rust
 
@@ -46,9 +46,9 @@ Rust is the default for new compiled components here. Current stable is Rust 1.1
 **Good at**
 
 - **Speed near C.** In the Pereira et al. study, Rust used 1.03x the energy and 1.04x the time of C. C++ took 1.56x the time and Java 1.89x; the time figures come from a 2024 critique's reproduction. The critique says the study ranks languages, not programs, and oversimplifies.
-- **Memory and thread safety in safe code.** Android reports about 1 potential memory-safety vulnerability per 5 million lines of Rust, against about 1,000 per million lines of C/C++. Its medium and large Rust changes are rolled back about 4x less often, spend 25% less time in review and need about 20% fewer revisions. The one near-miss was in `unsafe` Rust: CVE-2025-48530 in CrabbyAVIF.
+- **Memory and thread safety in safe code.** Android reports about 1 potential memory-safety vulnerability per 5 million lines of Rust, against about 1,000 per million lines of C/C++. Google calls this a 1000x reduction, though those two figures divide to about 5,000x. Its medium and large Rust changes are rolled back about 4x less often, spend 25% less time in review and need about 20% fewer revisions. The one near-miss was in `unsafe` Rust: CVE-2025-48530 in CrabbyAVIF.
 - **Real parallelism.** `rayon` 1.12.0 makes data-parallel loops safe, and the compiler rejects data races. That suits per-page OCR and image batches, though no measured speedup for these workloads was found (unverified).
-- **One binary to ship.** A `*-musl` target gives a fully static Linux binary. `cargo-zigbuild` cross-compiles and can pin the minimum glibc, for example `--target x86_64-unknown-linux-gnu.2.17`, but cannot make a static glibc build. `cargo-dist` 0.34.0, released 2026-11-02, builds release archives and installers.
+- **One binary to ship.** A `*-musl` target gives a fully static Linux binary. `cargo-zigbuild` cross-compiles and can pin the minimum glibc, for example `--target x86_64-unknown-linux-gnu.2.17`, but cannot make a static glibc build. A default Rust build links glibc and libgcc_s dynamically, and C libraries it links decide whether the binary travels alone. `cargo-dist` 0.34.0, released 2026-11-02, builds release archives and installers.
 - **Stable language.** Editions let old crates compile next to new ones; edition 2024 has been stable since 1.85.0 on 2025-02-20. Cargo's MSRV-aware resolver has been stable since 1.84.0, but projects must opt in.
 - **Developers like it.** It was Stack Overflow's most admired language again in 2026, at 67.4% of 14,099 respondents, down from 72% in 2025. Use rose from 14.8% to 18%.
 
@@ -64,9 +64,9 @@ Rust is the default for new compiled components here. Current stable is Rust 1.1
 
 **Libraries that decide it.** Strong: clap 4.6.9 for CLIs, ratatui 0.30.2 for terminal UIs, winnow and nom for parsing, axum 0.8.9 on tokio for servers, image and fast_image_resize for pixels, polars for dataframes, wgpu and bevy for games.
 
-Weak areas are three. In OCR, ocrs 0.14.0 is an "early preview" for Latin script only, and the Tesseract bindings are stale (leptess 0.14.0 dates from 2023-02-21). In ML training, burn exists but the models and tools are in Python. For native desktop GUIs, areweguiyet.com still warns that a mature, fully Rust GUI will likely disappoint.
+Weak areas are three. In OCR, ocrs 0.14.0 is an "early preview" for Latin script only; `oar-ocr` runs PaddleOCR models, including an Eastern Slavic one, and has a Rust interface for PaddleOCR-VL, but no Rust pipeline has been tested on hard pages. The Tesseract bindings are stale (leptess 0.14.0 dates from 2023-02-21). In ML training, burn exists but the models and tools are in Python. For native desktop GUIs, areweguiyet.com still warns that a mature, fully Rust GUI will likely disappoint.
 
-Watch licences: the `mupdf` crate is AGPL-3.0, and slint is GPL-3.0 or Slint's own licences.
+Watch licences: the `mupdf` crate is AGPL-3.0. Slint is GPL-3.0, royalty-free with attribution for desktop, mobile and web apps, or commercial; the royalty-free license does not cover embedded use.
 
 **Agents.** Claw-SWE-Bench found Rust the best language for 7 of 11 current models; GPT 5.5 scored 93.0 on Rust against 78.0 on Python. Agents still invent crates: 22.23% of crate recommendations named crates that do not exist, so check every `Cargo.toml` change against crates.io.
 
@@ -103,10 +103,10 @@ Python wins whenever the component's main work happens inside a Python-first lib
 **Costs**
 
 - **Slow single-thread code.** Pure-Python loops are often said to be 10–100x slower than Rust (unverified). The JIT does not change that. In 3.14 it made code about 7% slower over 12 benchmarks in one blog test. In 3.15 it gains about 7–8% geometric mean on x86-64 Linux but stays experimental and off by default, behind `PYTHON_JIT=1`. Independent results range from about 3% to about 20%. One blog citing LWN says the JIT may leave CPython main after 3.15 (unverified).
-- **Limited CPU parallelism in one process.** The default build runs one thread of bytecode at a time. The free-threaded 3.14t build is officially supported but optional under PEP 779, Final on 2025-06-16. PEP 779 allows at most 15% single-thread slowdown and targets 20% extra memory; it measured about 10% slowdown and 15–20% more memory. Blogs report about 4x on 4 threads for CPU-bound work.
+- **Limited CPU parallelism in one process.** The default build runs one thread of bytecode at a time. The free-threaded 3.14t build is officially supported but optional under PEP 779, Final on 2025-06-16. PEP 779 allows at most 15% single-thread slowdown and targets 20% extra memory; it measured about 10% slowdown and 15–20% more memory. The newer Python 3.14 free-threading guide puts the single-thread cost at about 1% on macOS ARM64 to 8% on x86-64 Linux on pyperformance, depending on workload and hardware, and a C extension that does not declare support turns the GIL back on. Blogs report about 4x on 4 threads for CPU-bound work.
 - **Thin free-threaded wheel coverage.** An audit of the top 500 PyPI packages on 2026-10-20 found 108 with compiled wheels; 73 of those install on 3.14t, and only 14 declare a thread-safety level. numpy has supported free-threading since 2.1 and torch since 2.6. Treat it as usable for a contained component you test yourself.
 - **Concurrency trade-offs.** asyncio suits I/O fan-out but makes every caller async (opinion). multiprocessing gives real CPU parallelism but pays pickling and memory costs. Most pipelines here are batch, so a process pool or one GPU worker is usually enough.
-- **Start-up.** Measured here: `python3 -c pass` took 14–19 ms with site-packages loaded, and `python3 -I -S`, which skips them, took 7–9 ms. A recheck on 2026-11-24, as a mean of 30 runs of Python 3.14.8, gave 14.2 ms and 7.0 ms, and 51.6 ms for `python3 -c "import asyncio"`. These were single loops under different load; the round-robin runs in [performance-evidence.md](performance-evidence.md), 5.0–6.6 ms minimum, supersede them, and the gap is unexplained beyond load and caching. Importing argparse, json and pathlib took 16 ms, `import rich.console` 35 ms and `import asyncio` 40 ms. Heavy imports are the real cost: one data CLI fell from 850 ms to 120 ms by not importing pandas and numpy up front. Python 3.15 adds the `lazy import` keyword under PEP 810, which claims 50–70% start-up cuts.
+- **Start-up.** Measured here: `python3 -c pass` took 14–19 ms with site-packages loaded, and `python3 -I -S`, which skips them, took 7–9 ms. A recheck on 2026-11-24, as a mean of 30 runs of Python 3.14.8, gave 14.2 ms and 7.0 ms, and 51.6 ms for `python3 -c "import asyncio"`. These were single loops under different load; the round-robin runs in [performance-evidence.md](performance-evidence.md) supersede them: 6.6 ms minimum and 9.2 ms mean with site-packages, 5.0 ms minimum and 7.4 ms mean with `-I -S`, and 8.7 ms in a separate mean of 30. The 14 ms figure is retired, and the gap is unexplained beyond load and caching. Importing argparse, json and pathlib took 16 ms, `import rich.console` 35 ms and `import asyncio` 40 ms. Heavy imports are the real cost: one data CLI fell from 850 ms to 120 ms by not importing pandas and numpy up front. Python 3.15 adds the `lazy import` keyword under PEP 810, which claims 50–70% start-up cuts.
 - **No good single binary.** `uv tool install` is the clean path on the owner's machines. PyInstaller 6.22.3, released 2026-09-12 under GPLv2+ with a bootloader exception, starts a onedir hello world in about 0.03 s and pandas in 0.21 s. Its onefile mode unpacks to a temp directory on every launch; one benchmark measured 32–36 s per launch for onefile pandas builds from both PyInstaller and Nuitka. Nuitka moved to AGPLv3 in release 2.8 on 2025-11-15, "granting an exception for created binaries". PyOxidizer is stale, last released 0.24.0 on 2022-12-30. shiv 1.0.8 and pex 2.107.1 still need Python on the target.
 - **Arch breakage.** Each minor Python bump breaks AUR and system-pip installs until they are rebuilt. uv-managed Python avoids this with python-build-standalone builds for 3.11–3.16, but those have portability quirks, and their static OpenSSL waits on Astral's rebuilds.
 - **Runtime errors without a gate.** Khan et al. studied 400 bugs in 210 Python projects and found mypy could have prevented 15% of corrective defects, or 11% of all defects. Tests must catch the rest.
@@ -115,7 +115,7 @@ Python wins whenever the component's main work happens inside a Python-first lib
 
 **Libraries that decide it.** torch 2.15.0, transformers 5.24.0, docling 2.152.0, surya-ocr 0.24.0, paddleocr 3.7.0, ocrmypdf 17.14.2, opencv-python 5.1.0.95, polars 2.1.0 and duckdb 2.0.1. Watch licences: PyMuPDF is AGPL-3.0 or commercial, and PyQt6 is GPL-3.0-only where PySide6 is LGPL-3.0.
 
-**Agents.** In April 2025, Python had the highest resolve rate of the 8 languages on Multi-SWE-bench: 52.2% for Claude 3.7 Sonnet at best, against at most 23.4% for any other language, across agent setups. That lead has closed for 2026 models: on Claw-SWE-Bench, GPT 5.5 scored 78.0 on Python against 93.0 on Rust, and Claude Opus 4.7 82.0 against 88.4. See [agent-difficulty.md](agent-difficulty.md). Code that runs is not always right, so keep the strict ruff, basedpyright and pytest gate.
+**Agents.** In April 2025, Python had the highest resolve rate of the 8 languages on Multi-SWE-bench: 52.2% for Claude 3.7 Sonnet at best, against at most 23.4% for any other language, across agent setups. That lead has closed for 2026 models: on Claw-SWE-Bench, GPT 5.5 scored 78.0 on Python against 93.0 on Rust, and Claude Opus 4.7 82.0 against 88.4. Claw-SWE is one harness, OpenClaw, on 42–50 tasks per language, and its Python tasks differ from Multi-SWE-bench's, so the two do not measure the same closing. See [agent-difficulty.md](agent-difficulty.md). Code that runs is not always right, so keep the strict ruff, basedpyright and pytest gate.
 
 **Choose it when**
 
@@ -123,7 +123,7 @@ Python wins whenever the component's main work happens inside a Python-first lib
 - It is a batch pipeline step where start-up and single-thread speed do not matter because the GPU or C code does the work.
 - It is a personal CLI installed with `uv tool install`, with light imports or `lazy import` on 3.15.
 - It is an internal web or API service with FastAPI or Django, or a Textual terminal UI over a Python core, if slow maintenance is acceptable.
-- It replaces a shell script that has grown past about 100 lines; use `uv run --script` with inline dependencies.
+- It replaces a shell script that has started parsing data, keeping state or retrying; use `uv run --script` with inline dependencies.
 
 **Avoid it when**
 
@@ -155,7 +155,7 @@ Opinion: on this machine use Bun for compiled CLIs and Node LTS for servers and 
 
 **Costs**
 
-- **The type system is unsound by design**, as the handbook says, for example through parameter bivariance. Add `any`, `as` casts and untyped JSON at boundaries. `noUncheckedIndexedAccess` sits outside `strict` (unverified for TypeScript 7). Validate data at every boundary with a schema such as Zod.
+- **The type system is unsound by design**, as the handbook says, for example through parameter bivariance. `any`, `as` casts and untyped JSON at boundaries add more holes. Accept outside data as `unknown`, validate it with a schema such as Zod, and pass typed values inward. `noUncheckedIndexedAccess` sits outside `strict` (unverified for TypeScript 7).
 - **No real CPU parallelism by default.** One event loop per process; CPU work needs `worker_threads` or child processes with message passing (not rechecked). That is a poor fit for image or OCR pipelines.
 - **The worst supply-chain record of any mainstream ecosystem in 2026.** The TanStack worm on 2026-05-11 compromised 42 `@tanstack/*` packages, then over 200 across npm and PyPI, and shipped with valid signed provenance through a hijacked release workflow. The node-gyp/Miasma waves in June 2026 hit 57 packages. ChainDrop on 2026-08-04 hit at least 444 packages and 1,381–2,212 versions in under four hours, starting from the keyv maintainer's account, with a second stage that runs under Bun.
 - **Partial defences.** npm 12, released 2026-07-08, turns dependency install scripts off by default and adds an `approve-scripts` allowlist. `min-release-age`, added in npm 11.10.0, is off by default. Payloads that run at import time get past the script block. pnpm has blocked scripts by default since v10, and Bun has a release-age gate.
@@ -191,7 +191,7 @@ Go is a strong language for daemons, network services and terminal UIs, but here
 
 **Good at**
 
-- **Small static binaries that start fast.** Here a go1.27.3 hello world built to a 2.35 MB static ELF. Twenty runs took 22 ms in total, about 1.1 ms each. A cold build that also compiled the needed standard library took 1.5 s.
+- **Small static binaries that start fast.** Here a go1.27.3 hello world built to a 2.35 MB static ELF. Twenty runs took 22 ms in total, about 1.1 ms each; the later round-robin runs gave 0.9 ms minimum and 1.3 ms mean. A cold build that also compiled the needed standard library took 1.5 s.
 - **Easy cross-compiling.** Without cgo, set `GOOS` and `GOARCH` and build.
 - **Built-in concurrency.** Goroutines and channels make daemons, watchers and worker pools simple. The `-race` detector and, since 1.27, a generally available `goroutineleak` profile help find concurrency bugs.
 - **Fast compiles and one standard toolchain.** `gofmt`, `go vet`, `go test`, native fuzzing, `govulncheck` and, since 1.26, `go fix` modernizers ship with the language. Google's Go team calls its compile speed "orders of magnitude faster than Java, C#, or Rust", which is marketing, not a benchmark.
@@ -204,7 +204,7 @@ Go is a strong language for daemons, network services and terminal UIs, but here
 - **A third language for the owner.** Each Go component adds a toolchain, idioms and a dependency ecosystem to review beside Rust and Python. For a solo developer this is the largest cost (opinion).
 - **A weaker type system than Rust's.** Go has no sum types and no exhaustive match. Nil pointers and nil maps panic at run time, and the compiler does not force error checks (not rechecked).
 - **Data races compile.** The memory model says races on interfaces, maps, slices and strings "can in turn lead to arbitrary memory corruption". The race detector finds only races that happen during a test run.
-- **cgo removes most of the distribution story.** cgo is off by default when cross-compiling and needs a C cross-compiler. A cgo binary links to system C libraries, so it is no longer one portable file. Any Go component that needs OpenCV, Tesseract, MuPDF or a GPU library pays this.
+- **cgo removes most of the distribution story.** cgo is off by default when cross-compiling and needs a C cross-compiler. A cgo binary usually links to system C libraries, so it is no longer one portable file. Static cgo linking is possible, and Go's own tests exercise it, but it needs static C libraries and care. Any Go component that needs OpenCV, Tesseract, MuPDF or a GPU library pays this.
 - **GC pauses** are fine for tools and services but wrong for a frame-timed game loop (opinion).
 - **Weak GUI and ML.** Fyne v2.8.2 uses cgo and OpenGL; Wails v3.1.0 is a webview needing WebKitGTK 6; Gio has a small widget set. There is no PyTorch, no Hugging Face stack and no mature tensor library.
 
@@ -233,7 +233,7 @@ Pick C++ only when the code must live inside a C++ host or needs an API that exi
 
 **Good at**
 
-- **Host frameworks.** Qt 6 and QML are C++, and Quickshell is a C++/Qt/QML shell, so patches to it are C++. Qt 6.12 LTS was released 2026-09-30 with a 5-year LTS promise; Qt 6.8 LTS runs until 8 Oct 2029, and Qt 6.11.3 shipped 2026-10-26.
+- **Host frameworks.** Qt 6 and QML are C++, and Quickshell is a C++/Qt/QML shell, so patches to it are C++. Qt 6.12 LTS was released 2026-09-30 with a 5-year LTS promise, and 6.12.1 shipped 2026-11-23; immediate access to extended LTS patches is for commercial customers; Qt 6.8 LTS runs until 8 Oct 2029, and Qt 6.11.3 shipped 2026-10-26.
 - **Direct library access.** OpenCV, Tesseract, ONNX Runtime, llama.cpp and most game engines are C++ or C, so no binding layer or binding lag is involved.
 - **Native performance.** No runtime and no GC. In practice C++, Rust and Zig run at about the same speed (opinion).
 - **Mature tooling for the owner's gate.** clang-format, clang-tidy, ctest, ASan, UBSan, TSan and hardened standard library modes are free and mature.
@@ -242,7 +242,7 @@ Pick C++ only when the code must live inside a C++ host or needs an API that exi
 **Costs**
 
 - **Memory safety is opt-in and partial.** C++26 adds a hardened standard library (P3471) and contracts (P2900). Safety profiles were left out, and SG23 continues them with C++29 as the target.
-- **C++26 is not final.** The ISO DIS ballot concluded on 22 Oct 2026, per WG21 paper P4433R0, with 60% approval: 12 of 20 P-members approved and 9 of 22 voted no, mostly over contracts. It needed 66.67%. Technical fixes were finished on 21 Nov 2026, and a new ballot is pending.
+- **C++26 is not final.** The ISO DIS ballot concluded on 22 Oct 2026 and failed. WG21 paper P4433R0, dated 23 Oct, was written before its authors knew the result and gives no percentage. Later secondary accounts give 12 of 20 P-members in favour, 60% against the two-thirds needed, and 9 of 22 votes negative, about 41% against a 25% cap, mostly over contracts. ISO does not publish the breakdown, so the tally is medium confidence. Technical fixes were finished on 21 Nov 2026, and a new ballot is pending.
 - **Hardening is available today.** In libc++, set `_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST`, which is off by default. In libstdc++, use `-D_GLIBCXX_ASSERTIONS`, or `-fhardened` on GCC 14+, which also sets `_FORTIFY_SOURCE=3`, PIE and RELRO. Google reports about 0.3% overhead and more than 1000 bugs found. Sanitizers still catch only paths that tests run.
 - **Government direction.** CISA and FBI guidance calls it dangerous for an existing memory-unsafe product to lack a published memory-safety roadmap by 1 Jan 2026. It is non-binding, targets critical-infrastructure vendors and exempts products whose support ends before 2030. For a solo desktop developer it signals direction, not a requirement (opinion).
 - **No single package manager.** CMake is the de facto build system; 4.2.0 shipped 2025-11-20, and Wikipedia lists 4.5.0 on 2026-11-12 (unverified). vcpkg's latest tag is 2026.10.16, and Conan is at 2.26 or later. On Arch, pacman packages plus CMake `find_package` usually work best for desktop code (opinion).
@@ -294,7 +294,7 @@ Do not write owner components in Zig now, but do use its toolchain. The current 
 
 - **A breaking release every time.** 0.15 in 2025 replaced all std.io readers and writers, forcing a rewrite of code that touched them. 0.16 in April 2026 added the `std.Io` interface with async I/O, removed `@Type` and moved package storage into `zig-pkg/`. 0.17, on 2 Oct 2026, split the build runner so 0.16 `build.zig` files fail to compile, removed `@cImport` in favour of an external translate-c package, and changed `@bitCast` semantics, some of it silently. ZLS, the language server, did not work with 0.17.0 at release. No 1.0 date is set.
 - **No upstream help for agent users.** Zig's code of conduct bans LLM-made code, prose, editing, bug finding and even discussion of LLM use across its Codeberg organization, #zig on Libera and its Zulip.
-- **Its best-known program left.** Bun ported 535,496 lines of Zig to Rust, growing to over 1 million lines, using a pre-release Claude model running about 50 workflows plus Claude Code Security for review. The port shipped as Bun 1.4.0 on 2026-08-20 and fixed 128 long-standing bugs, including memory leaks. Andrew Kelley disputes that Zig was the cause.
+- **Its best-known program left.** Bun ported 535,496 lines of Zig to about 780,000 lines of Rust, using a pre-release Claude model running about 50 workflows plus Claude Code Security for review. The port merged in 11 days, 3 to 14 May 2026; its landed diff was +1,009,272 lines because it counted rewrites along the way. It shipped as Bun 1.4.0 on 2026-08-20 and fixed 128 long-standing bugs, including memory leaks. Andrew Kelley disputes that Zig was the cause.
 - **Not memory-safe.** Use-after-free is not prevented; ReleaseSafe adds bounds and overflow checks (unverified detail). The ecosystem is small, so you wrap C libraries anyway.
 
 **Agents.** Three breaking releases in 14 months mean models trained before mid-2026 write the wrong I/O API, the wrong `build.zig` shape and `@cImport`, which no longer compile. No measured study was found.
@@ -304,7 +304,7 @@ Do not write owner components in Zig now, but do use its toolchain. The current 
 
 ## Bash and POSIX sh
 
-Shell is right when the job is mostly running other programs in order and passing files, exit codes and short strings between them. Its costs grow with length: Google's style guide says to rewrite any script over 100 lines, or with non-trivial control flow, "now".
+Shell is right when the job is mostly running other programs in order and passing files, exit codes and short strings between them. Its costs grow with length: Google's style guide says to rewrite any script over 100 lines, or with non-trivial control flow, "now". No measured basis for the 100-line figure was found, so treat it as a prompt to look again. The real tests are structured data, state, retries, heavy branching and deleting files; a 30-line stateful script can already warrant Python.
 
 **Good at**
 
@@ -328,7 +328,7 @@ Shell is right when the job is mostly running other programs in order and passin
 **Choose it when**
 
 - The task is mostly running commands in sequence: wrappers, hooks, systemd `ExecStart`, pkexec shims or launcher binds.
-- It will stay under about 100 lines with linear control flow.
+- It stays short, with linear control flow and no state.
 - Start-up matters: per-keystroke, per-tool-call or polling scripts.
 - It must run where nothing else exists. Use POSIX sh and test it in dash and busybox.
 
@@ -337,7 +337,7 @@ Shell is right when the job is mostly running other programs in order and passin
 - Input or output is JSON, CSV, nested config or anything with a schema.
 - You need retries, timeouts with clean-up, concurrency limits or structured logging.
 - File names may contain spaces or newlines and the script deletes or moves things.
-- It passes 100 lines, gains nested conditionals, or starts emulating data structures.
+- It parses structured data, keeps state, retries, gains nested conditionals or starts emulating data structures, or grows past about 100 lines.
 - You add `|| true` and `set +e` islands, or the second quoting bug appears.
 
 Rewrite into Python with `uv run --script` and inline dependencies by default; it costs about 20–30 ms of start-up. Use Go or Rust for a long-lived tool or daemon that needs a static binary. Google links a "Deshell Playbook" for the migration.
@@ -372,7 +372,7 @@ C# earns a place for two jobs. The first is Linux desktop apps with many standar
 - **Choose it when** a Linux desktop app needs many standard controls. Prefer GTK4 through Gir.Core when Wayland must be native today, and Avalonia when cross-platform matters and XWayland is acceptable.
 - **Choose it when** a typed service needs auth, OpenAPI, gRPC or SignalR in one framework. Here it beats TypeScript on throughput and types, and beats Rust on time to build.
 - **Choose it when** the component extends .NET code already in use, such as Pinta plugins or a Godot desktop game.
-- **Avoid it when** the component is a CLI or pipeline tool that Rust or Python already covers. A Native AOT CLI starts close to Rust, about 7 ms against 1–4 ms, but `dotnet run app.cs` scripts take about 130 ms cached and `dnx` about 500 ms.
+- **Avoid it when** the component is a CLI or pipeline tool that Rust or Python already covers. A Native AOT CLI starts in about 7 ms published, against under 1 ms for Rust here, but `dotnet run app.cs` scripts take about 130 ms cached and `dnx` about 500 ms.
 - **Avoid it when** OCR, ML or PDF generation is the core work, or a game must run in the browser, since Godot C# has no web export.
 
 ## Java
@@ -435,21 +435,21 @@ Each language below either wins one narrow job or is ruled out for this owner. D
 - **Lua: wherever a host program embeds it.** That covers Hyprland config since 0.55 moved it to Lua, Yazi plugins, Neovim, Pandoc filters and `mlua` hooks in Rust. Lua 5.5 was released 2025-12-22 and 5.5.1 is current; lua, luajit and luarocks are already installed. The `mlua` crate, 0.12 under MIT, embeds Lua 5.5, LuaJIT or Luau in Rust with async support. It is not a language for standalone tools. See [other-languages.md](other-languages.md).
 - **SQL with DuckDB: corpus statistics.** DuckDB 2.0.1 runs from Python with no extra runtime, and SQL files plus a thin Python wrapper are shorter and easier for agents to check than the same work in pandas. See [other-languages.md](other-languages.md).
 - **R: statistics Python lacks.** Use it for models such as lme4 mixed models or brms Bayesian models, and for ggplot2 figures, as an analysis script that reads files the Python pipeline wrote. See [other-languages.md](other-languages.md).
-- **Elixir: an always-on local dashboard.** Phoenix LiveView with Oban fits a long-lived dashboard or job runner where the server holds state and the browser needs no JavaScript app. Elixir tops AutoCodeBench: Opus 4 scored 80.3 in reasoning mode and 82.3 without it, o4-mini 82.3, and 97.5% of tasks were solved by at least one model. Those problems were machine-translated and never hand-checked, and "Elixir is best for LLMs" comes from Elixir blogs, not the paper. See [other-languages.md](other-languages.md).
-- **Babashka: fast glue past Bash's limit.** It runs Clojure as a native binary that starts in about 17–20 ms, with JSON, files and processes built in. Use it for a data-heavy glue script that has outgrown about 100 lines of Bash when Python's imports would start too slowly. It is only in the AUR. See [jvm-and-dotnet-languages.md](jvm-and-dotnet-languages.md).
+- **Elixir: a watch item for an always-on local dashboard.** Phoenix LiveView with Oban could fit a long-lived dashboard or job runner where the server holds state and the browser needs no JavaScript app. Do not pick it until there is a local gate, a measured reason and a packaging path that has been tried; the BEAM was not measured here. Elixir tops AutoCodeBench: Opus 4 scored 80.3 in reasoning mode and 82.3 without it, o4-mini 82.3, and 97.5% of tasks were solved by at least one model. Those problems were machine-translated and never hand-checked, and "Elixir is best for LLMs" comes from Elixir blogs, not the paper. See [other-languages.md](other-languages.md).
+- **Babashka: fast glue past Bash's limit.** It runs Clojure as a native binary that starts in about 17–20 ms, with JSON, files and processes built in. Use it for a data-heavy glue script that has outgrown Bash when Python's imports would start too slowly. It is only in the AUR. See [jvm-and-dotnet-languages.md](jvm-and-dotnet-languages.md).
 - **Julia: numeric kernels.** It beats Python and NumPy only for loop-heavy numeric kernels or differential-equation work that NumPy cannot vectorise, as a long-running batch job called from Python. It costs a second runtime and first-call compile delays. See [other-languages.md](other-languages.md).
 - **GDScript: narrow, native Godot client only.** Use it only for a native Godot client that talks to the Rust server, if one is ever needed. It only makes sense inside Godot, which is 4.7.2 in Arch [extra], and the owner has their own Rust engine.
 - **Odin: watch for game tools.** It is the only newer systems language with a case here, for standalone game tools, with JangaFX as a real commercial user. Its first stable release, "Odin 2027", is said to be planned for January 2027, but only a forum comment says so (unverified). Agents know it poorly. See [other-languages.md](other-languages.md).
 
 **Ruled out**
 
-- **Swift.** Swift 6.4.3, from 2026-11-20, runs on Linux with a static Linux SDK, and two one-person GTK4 wrappers exist: adwaita-swift and swift-adwaita 2.0.2. Neither Swift nor these wrappers are in Arch's official repos. On AutoCodeBench Opus 4 scored 50.0 and Sonnet 4 48.0, the lowest of these languages. It offers nothing Rust does not. See [mobile-and-embedded.md](mobile-and-embedded.md).
+- **Swift.** Swift 6.4.3, from 2026-11-20, runs on Linux with a static Linux SDK, and two one-person GTK4 wrappers exist: adwaita-swift and swift-adwaita 2.0.2. Neither Swift nor these wrappers are in Arch's official repos. It offers nothing Rust does not for these jobs, and nothing in this stack needs it. Agent scores are not the reason: on Longtail-SWE Opus 5.5 scored 69.2 on Swift, a hint from 13–16 tasks. See [mobile-and-embedded.md](mobile-and-embedded.md).
 - **Dart and Flutter, for now.** One codebase covers Android and desktop, the GTK3 Linux embedder runs natively on Wayland, and Canonical became lead maintainer of Flutter Desktop in May 2026. Stable is 3.50.1, from 2026-11-20. Multi-window is still behind a flag, and OCR, ML and image libraries would go through FFI. Reconsider only for one UI shared between Android phones and the desktop, once multi-window is stable. See [mobile-and-embedded.md](mobile-and-embedded.md).
 - **F#.** On Longtail-SWE (Nov 2026), Opus 5.5 scored 66.7 on F#, its weakest of 13 languages, on 13–16 tasks; there is no small-task score, and its community is small; see the C# section and [jvm-and-dotnet-languages.md](jvm-and-dotnet-languages.md).
-- **Scala 3.** Agents score about 22 points lower on it than on Kotlin in AutoCodeBench, and its library styles are split three ways. See [jvm-and-dotnet-languages.md](jvm-and-dotnet-languages.md).
+- **Scala 3.** Nothing in this stack needs it, and its library styles are split three ways. Agent scores are not the reason: AutoCodeBench's Scala problems were machine-translated, and on Longtail-SWE Opus 5.5 scored 87.0. See [jvm-and-dotnet-languages.md](jvm-and-dotnet-languages.md).
 - **Clojure as a main language.** It has no compiler check and little agent evidence; Babashka above is the exception. See [jvm-and-dotnet-languages.md](jvm-and-dotnet-languages.md).
 - **Erlang and Gleam.** They add nothing Elixir or Rust does not; Gleam scored at most 1.1% for every model on McEval-Hard. See [other-languages.md](other-languages.md).
-- **Haskell.** Models write worse Haskell than Java: on FPEval GPT-5 scored 42.3% on Haskell against 61.1% on Java. Pandoc stays a tool to call, with Lua filters. See [other-languages.md](other-languages.md).
+- **Haskell.** Nothing in this stack needs it; Pandoc stays a tool to call, with Lua filters. Agent scores are not the reason: on small FPEval tasks GPT-5 scored 42.3% on Haskell against 61.1% on Java, but on Longtail-SWE's 14 repository tasks Opus 5.5 scored 92.9 and GPT 6.1 Sol 95.2. See [other-languages.md](other-languages.md).
 - **OCaml.** OCaml 5.5.2 is current, and Arch has 5.5.0. It is good for compilers and type-heavy tools, but its GUI, OCR and ML libraries are thin, and GPT-5 scored 52.2% on it in FPEval. Use Rust for parsers and analyzers. See [other-languages.md](other-languages.md).
 - **Mojo.** It reached 1.0 in August 2026 and its compiler is Apache-2.0, but it changes too fast and has too little agent support to build on in 2026. See [other-languages.md](other-languages.md).
 - **Ruby and PHP.** Rails 8 is a strong one-person framework, but the owner's hard libraries are in Python, so keep FastAPI and React. Use PHP only for existing PHP sites. See [other-languages.md](other-languages.md).
@@ -706,6 +706,7 @@ Each language below either wins one narrow job or is ruled out for this owner. D
 - https://ziglang.org/code-of-conduct/
 - https://blog.bokvi.com/blog/zig-in-2026/
 - https://blog.codercops.com/blog/zig-0-16-language-replacing-c-2026
+- https://bun.com/blog/bun-in-rust
 - https://www.infoq.com/news/2026/09/bun-AI-rewrite-zig-rust-4-months/
 - https://www.theregister.com/devops/2026/07/14/zig-creator-calls-buns-claude-rust-rewrite-unreviewed-slop/5270743
 

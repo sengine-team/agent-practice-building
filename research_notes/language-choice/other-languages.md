@@ -2,7 +2,7 @@
 
 Researched on 2026-11-24 by parallel research agents; versions checked against package registries and official sites that day.
 
-**None of these languages should be a default for a new component. Each one wins only a narrow job.** Lua is right wherever a host program embeds it: Hyprland config, Yazi and Neovim plugins, Pandoc filters and mlua hooks in Rust. SQL run by DuckDB, with a thin Python wrapper, is the best way to write corpus statistics. R earns a script or Quarto document only for statistical models Python lacks, such as mixed models in lme4 or Bayesian models in brms. Elixir with Phoenix LiveView and Oban is the one good fit for an always-on local dashboard or job runner. Julia fits only ODE solvers and custom numeric loops that NumPy cannot express. Perl, AWK and sed stay inside one-line pipeline steps, and plain JavaScript stays in browser code with no build step. Odin is the only newer systems language worth watching, for game tools, and only after its first stable release.
+**None of these languages should be a default for a new component. Each one wins only a narrow job.** Lua is right wherever a host program embeds it: Hyprland config, Yazi and Neovim plugins, Pandoc filters and mlua hooks in Rust. SQL run by DuckDB, with a thin Python wrapper, is the best way to write corpus statistics. R earns a script or Quarto document for statistical models where lme4 or brms are strong and often first, such as mixed or Bayesian models, and a Python port would be a research project. Elixir with Phoenix LiveView and Oban is a watch item for an always-on local dashboard or job runner, not yet a pick: it needs a local gate, a measured reason and a tried packaging path first. Julia fits only ODE solvers and custom numeric loops that NumPy cannot express. Perl, AWK and sed stay inside one-line pipeline steps, and plain JavaScript stays in browser code with no build step. Odin is the only newer systems language worth watching, for game tools, and only after its first stable release.
 
 Everything else is ruled out for new work: Rails and Laravel, Erlang, Gleam, Haskell, OCaml, Mojo, Fortran, Nim, Crystal, D, V, Hare, Jai, Carbon, cppfront and Safe C++, and Swift outside Apple. Rails and Laravel do not beat FastAPI plus React for agents, because no benchmark compares frameworks and both cut the app off from the owner's Python libraries. Strong static types did not measurably help models in the one study of typed functional languages: GPT-5 wrote worse Haskell and OCaml than Java.
 
@@ -17,16 +17,16 @@ This note widens [why-and-when-each-language.md](why-and-when-each-language.md),
 | Julia | ODE and SDE simulation, loops NumPy cannot vectorise | Batch jobs only, called from Python | Best 93.8, GPT 6.1 Sol, on 27 Longtail-SWE tasks (unverified) | 1.13.4, 2026-11-13 |
 | Mojo | GPU kernels for Modular's MAX | Ruled out in 2026 | No benchmark; vendor warns models write obsolete syntax | 1.2.0, 2026-10-22 |
 | Fortran | Already used through LAPACK and BLAS | Never write new code | Not checked | LAPACK 3.12.1, 2025-01-08 |
-| Lua | Any host that embeds it | Use where the host dictates; never standalone | Mid-pack on MultiPL-E; no repository benchmark | 5.5.1; Hyprland Lua config since 0.55 |
+| Lua | Any host that embeds it | Use where the host dictates; never standalone | Mid-pack on MultiPL-E; 89.7 for three configurations on 13 Longtail-SWE repository tasks | 5.5.1; Hyprland Lua config since 0.55 |
 | Perl | Regex one-liners in pipelines | One-liners and existing code only | Opus 4 reasoning 44.5 on AutoCodeBench's machine-translated problems | 5.44.0, 2026-07-15 |
 | AWK and sed | One-screen, line-by-line text steps | Keep for small steps | Not measured | gawk 5.4.1 |
 | Plain JavaScript | Userscripts and browser code with no bundler | Only there, with `// @ts-check` | Shares TypeScript's evidence | Node 26.12.0 runs `.ts` directly |
 | Ruby on Rails | An existing Rails project | Ruled out for new work | Opus 4 reasoning 61.0 on AutoCodeBench; Agents on Rails scoreboard reports 92% for the top model | Rails 8.1.4.1, 2026-11-04 |
 | PHP with Laravel | `standardebooks-web` and other existing PHP sites | Ruled out for new work | 48.8% on SWE-bench Multilingual with Claude 3.7 Sonnet; 28.1 on AutoCodeBench | Laravel 13.43.0, 2026-11-17 |
-| Elixir | Always-on LiveView dashboard or Oban job runner | Narrow, keep | Tops AutoCodeBench at about 80, on unchecked translated problems | 1.20.5, 2026-10-29 |
+| Elixir | Always-on LiveView dashboard or Oban job runner | Watch item: needs a gate, a measured reason and packaging first | Tops AutoCodeBench at about 80, on unchecked translated problems | 1.20.5, 2026-10-29 |
 | Erlang | Patching an Erlang library | Ruled out | 100.0 for Opus 5.5 and GPT 6.1 Sol on 12 Longtail-SWE tasks (unverified) | OTP 29.1.2 |
 | Gleam | A typed BEAM service | Ruled out for now | At most 1.1% for every model on McEval-Hard | 1.19.2, 2026-10-12 |
-| Haskell | A new Pandoc reader or writer | Ruled out; write Pandoc filters in Lua | GPT-5 42.3% on FPEval, lowest of four languages | GHC 9.14.1 LTS, 2025-12-19 |
+| Haskell | A new Pandoc reader or writer | Ruled out because nothing here needs it; write Pandoc filters in Lua | GPT-5 42.3% on FPEval small tasks; 92.9 for Opus 5.5 and 95.2 for GPT 6.1 Sol on 14 Longtail-SWE repository tasks | GHC 9.14.1 LTS, 2025-12-19 |
 | OCaml | A parser or analyser needing OCaml libraries | Ruled out; Rust covers it | GPT-5 52.2% on FPEval | 5.5.2, 2026-10-23 |
 | Odin | Standalone game tools and graphics experiments | Watch; recheck after its first stable release | No benchmark | dev-2026-11a, 2026-11-03 |
 | Nim | A small fast tool where Python is slow and Rust heavy | Ruled out | Not in MultiPL-E | 2.4.2, 2026-11-13 |
@@ -86,11 +86,11 @@ Julia 1.13.0 came out 2026-09-10 and 1.13.4 on 2026-11-13. 1.14.0-beta1 came out
 
 ### Mojo: not ready in 2026
 
-Mojo 1.0.0 came out 2026-08-11 and 1.2.0 on 2026-10-22. On 2026-08-18 Modular released the compiler and all tooling under Apache-2.0. Qualcomm completed its purchase of Modular on 2026-07-29.
+Mojo 1.0.0 came out 2026-08-11 and 1.2.0 on 2026-10-22. On 2026-08-18 Modular released the compiler and all tooling under Apache-2.0 with LLVM exceptions. The announcement covers the language toolchain only. Qualcomm completed its purchase of Modular on 2026-07-29.
 
 - **Good at.** GPU kernels for Modular's MAX platform, and calling Python from Mojo. 1.0 made `PythonObject` operators about 12x faster.
 - **Costs.** Calling Mojo from Python, which this owner would need, is still "in early development" in the docs. Only a few standard-library types are marked stable. 1.0 itself renamed `InlineArray` to `Array` and merged `Pointer` into `UnsafePointer`. One analysis says the first minor release after 1.0 deleted three keywords and two syntax forms (unverified). Windows needs WSL.
-- **License detail.** The PyPI license field for `mojo` is empty. The research draft saw the `modular` and `max` wheels published under a MAX platform license rather than Apache (unverified).
+- **License detail.** The PyPI license field for `mojo` is empty. The research draft saw the `modular` and `max` wheels published under a MAX platform license rather than Apache (unverified); the open-source announcement gives no basis for applying Apache-2.0 to them.
 - **Agents.** Modular's own `mojo-syntax` agent skill warns "Pretrained models generate obsolete syntax" and tells agents to build every change. No agent benchmark for Mojo was found.
 - **Verdict.** Ruled out in 2026. PyTorch, Triton and Rust cover its jobs here. Recheck in 2027 if calling Mojo from Python becomes stable.
 
@@ -112,7 +112,7 @@ PUC Lua 5.5.1 is current; 5.5 came out 2025-12-22. LuaJIT uses rolling releases 
 - **Rust hosts.** The mlua crate embeds Lua 5.5, LuaJIT or Luau, as the main note already says.
 - **LÖVE** 11.5, zlib license, is in Arch. Use it only for a throwaway 2D game prototype, since the owner has a Rust engine. Whether LÖVE 12.0 has shipped was not checked.
 - **Costs.** A tiny standard library with no JSON, path handling or Unicode-aware strings. Thin LuaRocks. Weak type checking: Teal's last stable release is 0.24.8, about a year old.
-- **Agents.** On MultiPL-E with 2024 base models, Lua scored 38.5 for StarCoder2-15B, 36.4 for CodeLlama-34B and 38.2 for Granite-34B. The original MultiPL-E paper ranked Lua ninth for Codex although Lua had only 0.2% of GitHub activity. Lua is not in AutoCodeBench or any repository benchmark.
+- **Agents.** On MultiPL-E with 2024 base models, Lua scored 38.5 for StarCoder2-15B, 36.4 for CodeLlama-34B and 38.2 for Granite-34B. The original MultiPL-E paper ranked Lua ninth for Codex although Lua had only 0.2% of GitHub activity. Lua is not in AutoCodeBench. It is in Longtail-SWE: on its 13 Lua repository tasks, three configurations, Opus 5.5, GPT 6.1 and GPT 5.6, scored 89.7.
 - **Verdict.** Use Lua when the host program dictates it. Use Python or Rust for a standalone tool.
 
 ### Perl: one-liners only
@@ -173,7 +173,7 @@ PHP 8.5.12 and 8.4.27 shipped 2026-10-21. Laravel 13 came out 2026-03-17 and nee
 
 ## Functional and BEAM: Elixir, Erlang, Gleam, Haskell, OCaml
 
-Only Elixir earns a narrow place. The others add nothing this owner needs that Elixir, Rust or a Lua filter does not already give.
+Only Elixir is worth watching for a narrow place. The others add nothing this owner needs that Elixir, Rust or a Lua filter does not already give.
 
 ### Strong types do not measurably help agents
 
@@ -185,9 +185,11 @@ Other studies point the same way. A follow-up on FPEval, FPMoE, arXiv 2605.27849
 
 The gap is closing for stronger models. On McEval-Hard, arXiv 2606.16827 from 15 June 2026, Table IV gives GPT-4o 77.67 on Python and 53.79 on Haskell, a 24-point gap. o3-mini scored 88.94 and 83.96, a 5-point gap. These gaps are computed from the table; the paper does not state them.
 
+Repository tasks tell a different story from these small tasks. On Longtail-SWE Table 2, Haskell scored 92.9 for Opus 5.5 and 95.2 for GPT 6.1 Sol on 14 tasks, and Scala 87.0 for Opus 5.5. Both results can be real, since the tasks, models and test setup differ, but FPEval alone does not show models write Haskell badly. Rule these languages out because nothing here needs them, not on their scores.
+
 No study measures a multi-turn agent across typed functional and untyped languages. For this owner, strong types pay off when they come with a well-known language, and Rust is that language.
 
-### Elixir: an always-on local dashboard
+### Elixir: a watch item for an always-on local dashboard
 
 Elixir 1.20.5 came out 2026-10-29; Arch has 1.20.4 and erlang 29.1.1, neither installed. Since 1.20, from 2026-06-03, the compiler infers types for function definitions with no annotations, reports type violations certain to fail at run time, and narrows types from guards. User type signatures are not there yet.
 
@@ -196,7 +198,7 @@ Elixir 1.20.5 came out 2026-10-29; Arch has 1.20.4 and erlang 29.1.1, neither in
 - **Agent tooling.** tidewave 0.9.2, Apache-2.0, from 2026-10-27, is an MCP server inside the running Phoenix app. It lets an agent evaluate code, read logs, query the database and read docs for the exact dependency versions. Add it with `claude mcp add --transport http tidewave http://localhost:4000/tidewave/mcp`; it needs LiveView 1.1 or later. Phoenix 1.8 generates an AGENTS.md.
 - **Costs.** `mix release` builds a directory containing the runtime, not one file. Burrito 1.6.0 wraps a release in one binary, but its README says the repo will be archived on 2026-11-30, so do not plan on it. The runtime boots in a few hundred milliseconds (unverified), too slow for small CLIs.
 - **Agents.** Elixir tops AutoCodeBench: o3-high 80.8, Sonnet 4 81.8, Kimi-K2 80.3 and Opus 4 reasoning 80.3, with an upper bound of 97.5. Its 198 problems were machine-translated from Python and not hand-checked. The paper's difficulty filter, DeepSeek-Coder-V2-Lite, is weak in low-resource languages, so it removes fewer easy problems there, and the high score may reflect easier problems. José Valim's post "Why Elixir is the best language for AI", 2026-02-05, uses AutoCodeBench as its only benchmark, says of agent workflows "we don't have the receipts", and comes from Dashbit, which builds Tidewave.
-- **Verdict.** Use Elixir for an always-on local dashboard or control panel over render queues, book-pipeline status or scheduled batch runs. Never for CLIs, GUI apps, OCR, ML or anything shipped as one file.
+- **Verdict.** Watch Elixir for an always-on local dashboard or control panel over render queues, book-pipeline status or scheduled batch runs. Do not pick it until there is a local gate, a measured reason and a packaging path that has been tried; the BEAM was not measured here. Never for CLIs, GUI apps, OCR, ML or anything shipped as one file.
 
 ### Erlang: only to patch Erlang
 
@@ -214,7 +216,7 @@ GHC 9.14 is the first LTS release, from 2025-12-19, with 9.14.2-rc3 out on 2026-
 
 - **Good at.** Pandoc, the standard document converter, plus megaparsec 9.8.3 for parsers and aeson 2.3.3.0 for JSON.
 - **Costs.** Laziness causes space leaks that show only as memory growth at run time. Extensions vary between codebases, and cabal and stack differ. Compile times and binary sizes were not measured (unverified).
-- **Agents.** Haskell was the lowest of four languages on FPEval, at 42.34% for GPT-5 with 24.28% compile errors.
+- **Agents.** Haskell was the lowest of four languages on FPEval's small tasks, at 42.34% for GPT-5 with 24.28% compile errors. On 14 Longtail-SWE repository tasks it scored 92.9 for Opus 5.5 and 95.2 for GPT 6.1 Sol.
 - **Verdict.** Ruled out for new components. Call Pandoc as a tool and write its filters in Lua. Use the Haskell `pandoc` library only for a new reader or writer.
 
 ### OCaml: Rust covers its strengths
@@ -314,7 +316,7 @@ Hylo's site says it is "not ready to be used yet". Vale appears stalled, and Aus
 - R: https://stat.ethz.ch/pipermail/r-devel/2026-April/084500.html ; https://cran.r-project.org/doc/manuals/r-release/NEWS.pdf ; https://cran.r-project.org/web/packages/ ; https://crandb.r-pkg.org/ ; https://pypi.org/project/rpy2/
 - Quarto: https://quarto.org/docs/download/_download.json ; https://github.com/quarto-dev/quarto-cli/releases
 - Julia: https://julialang.org/blog/2026/09/julia-1.13-highlights/ ; https://github.com/JuliaLang/julia/releases ; https://github.com/JuliaLang/Juliac.jl ; https://lwn.net/Articles/1006117/ ; https://github.com/JuliaGPU/CUDA.jl/releases ; https://github.com/JuliaRegistries/General
-- Mojo: https://www.modular.com/blog/modcon-announcements ; https://mojolang.org/releases/v1.0.0/ ; https://mojolang.org/docs/manual/python/mojo-from-python/ ; https://pypi.org/pypi/mojo/json ; https://lobehub.com/skills/modular-skills-mojo-syntax
+- Mojo: https://www.modular.com/blog/mojo-open-source (Apache-2.0 with LLVM exceptions) ; https://www.modular.com/blog/modcon-announcements ; https://mojolang.org/releases/v1.0.0/ ; https://mojolang.org/docs/manual/python/mojo-from-python/ ; https://pypi.org/pypi/mojo/json ; https://lobehub.com/skills/modular-skills-mojo-syntax
 - LAPACK: https://www.netlib.org/lapack/
 
 **Scripting and web**
