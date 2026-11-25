@@ -20,4 +20,4 @@ Choose the reference by the decision you need to make.
 | Apply the owner's key map and shared components. | [Owner conventions](owner-conventions.md) |
 | Check a document with reproducible evidence and keep its protected text intact. | [Checking writing](checking-writing.md) |
 
-Start with the [flow design skill](../skills/design-a-user-flow/SKILL.md) for a new or changed interaction. Use the [flow verification skill](../skills/verify-user-flow/SKILL.md) to test it on the product's supported surfaces.
+Start with the flow design skill, `design-a-user-flow`, for a new or changed interaction. Use the flow verification skill, `verify-user-flow`, to test it on the product's supported surfaces. Both are in agent-plugins' `agentic-design` plugin, at `/mnt/work/projects/agent-plugins/marketplace/plugins/agentic-design/skills/`.
