@@ -24,6 +24,7 @@ book-workbench's `master` was not touched or pushed, as agreed. Your decisions a
    - **`editorial`'s size:** it still has 5,955 lines, over the 4,000 ceiling. Approve a fourth module for reading order, or sign off the ceiling.
    - **Keep a real `sprawl.toml` in observe mode?** The gate tonight worked around a catch-all module with scratch charters.
    - **An engine bug is still open:** `approve_note_layer` can't succeed through the engine bridge.
+   - **A second bug, found by the end-to-end lane and older than tonight:** a second Prep decision can hang at "Saving this action…".
 4. **`agent_runs` redesign:** read and decide. It's agent-plugins branch `agent-runs-redesign`, `915466e`: a plan plus decision record 0002, status proposed. It splits `agent_runs`, at 8,491 source lines, into seven modules of 134 to 2,298 lines each, all under the 2,500 soft target. It moves no code. It has five questions for you. Its ceiling sign-off expires 2026-12-24.
 5. **Component 12, boundary rules:** review the `boundary-rules` branch at `5066f1e`. It's built and gated, and not merged. Six decisions are listed in its section below.
 6. **Restart long-running sessions** to load the new plugins and docgraph 0.12.0. This one is included. Sessions started before the installs still run the old code.
