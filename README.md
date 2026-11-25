@@ -8,6 +8,6 @@ The first report is [reports/agent-verification-patterns.md](reports/agent-verif
 
 This repository is local. It has no remote.
 
-The [UI design and verification reference index](references/README.md) covers interface patterns, keyboard behavior, and optional agent-readable sources. The references work from the repository and public documentation.
+The [UI design and verification reference index](references/README.md) covers interface patterns, command-line interfaces, keyboard behavior, and optional agent-readable sources. The references work from the repository and public documentation.
 
 The skills that started here now live only in agent-plugins' `agentic-design` plugin: `/mnt/work/projects/agent-plugins/marketplace/plugins/agentic-design/skills/`. Edit and install them from there. This repo's old copies and its `install.sh` were removed on 2026-11-24, because they predated two rounds of fixes and installing them would have undone those fixes.

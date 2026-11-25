@@ -12,6 +12,7 @@ Choose the reference by the decision you need to make.
 | --- | --- |
 | Choose a familiar layout, control, or presentation state. | [UI patterns](ui-patterns.md) |
 | Design and test a consistent key map, focus order, or shortcut. | [Keyboard navigation](keyboard-navigation.md) |
+| Design or review a command-line interface. | [CLI design](cli-design.md) |
 | Find reusable agent skills, MCP tools, or design resources. | [Agent design resources](agent-design-resources.md) |
 | Draw a screen layout, sequence, or architecture view. | [Wireframes and PlantUML diagrams](drawing-designs.md) |
 | Reuse panes, add space, and assemble complete Salt screens. | [Salt composition and spacing](salt-wireframes.md) |

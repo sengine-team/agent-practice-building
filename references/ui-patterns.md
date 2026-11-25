@@ -32,7 +32,7 @@ For the owner's projects, check the shared components listed in [owner conventio
 | Android | Use adaptive navigation guidance to choose a compact or expanded layout. [Android layout and navigation patterns](https://developer.android.com/design/ui/mobile/guides/layout-and-content/layout-and-nav-patterns) |
 | Linux desktop | Use the product toolkit's controls and follow its interaction conventions. GNOME documents common containers and controls. Qt Quick documents native control focus behavior. [GNOME Human Interface Guidelines](https://developer.gnome.org/hig/) · [Qt Quick Controls focus management](https://doc.qt.io/qt-6/qtquickcontrols-focus.html) |
 | Windows | Use the product framework's controls. WinUI documents adaptive navigation and shows its controls in the WinUI Gallery. [Windows controls and patterns](https://learn.microsoft.com/en-us/windows/apps/design/controls/) · [WinUI NavigationView](https://learn.microsoft.com/en-us/windows/apps/design/controls/navigationview) |
-| CLI and TUI | Start with the tool's shipped commands, help, and terminal conventions. Define exit status and output for a CLI, and focus, keys, and terminal dimensions for a TUI. [Command Line Interface Guidelines](https://clig.dev/) |
+| CLI and TUI | Start with the tool's shipped commands, help, and terminal conventions. For a CLI, follow [CLI design](cli-design.md). For a TUI, define focus, keys, and terminal dimensions. [Command Line Interface Guidelines](https://clig.dev/) |
 
 ## Inspect the real component and flow
 

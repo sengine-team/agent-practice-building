@@ -28,4 +28,6 @@ The design and verification skills end at a handoff. Load the skill that matches
 | Headless Blender or MPFB rendering | `image-pipelines:headless-blender` |
 | Mobile and other native platforms | The repository's platform guidance, supported input conventions, and device or simulator test setup |
 
+When the work designs or reviews a command-line interface, read [CLI design](cli-design.md) for argument shape, help, prompts, and which setting wins, and for the rule on streams and exit status. Then open the language skill. Its CLI note, when it has one, owns the parser and how that language writes streams and exit codes. The Rust and C++ notes include measurements. The Python note states the rules.
+
 For terminal programs, also follow the target's key, output, and GUI test conventions where they apply.
