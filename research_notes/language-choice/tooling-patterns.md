@@ -54,6 +54,31 @@ MCP server ────────────────┤
 8. **One gate covers both sides.** A `just` recipe runs ruff, basedpyright and pytest; tsc, eslint and vitest; the OpenAPI type check; and a short Playwright smoke test against the built app. The tool is not done until that recipe passes.
 9. **Install it as one Python package.** `uv tool install` puts the server, CLI and MCP server on the path. Node is needed only to build, never to run.
 
+## Why the backend stays FastAPI, and how to run it well
+
+**Keep FastAPI, and do not put a Rust server in front of the Python code.** Almost everything the backend does is call Python that already exists: OCR, the book tools, series-engine and pdomain. A Rust server would still need a Python worker for every useful request. That adds a second language, a second gate, a message format to keep in step, and request models written twice, once in Pydantic and once in serde. It meets none of the three reasons for a split in [decision-guide.md](decision-guide.md) step 7. Speed does not justify it either. An OCR page takes seconds and the HTTP layer adds a few milliseconds at most, so the web layer is never the limit for a household.
+
+**Put Rust where a measured step is slow, inside the Python backend.** Splitting pages, tiling images or a hot text pass can become a Rust module that Python imports through PyO3, or a small Rust CLI the worker calls. ggengine stays Rust because it holds no Python. Revisit the backend only if a tool must serve heavy concurrent traffic or thousands of open WebSocket connections, and profile first, because a blocking call is a more likely cause of slowness than Python.
+
+FastAPI's failure modes are known, and each has a fixed rule:
+
+- **Never block inside an `async def` handler.** One blocking call there stalls every request. Write handlers as plain `def`, which FastAPI runs in a thread pool, unless the handler only awaits async calls.
+- **Run CPU work in worker processes, not in the server.** CPU-heavy Python holds the global interpreter lock, and even native OCR code that releases it still occupies the server's threads and memory. The job pattern above already moves this work into a worker process.
+- **Import heavy libraries only in the worker.** torch and the OCR models take seconds to import. The API process stays small and restarts fast.
+
+Other backend patterns, most of which the owner's repos already use somewhere:
+
+- **One set of Pydantic models.** The API, the CLI's JSON output and the MCP tools return the same models, so the generated TypeScript types, the CLI and the agents agree.
+- **Settings through pydantic-settings.** Four pdomain apps already use it. Every path, port and endpoint comes from it.
+- **Migrations from the first table.** Use SQLAlchemy 2, as coding-bot and pdomain-prep-for-pgdp do, and Alembic, as coding-bot does. A hosted tool holds data that must survive upgrades, and adding migrations later is harder than starting with them.
+- **SQLite in write-ahead-log mode.** The server, the worker and the MCP server can then read while one of them writes. It allows one writer at a time and needs a local disk. Set a busy timeout so a second writer waits instead of failing.
+- **Job progress over server-sent events.** They are one-way and need no extra protocol. They pass through a reverse proxy once its response buffering is off, for example with `X-Accel-Buffering: no` on nginx. pdomain-ocr-labeler-spa and pdomain-prep-for-pgdp already use sse-starlette. Use WebSockets only for two-way, real-time work.
+- **One error shape.** Return every error in one JSON form, such as the problem-details format of RFC 9457, so the UI, the CLI and the MCP server handle errors in one place.
+- **No API versioning for the UI.** The UI ships in the same wheel as the API. Once the `codegen:check` gate from item 3 is in place, the two cannot drift. One gap remains: a browser tab left open across an upgrade can still call the new API with the old UI, so reload the page after each upgrade. The contract to keep stable is the CLI and the MCP tools, because agents and scripts depend on them.
+- **Test the core without HTTP.** Most tests call the core directly. A thinner layer of tests uses FastAPI's test client for the routes, and the Playwright smoke test covers the built app.
+- **Logs that name the job.** Server and worker write structured logs that carry the job ID, so one search shows a job's whole life.
+- **No Celery or Redis.** A job table in the tool's own database and one worker process are enough for one machine and a few users. A broker is another service to run and host.
+
 ## Getting ready to host, without hosting yet
 
 Do these now. They cost little and save a rewrite later:
