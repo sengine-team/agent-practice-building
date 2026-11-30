@@ -5,7 +5,7 @@ created: "2026-11-21"
 owner: codex
 branch: main
 scope: skill-module-work
-worktree: /mnt/work/projects/agentic-building
+worktree: /mnt/work/projects/agent-practice-building
 base_commit: ""
 handoff_reason: user_requested
 host: codex

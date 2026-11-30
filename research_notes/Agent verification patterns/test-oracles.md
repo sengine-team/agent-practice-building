@@ -1,6 +1,6 @@
 # Test-oracle patterns for agent-written code
 
-Read on 2026-11-17. Scope is end-to-end, property, differential, metamorphic, characterization, approval, and production-replay oracles used to check code an agent wrote or rewrote. The 2026-11-16 Claude Code verification post is already summarized in [claude-code-verification-learnings.md](/mnt/work/projects/agentic-building/research_notes/Agent%20verification%20patterns/claude-code-verification-learnings.md) and is not restated here. Where a later source only repeats that post, this note says so.
+Read on 2026-11-17. Scope is end-to-end, property, differential, metamorphic, characterization, approval, and production-replay oracles used to check code an agent wrote or rewrote. The 2026-11-16 Claude Code verification post is already summarized in [claude-code-verification-learnings.md](claude-code-verification-learnings.md) and is not restated here. Where a later source only repeats that post, this note says so.
 
 A pattern entry below names the pattern, the bug class it is built to catch, the way it fools itself, and the published tool. Claims taken from a page that was only partly read are marked.
 

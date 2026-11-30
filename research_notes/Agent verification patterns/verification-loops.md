@@ -2,7 +2,7 @@
 
 Read on 2026-11-17. This note covers the loop that runs before a change is trusted: when it starts, what it may execute, how a failure returns to the agent, and when a person is pulled in. It does not rescore reviewers and it does not catalog test types.
 
-The Claude Code team's 2026-11-16 verification post is already summarized in [claude-code-verification-learnings.md](/mnt/work/projects/agentic-building/research_notes/Agent%20verification%20patterns/claude-code-verification-learnings.md). Claims below that come from that post are marked as already recorded there. New Claude material is from the skills article and the current hooks and `/goal` docs.
+The Claude Code team's 2026-11-16 verification post is already summarized in [claude-code-verification-learnings.md](claude-code-verification-learnings.md). Claims below that come from that post are marked as already recorded there. New Claude material is from the skills article and the current hooks and `/goal` docs.
 
 Vendor text is labeled "vendor". Independent writing is labeled "independent". A search-index date is not the same as a date printed on the page.
 

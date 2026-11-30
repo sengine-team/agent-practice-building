@@ -3,7 +3,7 @@ name: design-module-boundaries
 description: Use when a plan introduces or moves responsibility for behavior, authoritative state, or a public contract, including duplicated rules, hidden writes, new consumers, or dependency cycles.
 ---
 
-<!-- agentic-docs: ignore -->
+<!-- agent-practice-docs: ignore -->
 
 # Design module boundaries
 

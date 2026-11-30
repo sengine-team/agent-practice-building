@@ -7,7 +7,7 @@ created_at: "2026-11-22T01:06:09Z"
 owner: agent:codex
 host: codex
 branch: main
-worktree: /mnt/work/projects/agentic-building
+worktree: /mnt/work/projects/agent-practice-building
 base_commit: null
 handoff_reason: user_requested
 ---

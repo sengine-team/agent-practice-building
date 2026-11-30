@@ -5,7 +5,7 @@ created: "2026-11-21"
 owner: agent:codex
 branch: main
 scope: skill-module-design
-worktree: /mnt/work/projects/agentic-building
+worktree: /mnt/work/projects/agent-practice-building
 base_commit: ""
 supersedes: ""
 handoff_reason: user_requested
@@ -54,5 +54,5 @@ The prior module-only pilot was to compare two planners on inconsistent overwrit
 - AI Hero reference: https://www.aihero.dev/skills-codebase-design
 - Planning source: `/home/ntw/.codex/plugins/cache/openai-curated-remote/superpowers/7.0.1/skills/writing-plans/SKILL.md`, File Structure.
 - Skill authoring sources: `/home/ntw/.codex/plugins/cache/openai-curated-remote/superpowers/7.0.1/skills/writing-skills/SKILL.md` and `/home/ntw/.codex/skills/.system/skill-creator/SKILL.md`.
-- Repository guidance: `/mnt/work/projects/agentic-building/README.md` and the shared project index at `/home/ntw/.agents/common/agents/projects/README.md`. The index had no matching project note.
+- Repository guidance: `/mnt/work/projects/agent-practice-building/README.md` and the shared project index at `/home/ntw/.agents/common/agents/projects/README.md`. The index had no matching project note.
 - WalkyTalky message `wt_8n9g3lxkc311` remained unread because no Collie bridge recognized the current pane. The owner's inline scene/document brief supplied the pending scope recorded above. No session control was performed.

@@ -1,4 +1,4 @@
-<!-- agentic-docs: ignore -->
+<!-- agent-practice-docs: ignore -->
 # Skill pilots
 
 These comparisons test what a fresh planner produces. The first drawing and export observations are exploratory. They preserve selected responses, and the exact skill bytes and independent scores are unavailable.
