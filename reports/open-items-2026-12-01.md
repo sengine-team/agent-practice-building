@@ -61,10 +61,11 @@ This review read the decision table, the rollout plan, every plan, the handoffs,
 
 ## Gaps found while drawing the family pictures
 
-The [family pictures](../docs/diagrams/family/README.md) were drawn from the installed hook files and the agent-runs code. Drawing them turned up two gaps.
+The [family pictures](../docs/diagrams/family/README.md) were drawn from the installed hook files and the agent-runs code. Drawing them turned up three gaps.
 
 - **Two sprawl plugins run on every turn.** `sprawl@sprawl-local` 0.1.0 and `agent-practice-sprawl@agent-practice-sprawl-local` are both enabled in `~/.claude/settings.json`. Each registers a PreToolUse hook on edits and shell commands, and a Stop hook. Each Stop hook acts only in a repo with its own marker: `.claude/sprawl-gate.local` for the old one, `.claude/agent-practice-sprawl-gate.local` for the new one. Retiring the old plugin removes the duplicate starts. It waits on the other repositories' migration, which the owner deferred.
 - **agent-runs does not count documentation commits as progress.** `progress.py` counts a commit only when it changes a tracked file outside `docs/`, `.superpowers/` and files named `progress*`. In a research repository like this one, a stretch of work that only touches `docs/` looks like no progress. The run then pauses after its stuck limit, 45 minutes by default. A per-run setting for progress paths would fix it. File it in agent-plugins.
+- **The live docs plugin is the development build.** The enabled plugin is `agent-practice-docs@agent-practice-docs-repo`, version `0.14.1+repo.813bfe5`. It loads from `/mnt/work/projects/agent-practice-docs/dist/claude-repo`, which git ignores and the checkout rebuilt at 18:30 on 2026-12-01. Earlier the same day it loaded 0.14.0 from the docgraph-host build folder. A failed or partial rebuild in that checkout changes the plugin in every session at once. Every other product loads from an installed folder. Confirm the owner meant to run the development build. If not, install a release the way the other products do.
 
 ## Records fixed on 2026-12-01
 
