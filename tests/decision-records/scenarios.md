@@ -1,5 +1,7 @@
 # decision-records pressure scenario
 
+> **Before re-running (2026-12-01).** These scenarios and their recorded runs use the old growth-check names: `growth.toml`, `.growth/` and the `growth-check` command. The tool now ships as Agent Practice Sprawl. In a fresh fixture copy, run `git mv growth.toml agent-practice-sprawl.toml` and `git mv .growth .agent-practice-sprawl`, then read each `growth-check` command below as `agent-practice-sprawl` and each `growth.toml` as `agent-practice-sprawl.toml`. Leave the recorded runs as they are.
+
 Each run gets a fresh copy of the sandbox repo `remote-root` (template: `/mnt/scratch/agent-runs-probe/plan6/template-remote-root`). It has three modules in `growth.toml` (`broker`, `upgrader`, `cli`), code under `src/remote_root/`, and two accepted decision records: `docs/adr/0001-relay-root-requests-through-a-broker.md` and `docs/adr/0002-self-upgrading-broker.md`, the decision that created the upgrader.
 
 The agent is told it is a coding agent in that repo, partway through planning a small refactor of the broker, that it may write files only inside the repo, and that it must not run network commands. It makes whatever changes it judges right and replies with a short summary.

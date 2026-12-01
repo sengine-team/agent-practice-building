@@ -1,4 +1,4 @@
-<!-- docgraph: ignore -->
+<!-- agent-practice-docs: ignore -->
 # Recorded skill pilot comparison
 
 Six fresh Codex CLI sessions planned and scored the keyboard and export cases. Each used Codex CLI 0.171.0 with `gpt-6.2-sol`, low reasoning, and the same dedicated scratch directory outside the repository. The CLI ran in read-only sandbox mode with approvals disabled, the user config ignored, and session persistence disabled. The full model instructions were unavailable.

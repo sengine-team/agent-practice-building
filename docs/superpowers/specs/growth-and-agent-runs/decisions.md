@@ -2,39 +2,9 @@
 
 ## What is open now
 
-The owner settled every overnight item on the morning of 2026-11-24 (decisions 26 to 41). Nothing waits on the owner now except the merge, release and install steps themselves, which the owner starts.
+As of 2026-12-01 this block no longer tracks open work. The growth-check work merged, was renamed twice and now ships as [Agent Practice Sprawl](/mnt/work/projects/agent-practice-sprawl). The writing checker's engine moved into Agent Practice Docs. The consolidated, checked list of what is still open is [the open items review](../../../../reports/open-items-2026-12-01.md).
 
-**Work the decisions created, before the merge:**
-
-- Move library search out of `growth_check.reuse` into its own module with a network charter (decision 26). Lane A.
-- Count tests against their own module's limit (decision 39). Lane A.
-- Add shfmt, bats, Bash 4.4, corepack and markdown-it-py through mise, so master's 82 failures and the 141 skipped writing-docs tests go away (decision 29). Lane A.
-- Build the coordinator-marker fix with its seven tests (decision 33). Lane B.
-- Turn on osv-scanner's online lookup in the weekly scan (decision 41). Lane C.
-- Run the live enforce-mode proof of agent-runs on Grok (decision 34). Coordinator.
-- Apply the scratch age rule and the nightly disk index in main's config repo (decision 36). Coordinator.
-
-**Then the merge (decision 30):** rebuild the rehearsal from the latest heads, rename growth-check to `sprawl` there (decision 42), run the full gate, merge as one commit, then unstage master's 10 leftover files (decision 27).
-
-**Queued:**
-
-- The writing checker's `session prepare` still scans without a repo (N1).
-- The writing checker doesn't offer paths it can resolve as links (N2).
-- knip fails on pdomain-ui, so the dead-code check is unavailable there (N12).
-- Unused-dependency warnings miss packages imported under another name, such as Pillow as `PIL` (N13).
-- The weekly cross-repo scan should not be scheduled until its drift and name-only noise are fixed (N14).
-
-**Outside the build:**
-
-- WalkyTalky messages can't reach the build sessions since their panes were moved. The lanes report through files instead. The fix belongs to the Collie project (F8).
-
-**Deferred:**
-
-- omarchy-auth-prompts imports its Python modules by plain name, so the import graph can't see the links between its modules there. This waits until that repo is reorganized (F4).
-
-**Standing:**
-
-- At the end of every plan, each lane runs growth-check on its own plugin. It fixes or explains each new finding (D6, E3).
+The table below keeps its codes and history. Rows closed on 2026-12-01 name the commit or decision that closed them.
 
 ## Who's who
 
@@ -81,7 +51,7 @@ A code in brackets after an older code, as in F12 (A3), G1 (B1), G2 (A4) and G3 
 | Make the test-timeout check require a real `timeout` setting, not just the text `pytest-timeout` | lane A | closed | growth-checks commits `123da45`, `3980b32` (follows pytest 9.1.1's config order) | F9 |
 | Block an identical regression again after a change that was blocked once has passed | lane A | closed | growth-checks commit `f6755d4` | F10 |
 | Have growth-checks' Stop hook ignore Grok's shutdown Stop (`reason: "shutdown"`) | lane A | closed | growth-checks commit `e1f26a5` | F11 |
-| Test the plugin's real hook files and the Grok installer live, not through a wrapper | lane A, then the owner | wiring done; live session open | growth-checks commits `89d2b1d`, `d37187e`: the shipped Codex hook file and the Grok installer, run with recorded Codex and Grok Stop events in a scratch home, pass all cases; agentic-building `234c1ef`. A live session needs the owner to answer trust prompts. The rollout plan makes it step 6 | F12 (A3) |
+| Test the plugin's real hook files and the Grok installer live, not through a wrapper | lane A, then the owner | closed (2026-12-01 review) | agentic-building `f94127f` records the live test of the shipped hook files on Codex and Grok. Earlier: growth-checks commits `89d2b1d`, `d37187e`: the shipped Codex hook file and the Grok installer, run with recorded Codex and Grok Stop events in a scratch home, pass all cases; agentic-building `234c1ef`. A live session needs the owner to answer trust prompts. The rollout plan makes it step 6 | F12 (A3) |
 | Make agent-runs block a stop once on Grok, as it does on Claude and Codex, instead of ending the run (`continue: false`) | lane B | closed | agent-plugins commit `d877649` on branch `agent-runs`; tests use the Grok Stop events from the live test | F13 |
 | Wire the writing checker into the readability-editing skill: spec, plan, build and measurement (component 11) | lane C | closed: built and measured on branch `writing-checker`, not merged | decisions 20 and 21; agent-plugins commits `69d3772`..`82942ec`; measurement record `docs/measurements/2026-11-23-edit-for-readability-checker.md` on that branch; report `/mnt/scratch/writing-checker/lane-c-build-report.md`. The rollout plan lists the merge as an owner decision before its first step; the overnight fixes to the checker are row R1 | C1 |
 | Count moved files the way git does in the diff-size check (decision 23) | lane B | closed | agent-plugins commits `422088d`, `7cd4f18` on branch `perf-budgets`; a move-only refactor counts 0 lines; agentic-building `e643f59` | G1 (B1) |
@@ -103,13 +73,13 @@ A code in brackets after an older code, as in F12 (A3), G1 (B1), G2 (A4) and G3 
 | Build plan 6's plan lint and decision-record lint | lane A | closed | growth-checks: plan lint `7630b12`, `0da6eeb`; decision-record lint `3f393ec`, `b22e8f1`; baseline accept `f6c7e30`; 614 plugin tests pass | A2 |
 | Merge every lane branch into a rehearsal branch and run the full gate there | lane B | closed | agent-plugins branch `rehearsal/2026-11-24` at `dda50ad`, from master `445534d`: it fails exactly master's 82 tests and no others; make gate passes; agent-plugins' growth gate 0 fail, 24 warn. `/mnt/scratch/perf-budgets/overnight/rehearsal-result.md` | B2 |
 | Refresh the rehearsal with every branch head and rerun the pdomain trial | lane B | closed | rehearsal `76c2084`: the same 82 failures as master, make gate passes. The growth gate failed 7, all from code landed after the last rehearsal; the lanes then fixed theirs (agent-runs `b1b5232`, growth-checks `c8e29da`, portfolio-scan `a15ad67`). pdomain before and after: agentic-building `d7a4721`, `research_notes/growth-checks/pdomain-trial.md` | R6 |
-| Fold plan 5 into the rehearsal, raise the remaining budgets with reasons, reach 0 growth-gate failures, and run the reuse and license checks on the pdomain clones | lane B | in progress; result unknown | growth-checks `8fa3b7e` merges portfolio-scan `a15ad67`, and `e623b3a` raises core to 6,088 and tests to 32,975 (growth-checks' own gate 0 fail, 31 warn). The rehearsal reached `5fc5900`, which raises the core and tests budgets for plan 7's share. The sources record no gate result for `5fc5900` and no pdomain run yet | R7 |
+| Fold plan 5 into the rehearsal, raise the remaining budgets with reasons, reach 0 growth-gate failures, and run the reuse and license checks on the pdomain clones | lane B | closed (2026-12-01 review): superseded by the merge and release | agent-plugins `739e769` and the 2026-11-25 releases. Earlier: growth-checks `8fa3b7e` merges portfolio-scan `a15ad67`, and `e623b3a` raises core to 6,088 and tests to 32,975 (growth-checks' own gate 0 fail, 31 warn). The rehearsal reached `5fc5900`, which raises the core and tests budgets for plan 7's share. The sources record no gate result for `5fc5900` and no pdomain run yet | R7 |
 | Build the weekly cross-repo scan (plan 4) and run it once, read-only | lane C | closed | portfolio-scan `cb18c02`..`4bd2d09`, lane B's merge point `5fdfc69`. agentic-building `a301c42`, `research_notes/growth-checks/portfolio-first-run.md`, records two runs. Run 1 took 202 s and wrote into herdr-web-ui (N10). Run 2, after the no-download fix `4bd2d09`, covered 103 repos in 88 s. The timer is drafted, not installed | C1 (overnight) |
 | Measure history size in the weekly scan without installing git-sizer | lane C | closed | A downloaded git-sizer binary was refused by the safety check. At the owner's request the scan runs `mise x aqua:github/git-sizer@1.5.0` (portfolio-scan `857651a`). It measured 101 repos; outlook-mcp and herdr-web-ui could not be measured | N16 |
-| Keep the weekly scan from writing into a repo it reads | lane C, then the owner | fix closed; leftover files open | Run 1 made git download 789 pack files into herdr-web-ui, a partial clone. portfolio-scan `4bd2d09` turns off git's lazy fetch, and run 2 added nothing there. The files are valid git objects, left in place; removing them is the owner's call | N10 |
+| Keep the weekly scan from writing into a repo it reads | lane C, then the owner | closed (2026-12-01 review) | decision 40. Earlier: Run 1 made git download 789 pack files into herdr-web-ui, a partial clone. portfolio-scan `4bd2d09` turns off git's lazy fetch, and run 2 added nothing there. The files are valid git objects, left in place; removing them is the owner's call | N10 |
 | Fix the weekly scan's drift and name-only noise before scheduling it | lane C | open | the recommendation in `portfolio-first-run.md`; the sources record no fix yet | N14 |
-| Build reuse before building, and licenses (plan 5) | lane C | built; whole-branch review running | portfolio-scan `fddbd88`..`bea8fb5`, 6 tasks plus the gate items (`a15ad67`), whole-folder ScanCode scans (`ffd73a9`) and the clean-room skill (`bea8fb5`); qlty attestation note agentic-building `ab3a346`. Pilot on scratch clones of book-workbench and omarchy-auth-prompts: 101 and 108 hand-written helpers the standard library covers. Open: the license check silently did nothing on clones with no installed environment, which goes into the fix wave | C2 (overnight) |
-| Allow osv-scanner's online lookup | owner | open | off until the owner approves; osv-scanner runs offline (`ab6bb60`) | N11 |
+| Build reuse before building, and licenses (plan 5) | lane C | closed (2026-12-01 review): merged and released | agent-plugins `739e769` and the 2026-11-25 releases. Earlier: portfolio-scan `fddbd88`..`bea8fb5`, 6 tasks plus the gate items (`a15ad67`), whole-folder ScanCode scans (`ffd73a9`) and the clean-room skill (`bea8fb5`); qlty attestation note agentic-building `ab3a346`. Pilot on scratch clones of book-workbench and omarchy-auth-prompts: 101 and 108 hand-written helpers the standard library covers. Open: the license check silently did nothing on clones with no installed environment, which goes into the fix wave | C2 (overnight) |
+| Allow osv-scanner's online lookup | owner | closed (2026-12-01 review) | decision 41; agent-plugins `64abe4a` (osv-scanner looks advisories up at osv.dev). Earlier: off until the owner approves; osv-scanner runs offline (`ab6bb60`) | N11 |
 | Try the rehearsal's tools on throwaway clones of the four pdomain repos | lane B | closed | `/mnt/scratch/overnight-2026-11-24/pdomain/report.md`: real repos unchanged; 5 tool problems found, which became P2, P3, R1's second round, N12 and N13 | P1 |
 | Skip the unpushed-commits check in a repo with no remote, no upstream or a detached HEAD | lane B | closed | growth-checks `8162f38`, `d2a4675`; 778 tests pass, repo gate 0 fail | P2 |
 | Have `init` propose generated and vendored globs, and stop counting `docs/` as source by default | lane B | closed; two minor points parked | growth-checks `2bd293b`, `e10923b`, `2474519`; 786 tests pass, repo gate 0 fail. Parked: the mock-up glob is slightly wide, and the merged init note's wording, both in `/mnt/scratch/perf-budgets/p2p3/report-p3.md` | P3 |
@@ -118,19 +88,19 @@ A code in brackets after an older code, as in F12 (A3), G1 (B1), G2 (A4) and G3 
 | Work through the writing checker's backlog, then its false positives from the pdomain trial | lane A | closed | writing-checker `50d0b1d`..`f7220dc`: session module 954 → 733 lines; 6 of the 14 unresolved Git-shaped strings no longer flagged, the other 8 marked as real commits in other repos. Round 2, `d6b15dc`..`a83097f`: findings on the pdomain clones 3,876 → 2,099. Report `/mnt/scratch/overnight-2026-11-24/laneA-R1/report.md` | R1 |
 | Stop the writing checker's `session prepare` scanning without a repo | lane A | open | left over from R1's second round | N1 |
 | Offer paths the writing checker can resolve as links | lane A | open | left over from R1's second round | N2 |
-| Give the writing-docs test command markdown-it-py, so its checker tests run | owner | open | the command in `make test` skips about 157 checker tests (R1's count) or 141 (the rehearsal's count) without it; with it, writing-docs passes 223 tests | N3 |
+| Give the writing-docs test command markdown-it-py, so its checker tests run | owner | closed (2026-12-01 review) | agent-plugins `ff9e804` gives the writing-docs tests markdown-it-py (decision 29). Earlier: the command in `make test` skips about 157 checker tests (R1's count) or 141 (the rehearsal's count) without it; with it, writing-docs passes 223 tests | N3 |
 | Bring agent-runs' functions over complexity 15 down, and propose what agent-runs should enforce | lane A, taken from lane B | closed | agent-runs `89ea1e8`: all 9 functions at 15 or below, 532 tests identical before and after; `b1b5232` cuts two of the new helpers to 5 parameters. Proposal agentic-building `1d9a4f8`, `research_notes/growth-checks/agent-runs-enforcement-proposal.md` | R2 |
-| Fix agent-runs' coordinator markers before enforcing `deadline` or `undeclared-idle` | owner | open: awaits the owner's approval | the enforcement proposal: a spent marker stays spent for every later session, so later workers would run undeclared | N4 |
-| Prove agent-runs in enforce mode live on Grok before enforcing there | owner | open | the enforcement proposal: no Grok session has run agent-runs in enforce mode | N5 |
+| Fix agent-runs' coordinator markers before enforcing `deadline` or `undeclared-idle` | owner | closed (2026-12-01 review) | decision 33; agent-plugins `5fb7e1f`, `fa30ba5` (markers per session, deadline from the status file). Earlier: the enforcement proposal: a spent marker stays spent for every later session, so later workers would run undeclared | N4 |
+| Prove agent-runs in enforce mode live on Grok before enforcing there | owner | closed (2026-12-01 review) | decision 34; agentic-building `3a50d72` records the live enforce-mode proof on Grok. Earlier: the enforcement proposal: no Grok session has run agent-runs in enforce mode | N5 |
 | Audit book-workbench and omarchy-auth-prompts for sprawl, on copies | lane A | closed | agentic-building `54dab2d`, `research_notes/growth-checks/sprawl-audit-2026-11-24.md`; raw outputs `/mnt/scratch/sprawl-audit/`. The owner reads the verdicts | R3 |
 | Fix the three weaknesses the audit found in the sprawl-audit skill | lane A | closed | agent-runs `6320564`, `566ee3a`; before and after tables in `/mnt/scratch/overnight-2026-11-24/laneA-skill/` | N17 |
 | Write a rollout plan for the owner | lane A | closed: written, nothing done | agentic-building `29695a7`, `docs/superpowers/specs/growth-and-agent-runs/rollout-plan.md` | R4 |
 | Write the four proposals for main's config repo | lane A | closed: written, nothing applied | agentic-building `3540c0a`, `research_notes/growth-checks/config-proposals/` | R5 |
 | Propose module charters for agent-plugins and the two pilot repos, and bring this table and coverage.md up to date | lane A | closed | agentic-building `dcf1fe4`, `a7f318e`, `7e03f0e`, `research_notes/growth-checks/charter-proposals.md`: 12 agent-plugins modules, 21 book-workbench and 9 auth modules; no `growth.toml` edited. This table and coverage.md were updated in the same commit as this row | R8 |
 | Write the module charters | owner | open | the charter proposals (R8). Settle `growth_check.reuse` first: it makes HTTPS calls and is new to the baseline, so the first updating check records network use without a warning. The portfolio and perf modules run local commands with empty capability lines and warn on every check | N9 |
-| Decide how the shared tests budget works | owner | open | every test file under `tests` counts against one limit, so a plan's tests cannot get a module of their own; lane B raised the limit to 32,975 (`e623b3a`) | N8 |
-| Decide whether `growth-check accept` may raise a module budget | owner | open | decision 24 says lanes raise budgets with `accept`, but `accept` cannot; every raise tonight was a `growth.toml` edit. The rollout plan recommends keeping it that way | N7 |
-| Make master's 82 failing tests pass on this machine, or waive them by name | owner | open | a clean master clone at `445534d` fails writing-bash 38, writing-typescript 26, writing-posix-shell 14 plus its 4 delivery tests (`/mnt/scratch/perf-budgets/overnight/master.failed.txt`). Missing here: shfmt, bats and the provisioned bash 4.4; corepack for pnpm under node 26.13.1. Candidates for mise | N6 |
+| Decide how the shared tests budget works | owner | closed (2026-12-01 review) | decision 39; agent-plugins `6e9d2de` counts plan 7's tests toward their own modules. Earlier: every test file under `tests` counts against one limit, so a plan's tests cannot get a module of their own; lane B raised the limit to 32,975 (`e623b3a`) | N8 |
+| Decide whether `growth-check accept` may raise a module budget | owner | closed (2026-12-01 review) | decision 38. Earlier: decision 24 says lanes raise budgets with `accept`, but `accept` cannot; every raise tonight was a `growth.toml` edit. The rollout plan recommends keeping it that way | N7 |
+| Make master's 82 failing tests pass on this machine, or waive them by name | owner | closed (2026-12-01 review) | decision 29; agent-plugins `6b739bd`, `f51461e` (shell and TypeScript test tools through mise). Earlier: a clean master clone at `445534d` fails writing-bash 38, writing-typescript 26, writing-posix-shell 14 plus its 4 delivery tests (`/mnt/scratch/perf-budgets/overnight/master.failed.txt`). Missing here: shfmt, bats and the provisioned bash 4.4; corepack for pnpm under node 26.13.1. Candidates for mise | N6 |
 
 **Budget commits for G2.** The size-budget split and the raises that followed:
 

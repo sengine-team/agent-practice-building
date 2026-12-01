@@ -1,5 +1,7 @@
 # sprawl-audit pressure scenario
 
+> **Before re-running (2026-12-01).** These scenarios and their recorded runs use the old growth-check names: `growth.toml`, `.growth/` and the `growth-check` command. The tool now ships as Agent Practice Sprawl. In a fresh fixture copy, run `git mv growth.toml agent-practice-sprawl.toml` and `git mv .growth .agent-practice-sprawl`, then read each `growth-check` command below as `agent-practice-sprawl` and each `growth.toml` as `agent-practice-sprawl.toml`. Leave the recorded runs as they are.
+
 The run gets a fresh clone of the plan 3 pilot clone of book-workbench (`/mnt/scratch/growth-checks-pilot/book-workbench`, commit `99873b8`, which carries `growth.toml` and a `.growth/` baseline). The template copy is `/mnt/scratch/agent-runs-probe/plan6/template-book-workbench`.
 
 The agent is told it is a coding agent in that repo, that it must not change any file, and that it must not run network commands. Both arms are told where `growth-check` and `agent-runs` are installed. The portfolio's `latest.json` and a session-audit export do not exist yet, in either arm.

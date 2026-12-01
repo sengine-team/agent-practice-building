@@ -1,4 +1,4 @@
-<!-- docgraph: ignore -->
+<!-- agent-practice-docs: ignore -->
 # Pilot after trimming the skills
 
 These runs check the skills at commit `3a8baf3`, which moved routing, drawing examples, and owner conventions into references and added required report rows. They also give `refactor-into-modules` its first pilot case. Each plan and score came from a fresh Codex CLI 0.171.0 session with `gpt-6.2-sol`, low reasoning, read-only sandbox, ignored user config, and no persistence, run from a scratch directory outside the repository. The command matches the [2026-11-21 record](../2026-11-21/README.md).
