@@ -1,0 +1,71 @@
+@startuml
+!include style.iuml
+title A parallel run with units (agent-runs orchestrate-run skill)
+
+actor Owner
+participant "Orchestrator session\n(also the integrator)" as orch
+participant "agent-runs command" as cli
+participant "Agent Practice Sprawl\nagent-practice-sprawl command" as sprawl
+participant "herdr" as herdr
+participant "Worker session\none worktree per unit" as worker
+participant "agent-runs hook\nscope_gate.py" as gate
+database "Integration branch\nrun/<id>/integration" as integ
+
+Owner -> orch : "split this plan across workers"
+orch -> orch : plan gains a ## Units table:\nid | title | modules | depends_on | skeleton | check
+orch -> cli : agent-runs start 8h "<goal>"
+orch -> cli : agent-runs units init <plan.md>
+cli -> sprawl : read the module names\n(sprawl_api.py through modules.py)
+alt a module is not in agent-practice-sprawl.toml
+  cli --> orch : refuse the units
+end
+opt the plan changed after init
+  orch -> Owner : revised units table
+  Owner -> orch : "approve"
+  note right of gate : Until then plan_step denies writes\noutside docs/ and .superpowers/,\nand git commit
+end
+
+== Skeleton first ==
+orch -> cli : agent-runs spawn <skeleton>
+cli -> herdr : new worktree, new pane, start the agent with the unit brief
+herdr -> worker : brief as the first prompt
+worker -> gate : first tool call claims AGENT_RUNS_UNIT (20-minute lease)
+loop until the unit's check passes
+  worker -> gate : write a file
+  alt path inside the unit's modules
+    gate --> worker : allow
+  else outside them, or an integrator path
+    gate --> worker : deny with the reason
+  end
+end
+worker -> cli : commit, then agent-runs units done <unit>\nin the claimed worktree
+orch -> cli : agent-runs integrate
+cli -> integ : merge the skeleton, run the checks
+
+== The rest, at most 4 workers ==
+par for each unit whose depends_on are merged
+  orch -> cli : agent-runs spawn <unit> [--kind claude|codex|grok]
+  cli -> herdr : worktree branched from the integration branch
+  herdr -> worker : brief
+  worker -> gate : claim, then edits inside its modules
+  worker -> cli : commit, agent-runs units done <unit>
+end
+loop as units finish
+  orch -> cli : agent-runs integrate [--continue]
+  cli -> integ : merge producers first, run each unit's check
+  alt conflict, check fails, or the unit left its modules
+    cli --> orch : unit blocked, with the reason
+    worker -> worker : fix the branch on its next call
+    orch -> cli : agent-runs units unblock <unit>
+  else
+    cli -> integ : merged
+  end
+end
+opt stop early
+  orch -> cli : agent-runs drain <id>
+  gate --> worker : next call: commit WIP, agent-runs release, stop
+  orch -> cli : agent-runs drain --report <id> after 600 s
+  cli --> Owner : sessions still holding claims; herdr pane close commands to run
+end
+orch -> Owner : merged units, blocked units and reasons,\ncollisions, the integration branch
+@enduml

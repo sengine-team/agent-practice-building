@@ -15,6 +15,7 @@ These pictures show how the Agent Practices products fit together and how work m
 | [Research to release](research-to-release.svg) | How a question becomes a report, a numbered decision, a plan, a gated build, a release and a pilot whose problems return as follow-up rows. | [decisions.md](../../superpowers/specs/growth-and-agent-runs/decisions.md), the plans, and the release-and-deploy and install steps |
 | [Turn-end hooks](turn-end-hooks.svg) | Every Stop hook that fires when a Claude Code turn ends, what each one checks, and which can block. | `hooks/hooks.json` of each enabled plugin; agent-runs `hook.py`, Agent Practice Docs `completion_gate.py`, both sprawl `stop_hook.py`, writing-python `coarse_typecheck.sh` |
 | [Agent run lifecycle](agent-runs-lifecycle.svg) | A declared run from `agent-runs start` through binding, progress, the stuck rules, a pause and resume, and the deadline. | agent-plugins `marketplace/plugins/agent-runs/scripts/agent_runs/hook.py`, `decide.py`, `progress.py` |
+| [Parallel run with units](orchestrate-run.svg) | The orchestrate-run flow: units checked against the sprawl modules, the owner approving a changed plan, the skeleton merged first, workers held inside their modules, the integrator merging and blocking, and an early drain. | agent-runs `skills/orchestrate-run/SKILL.md`, `scope_gate.py`, `cli_parallel.py` |
 
 `names.puml` lists every box and participant. `style.iuml` is the shared look, copied from Agent Practice Sprawl's diagrams. Each picture has its PNG and SVG beside the source.
 
@@ -29,8 +30,8 @@ These pictures show how the Agent Practices products fit together and how work m
 From this folder, after changing a `.puml` file:
 
 ```sh
-plantuml -tsvg context.puml research-to-release.puml turn-end-hooks.puml agent-runs-lifecycle.puml
-plantuml -tpng context.puml research-to-release.puml turn-end-hooks.puml agent-runs-lifecycle.puml
+plantuml -tsvg context.puml research-to-release.puml turn-end-hooks.puml agent-runs-lifecycle.puml orchestrate-run.puml
+plantuml -tpng context.puml research-to-release.puml turn-end-hooks.puml agent-runs-lifecycle.puml orchestrate-run.puml
 ```
 
 Commit each source with its SVG and PNG. Remove the `context.cmapx` file PlantUML writes beside the PNG.
