@@ -2,7 +2,7 @@
 
 Research on how to build, verify, and supervise coding agents for the projects on this machine.
 
-Notes for one question live under `research_notes/<kebab-case-title>/`. The written-up document lives under `reports/<kebab-case-title>.md`. Paths have no spaces, because docgraph cannot resolve link targets that contain them.
+Notes for one question live under `research_notes/<kebab-case-title>/`. The written-up document lives under `reports/<kebab-case-title>.md`. Use kebab-case paths without spaces.
 
 The first report is [reports/agent-verification-patterns.md](reports/agent-verification-patterns.md), from the Claude Code team's 16 November 2026 verification post and a web pass on loops, oracles, review gates, and turning misses into rules. The gap pass is [reports/verification-research-gaps.md](reports/verification-research-gaps.md). The repo match is [reports/verification-skills-for-local-repos.md](reports/verification-skills-for-local-repos.md).
 
