@@ -16,16 +16,16 @@ These pictures show how the Agent Practices products fit together and how work m
 | [Turn-end hooks](turn-end-hooks.svg) | Every Stop hook that fires when a Claude Code turn ends, what each one checks, and which can block. | `hooks/hooks.json` of each enabled plugin; agent-runs `hook.py`, Agent Practice Docs `completion_gate.py`, both sprawl `stop_hook.py`, writing-python `coarse_typecheck.sh` |
 | [Agent run lifecycle](agent-runs-lifecycle.svg) | A declared run from `agent-runs start` through binding, progress, the stuck rules, a pause and resume, and the deadline. | agent-plugins `marketplace/plugins/agent-runs/scripts/agent_runs/hook.py`, `decide.py`, `progress.py` |
 | [Parallel run with units](orchestrate-run.svg) | The orchestrate-run flow: units checked against the sprawl modules, the owner approving a changed plan, the skeleton merged first, workers held inside their modules, the integrator merging and blocking, and an early drain. | agent-runs `skills/orchestrate-run/SKILL.md`, `scope_gate.py`, `cli_parallel.py` |
-| [Install layout](install-layout.svg) | The six folders Claude Code loads Agent Practices plugins from, one per marketplace, including the old sprawl and the docs plugin built inside its development checkout. | `claude plugin marketplace list` and `claude plugin list` on 2026-12-01 |
+| [Install layout](install-layout.svg) | The six places Claude Code loads Agent Practices plugins from. The host-providers folder serves four products' marketplaces, so six places serve nine marketplaces, including the old sprawl and the docs plugin built inside its development checkout. | `claude plugin marketplace list` and `claude plugin list` on 2026-12-01 |
 
 `names.puml` lists every box and participant. `style.iuml` is the shared look, copied from Agent Practice Sprawl's diagrams. Each picture has its PNG and SVG beside the source.
 
 ## What the pictures show that the products' own pictures do not
 
 - **Two sprawl plugins are enabled at once.** The old `sprawl@sprawl-local` 0.1.0 and `agent-practice-sprawl` both register a PreToolUse and a Stop hook. Each acts only in a repo with its own opt-in marker, but both start on every turn.
-- **agent-runs ignores documentation commits as progress.** A commit that only changes files under `docs/` or `.superpowers/` does not count. A run in a documentation repository that works only under `docs/` can pause after its stuck limit, 45 minutes for a default run.
+- **agent-runs ignores documentation commits as progress.** A commit that only changes files under `docs/` or `.superpowers/` does not count. A progress file that gains lines still does. A run in a documentation repository that commits only under `docs/`, with no progress file, can pause after its stuck limit, 45 minutes for a default run.
 - **The docs plugin loads from a development checkout.** Claude Code reads Agent Practice Docs from `/mnt/work/projects/agent-practice-docs/dist/claude-repo`, a git-ignored build folder rebuilt in place. Every other product loads from a folder under `/home/ntw/.local/share` or the copied agent-plugins marketplace.
-- **Blocking depends on the hook and its mode.** The Agent Practice Docs gate blocks on any new dangling link, whatever the mode. agent-runs blocks only for a rule in enforce mode or a passed deadline in enforce mode. The sprawl hooks block only in enforce mode. The writing-language hook never blocks.
+- **Blocking depends on the hook and its mode.** The Agent Practice Docs gate blocks on any new dangling link, whatever the mode. agent-runs blocks only for a rule in enforce mode, the deadline rule included. The sprawl hooks block only in enforce mode. The writing-language hook never blocks: `coarse_typecheck.sh` always exits 0.
 
 ## Render the pictures again
 

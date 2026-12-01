@@ -6,7 +6,7 @@ last_verified: 2026-12-01
 
 # Where the Agent Practices code needs splitting, 2026-12-01
 
-Two modules need splitting work now. agent-plugins' `agent_runs` passes its 4,000-line ceiling only under a sign-off that expires on 2026-12-24. Agent Practice Docs' `index` and `retrieval-trials` modules are past the 2,500-line soft target, and one function there is at cyclomatic complexity 26. Every other product repository is inside its budgets, though several modules are near their limits.
+Two modules need splitting work now. agent-plugins' `agent_runs` passes its 4,000-line ceiling only under a sign-off that expires on 2026-12-24. Agent Practice Docs' `index` and `retrieval-trials` modules are past the 2,500-line soft target, and one function there is at cyclomatic complexity 26. In the other repositories no module is over its budget, though several are near their limits. Two of them fail other checks: Agent Practice Diagramming is due a redesign of its `tests` budget, and Agent Knowledge has 53 unpushed commits against a limit of 30.
 
 Each repository was checked read-only with `agent-practice-sprawl check --no-update`, version 0.2.0, on 2026-12-01. The baselines were not changed.
 
@@ -63,7 +63,7 @@ Four smaller items in the same repository:
 
 ## This research repository
 
-There is little code here to split. sprawl sees only the benchmark and trial scripts under `research_notes/`, 558 lines of budget, and the test records. Two config items remain for the owner:
+There is little code here to split. sprawl sees only the benchmark and trial scripts under `research_notes/`, 485 lines against a budget of 558, and the test records. Two config items remain for the owner:
 
 - **Write the `research_notes` charter.** Its `owns` is empty. Suggested wording: "Scratch code behind research results: benchmarks and trial scripts, kept to reproduce a recorded number."
 - **List the 11 loose Python files.** They are one-off scripts in no package, so sprawl warns on every check that their imports go unchecked. Add `[graph] loose = ["research_notes/**/*.py"]` to say that on purpose.
