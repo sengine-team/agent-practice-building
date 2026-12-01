@@ -1,0 +1,15 @@
+' Shared look for the activity and sequence diagrams. Copied from agent-practice-sprawl docs/diagrams/style.iuml.
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ActivityBorderColor #1168BD
+skinparam ActivityBackgroundColor #EEF4FB
+skinparam ActivityDiamondBorderColor #1168BD
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam NoteBackgroundColor #FFF8DC
+skinparam NoteBorderColor #B8A000
+skinparam SequenceLifeLineBorderColor #1168BD
+skinparam SequenceParticipantBorderColor #1168BD
+skinparam SequenceParticipantBackgroundColor #EEF4FB
+skinparam SequenceGroupBorderColor #888888

@@ -1,0 +1,58 @@
+@startuml
+!include style.iuml
+title From a research question to an installed plugin
+
+|Agent Practice Building|
+start
+:Owner asks a question;
+:Research notes under research_notes/<topic>/
+and a report under reports/;
+repeat
+  :Write the choices into a spec under
+  docs/superpowers/specs/<topic>/;
+  |Owner|
+  :Read the report and the spec;
+backward:Revise the spec, or research more;
+repeat while (Approved, as a numbered decision\nin decisions.md?) is (no) not (yes)
+|Agent Practice Building|
+:Write the plan under docs/superpowers/plans/
+with ## Complexity budget and ## Library search;
+:agent-practice-sprawl plan-lint;
+if (Plan lint passes?) then (no)
+  :Fix the plan;
+  note right: Over-budget items need the\nowner's quoted approval line
+endif
+|Product repository|
+:Build on a branch or worktree
+in the product's repository;
+repeat
+  :Run the repository's gate:
+  just ci or make test, agent-practice-sprawl check,
+  agent-practice-docs check --strict;
+backward:Fix the finding;
+repeat while (Gate passes?) is (no) not (yes)
+:Review: adversarial-review reviewer,
+then readability-editor for prose;
+|Owner|
+if (Release authorized?) then (no)
+  :Branch waits;
+  stop
+endif
+|Product repository|
+:release-and-deploy: version, tag, push;
+:sh ./install.sh registers the plugin
+for each host on PATH;
+:Restart long-running sessions
+so they load the new version;
+|Agent Practice Building|
+:Pilot or live test on real repositories,
+recorded under research_notes/ or tests/;
+if (Problems found?) then (yes)
+  :Add follow-up rows (F, N, P codes)
+  to decisions.md;
+  note right: They return as plans\nfor the next round
+else (no)
+  :Close the rows with their evidence;
+endif
+stop
+@enduml

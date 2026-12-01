@@ -1,0 +1,33 @@
+@startuml
+!include <C4/C4_Context>
+!include names.puml
+title Agent Practices family: system context (2026-12-01)
+
+Person(owner, $ownerLabel, "Asks questions, decides, approves releases and enforce mode")
+System_Ext(agent, $agentLabel, "Runs skills, calls the CLIs and fires each installed plugin's hooks")
+System_Ext(target, $targetLabel, "The repositories the agents change. Each may carry agent-practice-sprawl.toml and agent-practice-docs.toml")
+
+System(building, $buildingLabel, "Research, decisions, specs, plans and pilot records. Ships nothing")
+
+System_Boundary(family, "Shipped plugins and tools") {
+  System(architecture, $architectureLabel, "design-a-user-flow, design-module-boundaries, decision-records, scope-budget and four more skills", $link="https://github.com/sengine-team/agent-practice-architecture/blob/main/docs/diagrams/context.svg")
+  System(builds, $buildsLabel, "Finds a project's real checks and puts them behind just recipes. PreToolUse hook suggests the recipe for a bare pytest", $link="https://github.com/sengine-team/agent-practice-builds/blob/main/docs/diagrams/context.svg")
+  System(sprawl, $sprawlLabel, "Budgets, baseline, boundaries and plan lint. Opt-in Stop hook", $link="https://github.com/sengine-team/agent-practice-sprawl/blob/master/docs/diagrams/context.svg")
+  System(docs, $docsLabel, "Indexes Markdown, checks links and lifecycle, writing engine. Stop gate blocks on new dangling links")
+  System(diagramming, $diagrammingLabel, "Draws PlantUML pictures before a change", $link="https://github.com/sengine-team/agent-practice-diagramming/blob/main/docs/architecture/diagrams/system-context.svg")
+  System(writingcode, $writingcodeLabel, "Per-language rules and gates. PostToolUse lint and Stop typecheck hooks", $link="https://github.com/sengine-team/agent-practice-writing-code/blob/main/docs/diagrams/context.svg")
+  System(plugins, $pluginsLabel, "agent-runs, writing-docs, adversarial-review, release-and-deploy and others. Still carries the old sprawl and agentic-design")
+}
+System(knowledge, $knowledgeLabel, "Verified facts and proposals that every agent searches")
+
+Rel(owner, building, "Reads reports, records decisions")
+Rel(owner, agent, "Gives tasks, declares runs")
+Rel(building, family, "Decisions, specs and plans become changes in", "plans")
+Rel_Back(building, family, "Pilots and live tests are recorded in", "research notes")
+Rel(agent, family, "Loads skills, runs CLIs, fires hooks", "plugin install per host")
+Rel(agent, target, "Edits and commits")
+Rel(sprawl, target, "Measures against the baseline")
+Rel(docs, target, "Indexes and checks Markdown")
+Rel(plugins, sprawl, "agent-runs reads module scopes through", "agent-practice-sprawl CLI")
+Rel(agent, knowledge, "Searches and writes facts", "knowledge-remember, MCP")
+@enduml

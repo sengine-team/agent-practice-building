@@ -1,0 +1,46 @@
+@startuml
+!include style.iuml
+title A declared agent run, from start to end (agent-runs, agent-plugins master)
+
+actor Owner
+participant "Agent host" as host
+participant "agent-runs command\nscripts/agent-runs" as runscli
+participant "agent-runs hook\nhooks/common/hook.py" as runs
+database "agent-runs state\nrun and session records,\nevents.jsonl" as state
+
+Owner -> host : "work for 4 hours on ..."
+host -> runscli : declare-run skill: agent-runs start 4h "<goal>"
+runscli -> state : run record (deadline, agent cap, stuck=45m)\nand a pending note for this folder
+runscli --> host : "Run r-...: <goal> until 22:43 (4h) ..."\n"Bound when this session's next tool call runs."
+host -> runs : next PreToolUse
+runs -> state : claim the pending note, bind the session to the run
+loop every hook call until the run ends
+  host -> runs : PreToolUse, PostToolUse, Stop, SubagentStart ...
+  runs -> state : progress stamp: newest code commit outside docs/\nand .superpowers/, or a progress file that gained lines
+  runs -> runs : judge: no-progress, gate-repeat, gate-rate, no-tool-turns,\nagents-per-item, max-agents, repeat-call, ping-pong, reread
+  alt a rule fires and its mode is enforce
+    runs -> state : pause the session, log the event
+    runs -> Owner : notify command (pause and its reason)
+    runs --> host : deny writes and tool calls;\nreads and the run's report file stay allowed
+    host -> host : agent writes the short report and stops
+    Owner -> host : any prompt (or agent-runs resume <id>)
+    host -> runs : UserPromptSubmit from the owner
+    runs -> state : log "resume", clear the pause
+  else a rule fires in observe mode
+    runs -> state : log the "would pause" event only
+    runs --> host : allow
+  else nothing fires
+    runs --> host : allow
+  end
+end
+== Deadline ==
+host -> runs : first call after 22:43
+alt deadline rule in enforce mode
+  runs --> host : wrap up: write the report within 15 minutes
+  host -> runs : a call 15 minutes later
+  runs -> state : end the run
+  runs -> Owner : notify command (ended by deadline)
+else deadline rule in observe mode
+  runs -> state : log the "would wrap up" event
+end
+@enduml

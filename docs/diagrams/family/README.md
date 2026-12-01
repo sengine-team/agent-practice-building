@@ -1,0 +1,36 @@
+---
+kind: reference
+status: active
+created: 2026-12-01
+last_verified: 2026-12-01
+---
+
+# Agent Practices family pictures
+
+These pictures show how the Agent Practices products fit together and how work moves between them. Each product's own architecture pictures live in its repository. The context picture links to them.
+
+| Picture | What it shows | Follows |
+| --- | --- | --- |
+| [Family context](context.svg) | The owner, a coding agent session, this research repository, the seven shipped products and Agent Knowledge. Each product box links to that product's own context picture. | Each product's README and `docs/diagrams/`, and the plugins enabled in `~/.claude/settings.json` on 2026-12-01 |
+| [Research to release](research-to-release.svg) | How a question becomes a report, a numbered decision, a plan, a gated build, a release and a pilot whose problems return as follow-up rows. | [decisions.md](../../superpowers/specs/growth-and-agent-runs/decisions.md), the plans, and the release-and-deploy and install steps |
+| [Turn-end hooks](turn-end-hooks.svg) | Every Stop hook that fires when a Claude Code turn ends, what each one checks, and which can block. | `hooks/hooks.json` of each enabled plugin; agent-runs `hook.py`, Agent Practice Docs `completion_gate.py`, both sprawl `stop_hook.py`, writing-python `coarse_typecheck.sh` |
+| [Agent run lifecycle](agent-runs-lifecycle.svg) | A declared run from `agent-runs start` through binding, progress, the stuck rules, a pause and resume, and the deadline. | agent-plugins `marketplace/plugins/agent-runs/scripts/agent_runs/hook.py`, `decide.py`, `progress.py` |
+
+`names.puml` lists every box and participant. `style.iuml` is the shared look, copied from Agent Practice Sprawl's diagrams. Each picture has its PNG and SVG beside the source.
+
+## What the pictures show that the products' own pictures do not
+
+- **Two sprawl plugins are enabled at once.** The old `sprawl@sprawl-local` 0.1.0 and `agent-practice-sprawl` both register a PreToolUse and a Stop hook. Each acts only in a repo with its own opt-in marker, but both start on every turn.
+- **agent-runs ignores documentation commits as progress.** A commit that only changes files under `docs/` or `.superpowers/` does not count. A run in a documentation repository that works only under `docs/` can pause after its stuck limit, 45 minutes for a default run.
+- **Blocking depends on the hook and its mode.** The Agent Practice Docs gate blocks on any new dangling link, whatever the mode. agent-runs blocks only for a rule in enforce mode or a passed deadline in enforce mode. The sprawl hooks block only in enforce mode. The writing-language hook never blocks.
+
+## Render the pictures again
+
+From this folder, after changing a `.puml` file:
+
+```sh
+plantuml -tsvg context.puml research-to-release.puml turn-end-hooks.puml agent-runs-lifecycle.puml
+plantuml -tpng context.puml research-to-release.puml turn-end-hooks.puml agent-runs-lifecycle.puml
+```
+
+Commit each source with its SVG and PNG. Remove the `context.cmapx` file PlantUML writes beside the PNG.

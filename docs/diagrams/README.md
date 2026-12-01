@@ -5,6 +5,8 @@ status: active
 
 # Triage inspector design examples
 
+The [Agent Practices family pictures](family/README.md) show how the products fit together, the path from research to release, the hooks that fire at the end of a turn, and an agent run from start to end.
+
 The [Salt component recipes](salt-patterns/README.md) cover native primitives, composed controls, and gaps that need another diagram or prototype.
 
 These examples illustrate the flow skill's hypothetical triage inspector. Use the wireframe to review layout and the sequence to review the proposed interaction with the review operation.

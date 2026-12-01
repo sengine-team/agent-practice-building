@@ -1,0 +1,54 @@
+@startuml
+!include style.iuml
+title What fires when a Claude Code turn ends (plugins enabled on omarchy-main, 2026-12-01)
+
+actor Owner
+participant "Agent host\n(Claude Code)" as host
+participant "agent-runs hook\nhooks/common/hook.py Stop" as runs
+participant "Agent Practice Docs gate\ncompletion_gate.py --gate" as docsgate
+participant "Agent Practice Sprawl\nstop_hook.py" as sprawlhook
+participant "old sprawl 0.1.0\nstop_hook.py" as oldsprawl
+participant "writing-<language>\ncoarse_typecheck.sh" as typecheck
+
+host -> host : model ends its turn
+note over host
+  Claude Code starts every matching Stop hook
+  for the event and waits for all of them.
+end note
+par
+  host -> runs : Stop payload
+  runs -> runs : bind session, judge the rules
+  alt run past its deadline, or a rule fires in enforce mode
+    runs --> host : block: write the report, or wrap up
+  else
+    runs --> host : allow (observe-mode rules are only logged)
+  end
+else
+  host -> docsgate : Stop
+  docsgate -> docsgate : agent-practice-docs check --blocking-only\nagainst the SessionStart snapshot
+  alt new dangling link since the session started
+    docsgate --> host : exit 2, block with the link list
+  else
+    docsgate --> host : allow, print new advisories
+  end
+else
+  host -> sprawlhook : Stop
+  alt .claude/agent-practice-sprawl-gate.local present and tree changed
+    sprawlhook -> sprawlhook : just agent-practice-sprawl --format json\n(or the bundled check), 30 s limit
+    sprawlhook --> host : enforce and a FAIL: block once per tree;\nobserve: summary only
+  else
+    sprawlhook --> host : silent
+  end
+else
+  host -> oldsprawl : Stop
+  oldsprawl --> host : acts only with .claude/sprawl-gate.local\n(or the older .claude/growth-checks-gate.local)
+else
+  host -> typecheck : Stop
+  typecheck --> host : with .claude/writing-<language>-gate.local and a file\nin that language touched: advisory typecheck; always exits 0
+end
+alt any hook blocked
+  host -> host : model continues with the block reasons
+else none blocked
+  host -> Owner : turn ends
+end
+@enduml

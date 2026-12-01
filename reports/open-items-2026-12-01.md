@@ -59,6 +59,13 @@ This review read the decision table, the rollout plan, every plan, the handoffs,
 
 - **Re-home the writing checker's leftovers.** Its engine moved into Agent Practice Docs. The items are N1, where `session prepare` scans without a repo, and N2, where the checker doesn't offer paths it can resolve as links. The sandbox defect is the third: `writing prepare` succeeds outside `/mnt/work`, but the caller never sees the folder. Check Agent Practice Docs' issues, then file or close each.
 
+## Gaps found while drawing the family pictures
+
+The [family pictures](../docs/diagrams/family/README.md) were drawn from the installed hook files and the agent-runs code. Drawing them turned up two gaps.
+
+- **Two sprawl plugins run on every turn.** `sprawl@sprawl-local` 0.1.0 and `agent-practice-sprawl@agent-practice-sprawl-local` are both enabled in `~/.claude/settings.json`. Each registers a PreToolUse hook on edits and shell commands, and a Stop hook. Each Stop hook acts only in a repo with its own marker: `.claude/sprawl-gate.local` for the old one, `.claude/agent-practice-sprawl-gate.local` for the new one. Retiring the old plugin removes the duplicate starts. It waits on the other repositories' migration, which the owner deferred.
+- **agent-runs does not count documentation commits as progress.** `progress.py` counts a commit only when it changes a tracked file outside `docs/`, `.superpowers/` and files named `progress*`. In a research repository like this one, a stretch of work that only touches `docs/` looks like no progress. The run then pauses after its stuck limit, 45 minutes by default. A per-run setting for progress paths would fix it. File it in agent-plugins.
+
 ## Records fixed on 2026-12-01
 
 - **Decision table.** Eleven rows were closed with their evidence: N3, N4, N5, N6, N7, N8, N10, N11 and F12, plus the two plan 5 rows, R7 and C2. The "What is open now" block now points here.
