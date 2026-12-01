@@ -1,0 +1,50 @@
+atomic-write family repos= 18
+sha256-of-file family repos= 15
+json read/write family repos= 25
+## writing.py
+gmail-cli/src/gmail_cli/writing.py ~ outlook-cli/src/outlook_cli/writing.py 0.11
+gmail-cli/src/gmail_cli/writing.py ~ protonmail-cli/src/protonmail_cli/writing.py 0.09
+outlook-cli/src/outlook_cli/writing.py ~ protonmail-cli/src/protonmail_cli/writing.py 0.11
+## reading.py
+gmail-cli/src/gmail_cli/reading.py ~ outlook-cli/src/outlook_cli/reading.py 0.06
+gmail-cli/src/gmail_cli/reading.py ~ protonmail-cli/src/protonmail_cli/reading.py 0.09
+outlook-cli/src/outlook_cli/reading.py ~ protonmail-cli/src/protonmail_cli/reading.py 0.07
+## output.py
+gmail-cli/src/gmail_cli/output.py ~ outlook-cli/src/outlook_cli/output.py 0.21
+gmail-cli/src/gmail_cli/output.py ~ protonmail-cli/src/protonmail_cli/output.py 0.22
+outlook-cli/src/outlook_cli/output.py ~ protonmail-cli/src/protonmail_cli/output.py 0.12
+## proposals.py
+gmail-cli/src/gmail_cli/proposals.py ~ outlook-cli/src/outlook_cli/proposals.py 0.07
+gmail-cli/src/gmail_cli/proposals.py ~ protonmail-cli/src/protonmail_cli/proposals.py 0.10
+gmail-cli/src/gmail_cli/proposals.py ~ household/src/finances/proposals.py 0.03
+outlook-cli/src/outlook_cli/proposals.py ~ protonmail-cli/src/protonmail_cli/proposals.py 0.08
+outlook-cli/src/outlook_cli/proposals.py ~ household/src/finances/proposals.py 0.05
+protonmail-cli/src/protonmail_cli/proposals.py ~ household/src/finances/proposals.py 0.04
+## errors.py
+gmail-cli/src/gmail_cli/errors.py ~ outlook-cli/src/outlook_cli/errors.py 0.43
+gmail-cli/src/gmail_cli/errors.py ~ protonmail-cli/src/protonmail_cli/errors.py 0.18
+outlook-cli/src/outlook_cli/errors.py ~ protonmail-cli/src/protonmail_cli/errors.py 0.19
+## state.py
+gmail-cli/src/gmail_cli/state.py ~ outlook-cli/src/outlook_cli/state.py 0.09
+gmail-cli/src/gmail_cli/state.py ~ protonmail-cli/src/protonmail_cli/state.py 0.14
+outlook-cli/src/outlook_cli/state.py ~ protonmail-cli/src/protonmail_cli/state.py 0.07
+## jsonio.py
+disc-to-jellyfin/src/disc_to_jellyfin/captions/jsonio.py ~ local-generation-services/tools/appearance_lib/jsonio.py 0.36
+disc-to-jellyfin/src/disc_to_jellyfin/captions/jsonio.py ~ public-domain-mirror-tool/src/corpus_mirror/shared/jsonio.py 0.16
+local-generation-services/tools/appearance_lib/jsonio.py ~ public-domain-mirror-tool/src/corpus_mirror/shared/jsonio.py 0.19
+## json_io.py
+pose-roundtrip/src/pose_roundtrip/json_io.py ~ face-photo-fit/json_io.py 0.17
+## tokens.py
+se-llm/se_llm/spine/tokens.py ~ se-llm-skills/se_llm_skills/spine/tokens.py 1.00
+se-llm/se_llm/spine/tokens.py ~ series-engine/series_engine/inventory/tokens.py 0.22
+se-llm-skills/se_llm_skills/spine/tokens.py ~ series-engine/series_engine/inventory/tokens.py 0.22
+## nlp.py
+prose-metrics/prose_metrics/vocab_primitives/nlp.py ~ se-llm/se_llm/engine/pipeline/nlp.py 0.04
+## install-shell.sh
+machine-configuration-common/sources/office-tower-2026-10-03/shell/install-shell.sh ~ machine-configuration-omarchy-basement/shell/install-shell.sh 0.99
+machine-configuration-common/sources/office-tower-2026-10-03/shell/install-shell.sh ~ machine-configuration-omarchy-main/shell/install-shell.sh 0.84
+machine-configuration-omarchy-basement/shell/install-shell.sh ~ machine-configuration-omarchy-main/shell/install-shell.sh 0.84
+## debug-with-agent.sh
+machine-configuration-common/sources/office-tower-2026-10-03/monitoring/debug-with-agent.sh ~ machine-configuration-omarchy-basement/monitoring/debug-with-agent.sh 0.99
+machine-configuration-common/sources/office-tower-2026-10-03/monitoring/debug-with-agent.sh ~ machine-configuration-omarchy-main/monitoring/debug-with-agent.sh 0.72
+machine-configuration-omarchy-basement/monitoring/debug-with-agent.sh ~ machine-configuration-omarchy-main/monitoring/debug-with-agent.sh 0.72

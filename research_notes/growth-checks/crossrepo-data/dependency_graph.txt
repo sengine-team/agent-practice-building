@@ -1,0 +1,18 @@
+Declared package deps
+  series-engine -> prose-metrics            pyproject [tool.uv.sources] path="../prose-metrics" editable
+  globe-civ -> ggengine                     Cargo path deps ../ggengine/crates/{protocol,spatial,sim-api}
+  book-workbench -> pdomain-ui (npm 0.13.0), pdomain-book-contracts>=0.2.0, pdomain-book-tools>=0.28.0, pdomain-ops>=0.12.0 (pdomain-index-pip)
+  pdomain/* apps -> pdomain-book-contracts, pdomain-book-tools, pdomain-ops, @pdomain/pdomain-ui (4 SPAs/GUIs)
+  pdomain-prep-for-pgdp -> oxipng-pybind
+Runtime / pinned checkout
+  book-workbench -> series-engine           --engine-root required; engine_runtime.py checks git rev-parse HEAD == reviewed revision; imports series_engine dynamically
+sys.path / PYTHONPATH imports
+  vid-invocation -> local-generation-services (17), mpfb-extended (10)
+  face-photo-fit -> local-generation-services (4)
+  mpfb-extended -> local-generation-services (2), human-metrics (1)
+  book-workbench -> series-engine (1)
+Tracked symlinks into other repos
+  vid-invocation -> local-generation-services/skills/* (40 links)
+  local-generation-services, character-style-lab -> vid-invocation/work/nordic-amazon-cxpulp
+  machine-configuration-omarchy-main -> omarchy-cheatsheet
+No git submodules; no package.json file: deps; no cross-repo Cargo path deps besides globe-civ.

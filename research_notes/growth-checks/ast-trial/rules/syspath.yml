@@ -1,0 +1,8 @@
+id: sys-path-insert
+language: python
+severity: warning
+message: sys.path mutation
+rule:
+  any:
+    - pattern: sys.path.insert($$$)
+    - pattern: sys.path.append($$$)

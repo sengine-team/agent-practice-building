@@ -1,0 +1,68 @@
+total clones 3656 cross-repo 920 cross lines 66130
+
+# repo pairs (clones, lines)
+790 57317 se-llm se-llm-skills
+39 3833 machine-configuration-common machine-configuration-omarchy-basement
+28 1577 agent-knowledge machine-configuration-common
+20 1774 machine-configuration-common omarchy-auth-prompts
+9 434 machine-configuration-common machine-configuration-omarchy-main
+7 341 prose-metrics series-engine
+5 106 book-workbench series-engine
+5 331 character-style-lab local-generation-services
+4 89 docgraph-mcp shared-devtools
+4 123 local-generation-services mpfb-extended
+3 67 docgraph-mcp series-engine
+2 43 agent-plugins shared-devtools
+1 16 character-style-lab vid-invocation
+1 36 character-style-lab face-photo-fit
+1 25 local-generation-services vid-invocation
+1 18 public-domain-mirror-tool se-llm-skills
+
+# top 20 cross clones
+1292 se-llm-skills/tests/test_review_items.py:34-1325 se-llm/tests/test_review_items.py:34-1325 python
+827 se-llm-skills/tests/test_section_prescan.py:214-1040 se-llm/tests/test_section_prescan.py:247-1073 python
+756 se-llm-skills/se_llm_skills/engine/pipeline/review_items.py:15-770 se-llm/se_llm/engine/pipeline/review_items.py:15-770 python
+691 se-llm-skills/se_llm_skills/engine/dispatch/review_pipeline.py:1363-2053 se-llm/se_llm/engine/dispatch/review_pipeline.py:1538-2228 python
+606 machine-configuration-common/sources/office-tower-2026-10-03/b2-mount/install-b2-mount.sh:1-606 machine-configuration-omarchy-basement/b2-mount/install-b2-mount.sh:1-606 bash
+529 se-llm-skills/se_llm_skills/engine/pipeline/mechanical_preflight.py:101-629 se-llm/se_llm/engine/pipeline/mechanical_preflight.py:99-627 python
+528 se-llm-skills/tests/engine/dispatch/test_prior_waves_coord_fix.py:116-643 se-llm/tests/engine/dispatch/test_prior_waves_coord_fix.py:116-643 python
+489 se-llm-skills/se_llm_skills/engine/pipeline/review_items.py:799-1287 se-llm/se_llm/engine/pipeline/review_items.py:805-1293 python
+454 se-llm-skills/se_llm_skills/engine/dispatch/review_pipeline.py:2959-3412 se-llm/se_llm/engine/dispatch/review_pipeline.py:3884-4337 python
+439 se-llm-skills/se_llm_skills/engine/pipeline/dictionary_lookup_ledger.py:1-439 se-llm/se_llm/engine/pipeline/dictionary_lookup_ledger.py:1-439 python
+389 se-llm-skills/tests/test_apply_review_batch.py:11-399 se-llm/tests/test_apply_review_batch.py:11-399 python
+382 se-llm-skills/authoring/scripts/validate_corpus_examples.py:58-439 se-llm/authoring/scripts/validate_corpus_examples.py:59-440 python
+361 se-llm-skills/tests/test_apply_edits.py:8-368 se-llm/tests/test_apply_edits.py:8-368 python
+360 se-llm-skills/tests/test_chunk_file.py:225-584 se-llm/tests/test_chunk_file.py:225-584 python
+354 se-llm-skills/tests/engine/test_content_reuse.py:23-376 se-llm/tests/engine/test_content_reuse.py:23-376 python
+350 se-llm-skills/tests/engine/dispatch/test_nested_quotes_wave.py:348-697 se-llm/tests/engine/dispatch/test_nested_quotes_wave.py:352-701 python
+344 se-llm-skills/tests/test_apply_edits.py:391-734 se-llm/tests/test_apply_edits.py:391-734 python
+343 se-llm-skills/se_llm_skills/engine/dispatch/review_pipeline.py:830-1172 se-llm/se_llm/engine/dispatch/review_pipeline.py:1043-1385 python
+331 se-llm-skills/se_llm_skills/rules/mechanical.py:26-356 se-llm/se_llm/rules/mechanical.py:24-354 python
+320 se-llm-skills/tests/test_dictionary_lookup_enrichment.py:12-331 se-llm/tests/test_dictionary_lookup_enrichment.py:12-331 python
+
+# top 25 file pairs by summed cloned lines
+5273 se-llm-skills/se_llm_skills/engine/dispatch/review_pipeline.py se-llm/se_llm/engine/dispatch/review_pipeline.py
+1458 se-llm-skills/authoring/scripts/corpus/loader.py se-llm/authoring/scripts/corpus/loader.py
+1315 se-llm-skills/tests/test_plan_waves.py se-llm/tests/test_plan_waves.py
+1315 se-llm-skills/tests/test_review_items.py se-llm/tests/test_review_items.py
+1271 se-llm-skills/se_llm_skills/engine/pipeline/review_items.py se-llm/se_llm/engine/pipeline/review_items.py
+1236 se-llm-skills/tests/engine/dispatch/test_item_batch_m7_routing.py se-llm/tests/engine/dispatch/test_item_batch_m7_routing.py
+1075 se-llm-skills/tests/test_prepare_review_run.py se-llm/tests/test_prepare_review_run.py
+1023 se-llm-skills/tests/test_section_prescan.py se-llm/tests/test_section_prescan.py
+945 se-llm-skills/se_llm_skills/review/prescan.py se-llm/se_llm/review/prescan.py
+869 se-llm-skills/se_llm_skills/engine/pipeline/prepare_run.py se-llm/se_llm/engine/pipeline/prepare_run.py
+855 se-llm-skills/se_llm_skills/engine/content_pipeline.py se-llm/se_llm/engine/content_pipeline.py
+854 se-llm-skills/se_llm_skills/engine/pipeline/plan_waves.py se-llm/se_llm/engine/pipeline/plan_waves.py
+849 se-llm-skills/tests/e2e/cli/test_se_llm_section_review.py se-llm/tests/test_collect_section_results_contract.py
+768 se-llm-skills/tests/engine/dispatch/test_nested_quotes_wave.py se-llm/tests/engine/dispatch/test_nested_quotes_wave.py
+729 se-llm-skills/tests/test_apply_edits.py se-llm/tests/test_apply_edits.py
+724 se-llm-skills/se_llm_skills/engine/pipeline/context_windows.py se-llm/se_llm/engine/pipeline/context_windows.py
+634 se-llm-skills/tests/test_item_batch.py se-llm/tests/test_item_batch.py
+633 se-llm-skills/tests/engine/dispatch/test_prior_waves_coord_fix.py se-llm/tests/engine/dispatch/test_prior_waves_coord_fix.py
+611 se-llm-skills/se_llm_skills/engine/pipeline/mechanical_preflight.py se-llm/se_llm/engine/pipeline/mechanical_preflight.py
+606 machine-configuration-common/sources/office-tower-2026-10-03/b2-mount/install-b2-mount.sh machine-configuration-omarchy-basement/b2-mount/install-b2-mount.sh
+581 se-llm-skills/tests/test_chunk_file.py se-llm/tests/test_chunk_file.py
+558 se-llm-skills/se_llm_skills/engine/dispatch/locate_edits.py se-llm/se_llm/engine/dispatch/locate_edits.py
+554 se-llm-skills/se_llm_skills/spine/store.py se-llm/se_llm/spine/store.py
+554 se-llm-skills/tests/engine/test_running_tasks_counter.py se-llm/tests/engine/test_running_tasks_counter.py
+537 se-llm-skills/tests/engine/dispatch/test_locate_edits.py se-llm/tests/engine/dispatch/test_locate_edits.py

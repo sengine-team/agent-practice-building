@@ -1,0 +1,7 @@
+id: ts-import
+language: tsx
+severity: hint
+message: import
+rule:
+  kind: import_statement
+  has: { field: source, pattern: $SRC }

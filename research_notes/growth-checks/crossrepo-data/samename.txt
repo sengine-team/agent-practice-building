@@ -1,0 +1,102 @@
+22 cli.py files=45 distinct=44 agent-knowledge agent-plugins book-workbench disc-to-jellyfin docgraph-mcp gmail-cli gpu-task-coordinator household human-metrics job-failure-debug local-generation-services local-model-delegation machine-configuration-common machine-configuration-omarchy-main mpfb-extended obsidian-integration outlook-cli protonmail-cli public-domain-mirror-tool restic-sets series-engine yazi-config
+11 install.sh files=28 distinct=28 agent-knowledge agent-plugins docgraph-mcp herdr-obsidian-links machine-configuration-common machine-configuration-omarchy-basement machine-configuration-omarchy-main obsidian-integration restic-sets se-llm-skills shared-devtools
+10 config.py files=10 distinct=10 docgraph-mcp gmail-cli herdr-obsidian-links household machine-configuration-omarchy-main outlook-cli public-domain-mirror-tool restic-sets se-llm-skills series-engine
+8 state.py files=8 distinct=8 agent-plugins gmail-cli machine-configuration-omarchy-main mpfb-extended obsidian-integration outlook-cli protonmail-cli series-engine
+8 registry.py files=11 distinct=11 job-failure-debug local-generation-services machine-configuration-omarchy-main prose-metrics public-domain-mirror-tool se-llm se-llm-skills series-engine
+8 catalog.py files=9 distinct=9 book-workbench human-metrics pose-roundtrip public-domain-mirror-tool se-llm se-llm-research se-llm-skills series-engine
+7 run.py files=10 distinct=9 agent-knowledge character-style-lab local-generation-services machine-configuration-omarchy-main mpfb-extended se-llm-skills series-engine
+7 report.py files=7 distinct=7 household local-generation-services machine-configuration-omarchy-main mpfb-extended obsidian-integration se-llm-research se-llm-skills
+6 store.py files=10 distinct=10 book-workbench gpu-task-coordinator machine-configuration-omarchy-main se-llm se-llm-skills series-engine
+6 paths.py files=10 distinct=10 book-workbench machine-configuration-omarchy-main obsidian-integration se-llm se-llm-research se-llm-skills
+6 models.py files=12 distinct=12 book-workbench gmail-cli household protonmail-cli public-domain-mirror-tool series-engine
+6 errors.py files=6 distinct=6 book-workbench gmail-cli machine-configuration-omarchy-main outlook-cli protonmail-cli se-llm
+5 validation.py files=6 distinct=6 human-metrics local-generation-services mpfb-extended outlook-cli series-engine
+5 runtime.py files=6 distinct=6 gmail-cli gpu-task-coordinator image-browser mpfb-extended outlook-cli
+5 run.sh files=6 distinct=6 local-generation-services machine-configuration-omarchy-main omarchy-auth-prompts se-llm vid-invocation
+5 proposals.py files=5 distinct=5 gmail-cli household outlook-cli protonmail-cli se-llm-skills
+5 prepare.py files=6 distinct=6 character-style-lab disc-to-jellyfin mpfb-extended se-llm vid-invocation
+5 export.py files=5 distinct=5 docgraph-mcp household image-browser mpfb-extended series-engine
+5 contracts.py files=9 distinct=9 book-workbench human-metrics local-generation-services prose-metrics series-engine
+4 workflow.py files=8 distinct=6 book-workbench disc-to-jellyfin local-generation-services mpfb-extended
+4 support.py files=5 distinct=5 dev-base gmail-cli public-domain-mirror-tool series-engine
+4 server.py files=6 distinct=6 agent-knowledge docgraph-mcp machine-configuration-common series-engine
+4 runner.py files=6 distinct=6 machine-configuration-omarchy-main mpfb-extended se-llm-skills series-engine
+4 rollback.sh files=4 distinct=2 dev-base machine-configuration-common machine-configuration-omarchy-basement omarchy-auth-prompts
+4 render.py files=9 distinct=9 local-generation-services mpfb-extended se-llm-skills series-engine
+4 progress.py files=4 distinct=4 public-domain-mirror-tool se-llm se-llm-skills series-engine
+4 profiles.py files=5 distinct=5 machine-configuration-omarchy-main protonmail-cli se-llm-skills series-engine
+4 model.py files=4 distinct=4 disc-to-jellyfin docgraph-mcp gpu-task-coordinator yazi-config
+4 measure.py files=8 distinct=8 local-generation-services mpfb-extended series-engine vid-invocation
+4 manifest.py files=7 distinct=7 agent-plugins public-domain-mirror-tool se-llm-skills series-engine
+4 lifecycle.py files=4 distinct=4 omarchy-auth-prompts se-llm-skills series-engine yazi-config
+4 gate.py files=4 distinct=4 mpfb-extended omarchy-auth-prompts outlook-cli series-engine
+4 context.py files=4 distinct=4 machine-configuration-omarchy-main mpfb-extended se-llm-skills series-engine
+4 collect.py files=5 distinct=5 se-llm se-llm-research se-llm-skills series-engine
+4 build.sh files=5 distinct=5 dev-base herdr-obsidian-links omarchy-auth-prompts shared-devtools
+4 artifacts.py files=5 distinct=5 oxipng-pybind prose-metrics series-engine yazi-config
+3 writing.py files=3 distinct=3 gmail-cli outlook-cli protonmail-cli
+3 watch.sh files=3 distinct=1 machine-configuration-common machine-configuration-omarchy-basement omarchy-auth-prompts
+3 virtual-display.sh files=3 distinct=2 machine-configuration-common machine-configuration-omarchy-basement machine-configuration-omarchy-main
+3 virtual-display-watch.sh files=3 distinct=1 machine-configuration-common machine-configuration-omarchy-basement machine-configuration-omarchy-main
+3 transport.py files=3 distinct=3 machine-configuration-omarchy-main protonmail-cli series-engine
+3 tokens.py files=3 distinct=2 se-llm se-llm-skills series-engine
+3 swap-in.sh files=3 distinct=1 machine-configuration-common machine-configuration-omarchy-basement omarchy-auth-prompts
+3 summarise.py files=3 distinct=1 machine-configuration-common machine-configuration-omarchy-basement omarchy-auth-prompts
+3 style.py files=3 distinct=3 mpfb-extended se-llm-skills series-engine
+3 stock-lock-test.sh files=3 distinct=1 machine-configuration-common machine-configuration-omarchy-basement omarchy-auth-prompts
+3 sources.py files=3 distinct=3 local-generation-services obsidian-integration se-llm
+3 sheet.py files=7 distinct=6 character-style-lab local-generation-services mpfb-extended
+3 settings.py files=3 distinct=3 book-workbench mpfb-extended omarchy-auth-prompts
+3 service.py files=4 distinct=4 book-workbench local-model-delegation series-engine
+3 security-key-status.py files=3 distinct=2 machine-configuration-common machine-configuration-omarchy-basement omarchy-auth-prompts
+3 review.py files=4 distinct=4 mpfb-extended se-llm-research series-engine
+3 restic-failure-alert.sh files=3 distinct=2 machine-configuration-common machine-configuration-omarchy-basement machine-configuration-omarchy-main
+3 resolve.py files=4 distinct=4 outlook-cli se-llm se-llm-skills
+3 release-security-key.py files=3 distinct=2 machine-configuration-common machine-configuration-omarchy-basement omarchy-auth-prompts
+3 refresh.py files=3 distinct=3 household machine-configuration-omarchy-main obsidian-integration
+3 reference.py files=3 distinct=3 mpfb-extended obsidian-integration series-engine
+3 reading.py files=3 distinct=3 gmail-cli outlook-cli protonmail-cli
+3 projection.py files=7 distinct=7 book-workbench mpfb-extended series-engine
+3 project.py files=3 distinct=2 se-llm se-llm-skills series-engine
+3 presets.py files=3 distinct=3 local-generation-services mpfb-extended series-engine
+3 pam-u2f-trace.py files=3 distinct=2 machine-configuration-common machine-configuration-omarchy-basement omarchy-auth-prompts
+3 output.py files=3 distinct=3 gmail-cli outlook-cli protonmail-cli
+3 nlp.py files=3 distinct=3 prose-metrics se-llm se-llm-skills
+3 metrics.py files=4 distinct=4 local-generation-services mpfb-extended series-engine
+3 main.ts files=4 distinct=4 agent-plugins ggengine immich-config
+3 loader.py files=5 distinct=5 se-llm se-llm-skills series-engine
+3 launch.py files=4 distinct=4 machine-configuration-omarchy-main se-llm-skills vid-invocation
+3 jsonio.py files=3 distinct=3 disc-to-jellyfin local-generation-services public-domain-mirror-tool
+3 inventory.py files=3 distinct=3 mpfb-extended se-llm-skills series-engine
+3 instrument.py files=3 distinct=1 machine-configuration-common machine-configuration-omarchy-basement omarchy-auth-prompts
+3 install-yubikey-auth.sh files=3 distinct=1 machine-configuration-common machine-configuration-omarchy-basement omarchy-auth-prompts
+3 install-shell.sh files=3 distinct=3 machine-configuration-common machine-configuration-omarchy-basement machine-configuration-omarchy-main
+3 install-pam-u2f-logging.sh files=3 distinct=1 machine-configuration-common machine-configuration-omarchy-basement omarchy-auth-prompts
+3 install-link-picker.sh files=3 distinct=2 machine-configuration-common machine-configuration-omarchy-basement machine-configuration-omarchy-main
+3 install-fido-wait-free.sh files=3 distinct=1 machine-configuration-common machine-configuration-omarchy-basement omarchy-auth-prompts
+3 install-fido-contention-watch.sh files=3 distinct=2 machine-configuration-common machine-configuration-omarchy-basement omarchy-auth-prompts
+3 install-backup.sh files=3 distinct=2 machine-configuration-common machine-configuration-omarchy-basement machine-configuration-omarchy-main
+3 harness.py files=4 distinct=4 agent-plugins series-engine yazi-config
+3 fixtures.py files=3 distinct=3 image-browser mpfb-extended prose-metrics
+3 findings.py files=4 distinct=4 se-llm se-llm-skills series-engine
+3 fido_locks.py files=3 distinct=2 machine-configuration-common machine-configuration-omarchy-basement omarchy-auth-prompts
+3 fido-wait-free.py files=3 distinct=1 machine-configuration-common machine-configuration-omarchy-basement omarchy-auth-prompts
+3 fido-contention-watch.py files=3 distinct=1 machine-configuration-common machine-configuration-omarchy-basement omarchy-auth-prompts
+3 display.py files=3 distinct=3 household mpfb-extended yazi-config
+3 dispatch.py files=3 distinct=3 job-failure-debug se-llm se-llm-skills
+3 diagnostics.py files=3 distinct=3 mpfb-extended omarchy-auth-prompts se-llm-skills
+3 debug-with-agent.sh files=3 distinct=3 machine-configuration-common machine-configuration-omarchy-basement machine-configuration-omarchy-main
+3 coverage.py files=4 distinct=4 book-workbench human-metrics mpfb-extended
+3 corpus.py files=3 distinct=3 mpfb-extended se-llm-research series-engine
+3 core.py files=23 distinct=23 disc-to-jellyfin mpfb-extended series-engine
+3 compose.py files=4 distinct=4 mpfb-extended se-llm se-llm-skills
+3 compare.py files=4 distinct=4 local-generation-services mpfb-extended series-engine
+3 common.sh files=3 distinct=1 machine-configuration-common machine-configuration-omarchy-basement omarchy-auth-prompts
+3 check.py files=3 distinct=3 disc-to-jellyfin machine-configuration-omarchy-main obsidian-integration
+3 case.sh files=3 distinct=1 machine-configuration-common machine-configuration-omarchy-basement omarchy-auth-prompts
+3 capture-system-config.sh files=3 distinct=2 machine-configuration-common machine-configuration-omarchy-basement machine-configuration-omarchy-main
+3 build.py files=3 distinct=3 se-llm-skills series-engine series-engine-source-docs
+3 base.py files=3 distinct=3 agent-plugins se-llm se-llm-skills
+3 apply.py files=4 distinct=4 machine-configuration-omarchy-main se-llm se-llm-skills
+3 adapters.py files=3 distinct=3 gpu-task-coordinator prose-metrics series-engine
+3 adapter.py files=5 distinct=5 machine-configuration-omarchy-main public-domain-mirror-tool series-engine

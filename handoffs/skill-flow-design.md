@@ -40,7 +40,7 @@ Use one scratch scene with one layer and one object. Start from the app's existi
 
 - Vercel's account of keeping product rationale with the repository and routing to canonical sources is at https://vercel.com/blog/teaching-agents-product-design-at-vercel.
 - BILL's account of exposing one component source of truth to people and agents is at https://www.bill.com/engineering/how-we-made-our-design-system-bilingual.
-- Local guidance consulted includes `README.md`, `reports/Verification skills for local repos.md`, the shared project index, skill-creator, and Superpowers writing-skills. The project index had no matching project note.
+- Local guidance consulted includes `README.md`, `reports/verification-skills-for-local-repos.md`, the shared project index, skill-creator, and Superpowers writing-skills. The project index had no matching project note.
 - This handoff is the only edit by this session. The draft and steering were previously delivered in chat. The checkout was on `main` with no initial commit. Pre-existing untracked entries included `=`, `README.md`, `reports/`, and `research_notes/`.
 - The sibling message on “Programmatic interface design brief” could not be opened. Collie reported that no bridge on this machine recognized the pane. The owner supplied the scene-editing brief directly. The requested relaunch uses `--no-daemon`.
 - Remaining work is to revise the proposal around the scene case, check the sibling boundary, and run the small forward test if authorized. Skill implementation, commits, and session control are outside this handoff turn.
