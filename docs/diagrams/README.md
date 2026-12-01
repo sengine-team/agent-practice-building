@@ -29,4 +29,4 @@ The ledger highlights the selected scan and its duplicate flag. [Pane source](pg
 
 ![Selected leaf inspector with preview, folio override, and role controls](pgdp-prep/inspector.svg)
 
-The inspector puts the scan preview beside the edit context. The standalone render and full screen read the same pane source. [Pane source](pgdp-prep/inspector.puml) · [Salt composition guidance](../../references/salt-wireframes.md)
+The inspector puts the scan preview beside the edit context. The standalone render and full screen read the same pane source. [Pane source](pgdp-prep/inspector.puml) · [Salt composition guidance](/mnt/work/projects/agent-plugins/marketplace/plugins/agentic-design/skills/design-a-user-flow/references/salt-wireframes.md)

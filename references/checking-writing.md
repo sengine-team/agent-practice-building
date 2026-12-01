@@ -8,7 +8,7 @@ status: active
 
 Check prose the way the code checks work: bind every result to exact bytes, keep signals advisory until evidence promotes them, and let proposals wait for a person. Prose has one hard check, though. Protected text must survive an edit unchanged. Everything else a prose checker reports is evidence for the editor, not a verdict.
 
-This page is the pattern. The commands and their options live with the product, in agent-plugins' [checker workflow](/mnt/work/projects/agent-plugins/marketplace/plugins/writing-docs/skills/write-readably/references/checker-workflow.md). Until branch `writing-checker` is merged, that file exists only in `/mnt/work/projects/agent-plugins/.worktrees/writing-checker`. The design is [component 11](../docs/superpowers/specs/growth-and-agent-runs/11-evidence-guided-writing.md).
+This page is the pattern. The commands and their options live with the product, in agent-plugins' [checker workflow](/mnt/work/projects/agent-plugins/marketplace/plugins/writing-docs/skills/write-readably/references/checker-workflow.md). The design is [component 11](../docs/superpowers/specs/growth-and-agent-runs/11-evidence-guided-writing.md).
 
 ## Use the pattern in four steps
 

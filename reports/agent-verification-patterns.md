@@ -2219,17 +2219,15 @@ BuildProof's one extra run, labeled flaky rather than deleted, is a third respon
 
 ## Copy the process, and leave the vendor rates behind
 
-For the projects on this machine, the set worth carrying is the one that still works when the model is trying to go green.
+Choose checks that can expose a wrong result even when the agent reports success. Several practices below come from a single team. The [gap analysis](verification-research-gaps.md#thirteen-instructions-to-downgrade) traces thirteen claims to their sources.
 
 Put a fast smoke test in a skill next to the code. Force it with a finish hook or a goal, because the skill alone is a habit.
 
-Run the change on the real path before commit. Prefer a failure that names the step and shows the screen.
+Run the change on the real path before commit. The 16 November post illustrates a failure with the step and screen. The skills article does not rank this check above unit tests.
 
-Keep heavier tests out of the inner edit.
+The team described in the 16 November post keeps heavier tests out of its edit loop. No study opened in this review measured whether a slower suite caused an agent to drop coverage. For a local decision, time the suite and record which checks actually run. [Evidence on test placement](verification-research-gaps.md#thirteen-instructions-to-downgrade)
 
-Stop a repair on a number you choose, and hand the failure to a person with the failing output.
-
-The team's number is three rounds.
+Choose a local stopping condition for repairs. The team used three rounds and handed the failing output to a person. Its account leaves the definition of a round and the treatment of flaky passes open.
 
 The product's eight-block cap is a different stop. It resets when the model calls a tool, so it will not do this job.
 
@@ -2237,7 +2235,7 @@ Do not leave the loop unbounded. That lesson is the verification-loops note's in
 
 Across **five** models, **two** agent frameworks, and **three** SWE-bench datasets, **38–82%** of successful runs were already correct on the first source edit. In **1–8%** of cases the extra work undid a correct patch.
 
-Use property tests where the agent and the author share blind spots, and set the example count on purpose.
+The November post proposes property tests for blind spots shared by the author and the agent. The reviewed studies did not measure that benefit. Choose an independent property and set the example count deliberately.
 
 Hypothesis's default is 100, not the thousands in the November post.
 
@@ -2273,7 +2271,7 @@ Do not adopt bare deletion either.
 
 The team post and the independent posts conflict, and neither states the combination.
 
-Delete only with a written reason, and fail that deletion in CI unless a person accepts it.
+Requiring a written reason and human acceptance in CI is a local policy proposal. Neither source reports testing it.
 
 Read gating rules from a protected base branch.
 
@@ -2285,9 +2283,7 @@ Give the rules file an owner.
 
 Remember that GitHub's code-owner check is met by any one listed owner.
 
-Never let a bot approval fill a required human slot. Count the person who prompted the agent as one of the reviewers.
-
-Use the October risk table if you need tiers.
+Never let a bot approval fill a required human slot. The October team's internal risk table counts the person who prompted the agent as a reviewer. Its tiers follow.
 
 Low risk can skip a person only for a trusted author after the automated checks are green.
 
@@ -2301,7 +2297,7 @@ Run tests, build, and lint before the pull request.
 
 Trigger past-incident checks from the diff so only a handful run.
 
-The team's checklist is 39 items. A matching diff usually runs 3 to 10.
+The team reports 39 checklist items and usually runs 3 to 10 for a matching diff. Its published example checks that `--resume` loads old transcripts.
 
 The items themselves are not published, so the practice to copy is the trigger, not a list we do not have.
 
@@ -2309,13 +2305,11 @@ Tune one reviewer across rounds that inherit earlier context.
 
 Inside that reviewer, several finders plus a filter match the product, the October post, and Cursor's launch design.
 
-Cap the rounds.
-
-Anthropic capped them at three after one pull request spent more than fifty rounds rediscovering bugs from the first pass.
+Anthropic chose a three-round cap after one pull request spent more than fifty rounds rediscovering bugs from the first pass. That single case gives a team a reason to measure repeat findings before choosing its own cap.
 
 A second model family is a different bet from another round of the same reviewer.
 
-Stone's abstract recommends two or three independent reviewers and a human who checks findings against the source.
+Stone studied 33 artifacts and 294 human-reconciled issues in one organization. This review read the abstract. It recommends two or three independent reviewers and a human who checks findings against the source.
 
 In that corpus, coverage of an artifact's confirmed defects rose from about **47 percent** with one reviewer to about **72 percent** with a second.
 
@@ -2327,11 +2321,11 @@ Anthropic's warning is about extra rounds of the same reviewer.
 
 Score the reviewer on reverts, pre-merge rejections, and clean controls.
 
-Score recall at each stage.
+The 16 November post recommends scoring recall at each stage.
 
 Separate must-fix from nit and from pre-existing bugs.
 
-Stop before the eval is overfit.
+The same post cautions against overfitting the evaluation. The reviewed product documentation specifies neither practice.
 
 Do not use resolution rate, comment-addressed rate, or positive reactions as the share of bugs caught.
 
@@ -2339,7 +2333,7 @@ OpenAI's 52.7 percent, Cursor's rise from 52 percent to over 70 percent, and Ant
 
 Start a new blocking gate in observe mode.
 
-GitHub's Evaluate insights and Bugbot's dry-run both persist a result without stopping the merge.
+The reviewed GitHub pages document Evaluate for metadata restrictions and in enterprise code governance. Check availability for the target ruleset and plan. Bugbot's documented dry-run records a result without stopping the merge.
 
 Copy that, and make the log queryable, because the November stamp of "none" is asserted and not shown.
 
@@ -2367,7 +2361,7 @@ Promote a miss only after it has happened more than once and can be seen from a 
 
 The full bar, three agents trying to disprove it and a human approving the pull request, is team practice from one post.
 
-Use it when you are adding a review rule that will fire on other people's diffs.
+A team considering that practice still has to define what would disprove the rule and how to handle disagreement.
 
 For a standing fact, the product's weaker bar is the one the docs implement. Wrong a second time, write a short instruction.
 
