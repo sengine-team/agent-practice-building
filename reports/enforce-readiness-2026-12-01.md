@@ -88,4 +88,10 @@ Limits of this check: `docgraph-mcp`, `sprawl` and two worktrees no longer exist
 1. Fix agent-runs' progress detection first: read every branch of a run's repositories, take repositories from the paths a session touches, refresh the check before judging, and credit a coordinator with its workers' commits. Then observe `no-progress` again. File these in agent-plugins.
 2. Measure `agent-practice-sprawl check` time in se-llm and book-workbench, then set the hook limit from that.
 3. Keep the old plugin's logs out of the decision. On 2026-12-01 all five repositories that logged under it, se-llm, book-workbench, omarchy-auth-prompts, remote-approval and auth-cards, have only the new marker, `.claude/agent-practice-sprawl-gate.local`. Their old logs describe the old plugin. Remove `sprawl@sprawl-local` from Codex and Claude Code when the owner retires the old tools.
-4. Settle the false-alarm rate that moves a rule to enforce. The research sources leave it open, as [the research gaps](verification-research-gaps.md) record.
+4. Settle the false-alarm rate that moves a rule to enforce. The research sources leave it open, as [the research gaps](verification-research-gaps.md) record. A proposal for the owner to accept, change or reject:
+   - judge a rule only after at least 20 firings across at least 5 runs or sessions, so one busy run cannot decide it;
+   - enforce it when at least 9 of 10 firings would have been right pauses;
+   - never enforce a rule that would have refused an owner prompt, as `deadline` would have four times;
+   - after a fix to a rule, observe it again for two weeks before judging it.
+
+   Against this proposal, no rule qualifies today. `deadline` comes closest at 4 right of 9, and `no-progress` has 4 right of 38.
