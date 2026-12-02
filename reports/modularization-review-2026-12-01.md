@@ -34,6 +34,20 @@ To refresh it:
 3. Re-measure each module, recount the crossing imports, which numbered 47, and rewrite the limits against `agent-practice-sprawl.toml`.
 4. Get the owner's answers to the five open questions.
 
+A re-measure on 2026-12-01 shows the refresh is small. Non-blank lines per proposed module, as sprawl counts source, against the plan's figures:
+
+| Proposed module | 2026-11-25 | 2026-12-01 |
+| --- | --- | --- |
+| `agent_runs.tools` | 134 | 134 |
+| `agent_runs.base` | 986 | 990 |
+| `agent_runs.rules` | 898 | 898 |
+| `agent_runs.units` | 1,778 | 1,775, or 1,919 with `sprawl_api.py` |
+| `agent_runs.workers` | 1,514 | 1,511 |
+| `agent_runs.hook` | 2,298 | 2,325 |
+| `agent_runs.cli` | 883 | 904 |
+
+`sprawl_api.py` has 144 non-blank lines and imports nothing from `agent_runs`. Only `modules.py` imports it, so placing it in `agent_runs.units` adds no crossing import between the new modules. Every module stays under the 2,500-line soft target. The test files `test_modules.py` and `test_integrate.py` also import it, so the test map needs checking too. The limits, which count tests, still need a full `agent-practice-sprawl measure --json` on a clone with the new charters.
+
 The ADR rejected renewing the sign-off, so a refreshed proposal is the only planned path.
 
 `units.py` is the largest file, at 849 counted lines, over the 800-line warning. In the proposal it sits in `agent_runs.units`, which stays under the soft target, so the split itself does not require breaking it up.
