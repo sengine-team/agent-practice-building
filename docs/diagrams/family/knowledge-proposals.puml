@@ -1,0 +1,46 @@
+@startuml
+!include style.iuml
+title How a rule proposal becomes an approved rule, and gets reviewed (omarchy-main)
+
+|Agent session|
+start
+:Notices a rule, preference or skill change worth sharing;
+:knowledge-remember propose <slug> --target <file>
+with the failure, cause, risk and re-run cases;
+:Proposal lands in knowledge/inbox/
+of /home/ntw/.agents/common;
+|knowledge-auto-approve.timer\nevery 5 minutes|
+:knowledge-auto-approve takes each proposal in the inbox;
+:knowledge-review approve: the same checks
+and one-commit push as a manual approval;
+if (Approved and pushed?) then (yes)
+  :Raise an alert naming the commit
+  and the git revert that undoes it;
+elseif (Busy lock, no network or failed push?) then (yes)
+  :Stop this run; the next run retries;
+  note right: After 6 failed runs in a row for one\nproposal, it counts as refused
+  stop
+else (refused)
+  :Leave it in the inbox and raise one alert;
+  note right: Retried when the proposal\nor its target file changes
+  stop
+endif
+|knowledge-nightly-review.timer\n23:30|
+:knowledge-nightly-review collects everything added
+since the last review: approvals, facts, cases, code;
+:agent-quota pick --task knowledge-review
+chooses the agent and model;
+:A read-only agent writes <date>.md;
+note right: First line:\nVERDICT: OK, CHECK or REVERT
+:Raise an alert with the verdict
+and the rule files git lists as changed;
+|Owner|
+:Reads the report;
+if (Verdict?) then (REVERT or CHECK)
+  :git revert the named commit,
+  or approve or reject by hand
+  with knowledge-review;
+else (OK)
+endif
+stop
+@enduml

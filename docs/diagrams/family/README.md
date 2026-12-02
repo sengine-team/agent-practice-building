@@ -18,6 +18,7 @@ These pictures show how the Agent Practices products fit together and how work m
 | [Parallel run with units](orchestrate-run.svg) | The orchestrate-run flow: units checked against the sprawl modules, the owner approving a changed plan, the skeleton merged first, workers held inside their modules, the integrator merging and blocking, and an early drain. | agent-runs `skills/orchestrate-run/SKILL.md`, `scope_gate.py`, `cli_parallel.py` |
 | [Install layout](install-layout.svg) | The six places Claude Code loads Agent Practices plugins from. The host-providers folder serves four products' marketplaces, so six places serve nine marketplaces, including the old sprawl and the docs plugin built inside its development checkout. | `claude plugin marketplace list` and `claude plugin list` on 2026-12-01 |
 | [agent-runs progress detection](agent-runs-progress.svg) | How one hook call decides whether a run made progress, with the gaps the 2026-12-01 triage found marked: HEAD-only commit reads, the worktree skip, runs with no repositories and stale stamps. | agent-plugins `agent_runs/hook.py` `_stamp_due`, `_with_repo`, `_prefetch_stamp`, and `progress.py` `progress_stamp`, `_newest_code_commit` |
+| [Knowledge proposals](knowledge-proposals.svg) | How an agent's rule proposal is approved automatically every 5 minutes, alerts the owner with the commit to revert, and is reread by the 23:30 nightly review. | `/home/ntw/.local/bin/knowledge-auto-approve` and `knowledge-nightly-review`, and their systemd user timers on omarchy-main |
 
 `names.puml` lists every box and participant. `style.iuml` is the shared look, copied from Agent Practice Sprawl's diagrams. Each picture has its PNG and SVG beside the source.
 
@@ -33,8 +34,8 @@ These pictures show how the Agent Practices products fit together and how work m
 From this folder, after changing a `.puml` file:
 
 ```sh
-plantuml -tsvg context.puml research-to-release.puml turn-end-hooks.puml agent-runs-lifecycle.puml orchestrate-run.puml install-layout.puml agent-runs-progress.puml
-plantuml -tpng context.puml research-to-release.puml turn-end-hooks.puml agent-runs-lifecycle.puml orchestrate-run.puml install-layout.puml agent-runs-progress.puml
+plantuml -tsvg context.puml research-to-release.puml turn-end-hooks.puml agent-runs-lifecycle.puml orchestrate-run.puml install-layout.puml agent-runs-progress.puml knowledge-proposals.puml
+plantuml -tpng context.puml research-to-release.puml turn-end-hooks.puml agent-runs-lifecycle.puml orchestrate-run.puml install-layout.puml agent-runs-progress.puml knowledge-proposals.puml
 ```
 
 Commit each source with its SVG and PNG. Remove the `context.cmapx` file PlantUML writes beside the PNG.
