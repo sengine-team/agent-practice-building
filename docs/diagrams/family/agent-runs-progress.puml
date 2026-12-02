@@ -1,0 +1,52 @@
+@startuml
+!include style.iuml
+title How agent-runs decides a run made progress (hook.py, progress.py)
+
+start
+:A hook call for a session bound to a running run;
+if (Stamp due?\nfirst call in the run, or a finished shell or write call,\nor a Stop, and 30 s since the last stamp) then (no)
+  :Judge the rules on the last stamp;
+  note right
+    A session woken after hours idle
+    is judged on its old stamp
+  end note
+  stop
+endif
+:repos = run.repos, plus the git root of the call's folder;
+if (Folder's git common dir matches a listed repo?) then (yes)
+  :Do not add it;
+  note right
+    _with_repo assumes one git log
+    covers every worktree
+  end note
+else (no)
+  :Add the folder's git root;
+endif
+note left
+  A session started outside a git
+  repository adds nothing, so its
+  run can have no repos at all
+end note
+repeat :For each repo;
+  :git log -n<RECENT_COMMITS> HEAD
+  (plus run/<id>/* for a run with units);
+  note right
+    Only HEAD of that checkout. Commits on
+    another worktree's branch are not read,
+    which _with_repo assumed they would be
+  end note
+  :Keep commits that change a file outside
+  docs/, .superpowers/ and progress*;
+  :Commit mark = newest author time, never lowered;
+repeat while (more repos?) is (yes)
+:Progress files: the run's progress list and
+PROGRESS_GLOBS such as .superpowers/overnight/*/progress.md.
+A file's mark moves when it gains lines;
+:latest = newest mark of any source;
+if (now - max(run created, latest progress,\nlast owner prompt, last loop wake) > stuck_minutes?) then (yes)
+  :no-progress fires\n(observe: log would-pause; enforce: pause);
+else (no)
+  :No finding;
+endif
+stop
+@enduml
