@@ -6,14 +6,14 @@ last_verified: 2026-12-01
 
 # Where the Agent Practices code needs splitting, 2026-12-01
 
-Two modules need splitting work now. agent-plugins' `agent_runs` passes its 4,000-line ceiling only under a sign-off that expires on 2026-12-24. Agent Practice Docs' `index` and `retrieval-trials` modules are past the 2,500-line soft target, and one function there is at cyclomatic complexity 26. In the other repositories no module is over its budget, though several are near their limits. Two of them fail other checks: Agent Practice Diagramming is due a redesign of its `tests` budget, and Agent Knowledge has 53 unpushed commits against a limit of 30.
+One module needs splitting work now: agent-plugins' `agent_runs`, which passes its 4,000-line ceiling only under a sign-off that expires on 2026-12-24. Agent Practice Docs had two modules past the 2,500-line soft target when this review began, and another session split them the same evening. In the other repositories no module is over its budget, though several are near their limits. Two of them fail other checks: Agent Practice Diagramming is due a redesign of its `tests` budget, and Agent Knowledge has 53 unpushed commits against a limit of 30.
 
 Each repository was checked read-only with `agent-practice-sprawl check --no-update`, version 0.2.0, on 2026-12-01. The baselines were not changed.
 
 | Repository | Mode | Fail | Warn | What needs attention |
 | --- | --- | --- | --- | --- |
 | agent-plugins | enforce | 0 | 7 | `agent_runs` at 22,644 of 22,931 lines, source plus tests; ceiling sign-off ends 2026-12-24 |
-| agent-practice-docs | observe | 7 | 132 | `index` 2,562 and `retrieval-trials` 3,488 source lines; `build_doc_payload` at complexity 26 |
+| agent-practice-docs | observe | 7 | 132 | `index` 2,562 and `retrieval-trials` 3,488 source lines; `build_doc_payload` at complexity 26. Split the same evening; 6 fail and 151 warn at about 19:30 |
 | agent-practice-diagramming | observe | 1 | 4 | `tests` limit raised twice within 30 days, so a redesign is due |
 | agent-knowledge | observe | 1 | 13 | 53 unpushed commits, limit 30 |
 | agent-practice-sprawl | observe | 0 | 6 | `command`, `readers` and `smells` between 90% and 100% of budget |
@@ -52,22 +52,20 @@ The ADR rejected renewing the sign-off, so a refreshed proposal is the only plan
 
 `units.py` is the largest file, at 849 counted lines, over the 800-line warning. In the proposal it sits in `agent_runs.units`, which stays under the soft target, so the split itself does not require breaking it up.
 
-## Split Agent Practice Docs' index and trial scripts
+## Agent Practice Docs split its large modules the same evening
 
-The `index` module does two jobs, and its charter names both. The charter says the module builds and keeps the document graph index, and also does hybrid ranking and vectors. `hybrid.py`, at 616 lines, holds the vector build and the hybrid search with its fallback to BM25. Only `indexer.py` imports it.
+Between 18:31 and 19:00 on 2026-12-01, another session split Agent Practice Docs along the lines this review first proposed. Commits `4488139` to `166f844`, now on its master:
 
-**Proposal:** chart `hybrid.py` as its own `ranking` module. That leaves `index` at about 2,000 source lines and gives ranking a charter that names its one consumer. Confirm the import direction with `agent-practice-sprawl measure --json` before changing the charter.
+- split `index` into `index` and `index-store`, which holds the SQLite store, chunks, vectors and hybrid ranking under `index/store/`;
+- split the trial scripts into `retrieval-trials`, `retrieval-model-trials`, `retrieval-rerank-trials` and `runtime-trials`;
+- chartered `install.sh`, `scripts/install-writing-docs.sh` and the WSL install test as an `installer` module, so `unassigned` is back within its limit;
+- capped every charter's budget at 1,999 lines.
 
-`retrieval-trials` holds 3,488 source lines of experiment scripts under `scripts/benchmarks/`. The largest are `model_trials.py` at 1,381 lines, `original_rerank.py` at 804 and `baseline_rerank.py` at 576. Experiment code grows one trial at a time, so a split by file size will not hold. Retiring trials whose results are already recorded will.
+A re-check at about 19:30 shows no module past the 2,500-line soft target and no complexity failure in `build_doc_payload`. Six failures remain, all in observe mode:
 
-**Proposal:** list which trials have recorded evidence, and delete or archive those scripts. If any remain past 2,500 lines, chart the reranking trials separately from model trials.
-
-Four smaller items in the same repository:
-
-- `retrieval/search.py::build_doc_payload` rose from cyclomatic 24 to 26 against a limit of 15. Split it by payload section before more branches land.
-- `install.sh`, at 635 lines, and `scripts/install-writing-docs.sh`, at 82, belong to no module. That is why `unassigned` is over its 638-line limit. Chart an `install` module that claims both.
-- `index/operation_txn.py` and `workflows/maintenance/plan_identity.py` share a new 9-line copied block. Extract it once.
-- Two hygiene items fail: pytest has no timeout, and `docs/plans/2026-08-29-deferred-discovery-and-durable-semantic-indexing.md` lacks the complexity budget and library search sections.
+- `index/store/backend.py` and `index/store/hybrid.py` share a new 21-line copied block. Extract it once.
+- The `tests` module holds 41,155 lines against a budget of 38,951. Give each module its own `tests` key, so the split modules carry their tests.
+- Two older plans, `docs/plans/2026-08-29-deferred-discovery-and-durable-semantic-indexing.md` and `docs/plans/2026-11-07-mcp-search-responsiveness.md`, lack the complexity budget and library search sections that plan lint requires. Add them, or move the plans out of the plan globs if they are finished.
 
 ## Smaller module decisions in the other repositories
 
