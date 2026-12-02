@@ -8,7 +8,7 @@ System_Boundary(share, "/home/ntw/.local/share") {
   ContainerDb(providers, "agent-practices/host-providers/<product>/<commit>/", "Folder per product and commit", "Architecture, Builds, Diagramming, Writing Code. Pinned by commit")
   ContainerDb(newsprawl, "agent-practice-sprawl/plugin/claude/", "Folder written by install.sh", "Agent Practice Sprawl 0.2.0. Moved here from host-providers on 2026-12-01")
   ContainerDb(oldsprawl, "sprawl/0.1.0/dist/0.1.0/claude/", "Folder per version", "Old sprawl 0.1.0, still enabled")
-  ContainerDb(knowledge, "agent-knowledge/0.1.2/dist/0.1.2/claude/", "Folder per version", "Agent Knowledge 0.1.2")
+  ContainerDb(knowledge, "agent-knowledge/0.1.2/dist/0.1.2/claude/", "Folder per version", "Agent Practice Shared Knowledge 0.1.2")
 }
 ContainerDb(market, "/home/ntw/.claude/plugins/marketplaces/agent-plugins-local/", "Copied marketplace", "agent-runs, writing-docs, adversarial-review, agentic-design and others")
 ContainerDb(docsdist, "/mnt/work/projects/agent-practice-docs/dist/claude-repo/", "Git-ignored build output in the development checkout", "Agent Practice Docs 0.14.1+repo.813bfe5. Rebuilt in place")

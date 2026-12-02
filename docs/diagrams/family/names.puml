@@ -11,7 +11,7 @@
 ' diagramming | Agent Practice Diagramming | PlantUML skills | System
 ' writingcode | Agent Practice Writing Code | writing-<language> plugins and hooks | System
 ' plugins | agent-plugins marketplace | agent-runs, writing-docs, adversarial-review and others | System
-' knowledge | Agent Knowledge | Markdown fact repository and CLI | System
+' knowledge | Agent Practice Shared Knowledge | Markdown fact repository and CLI | System
 !$ownerLabel = "Owner"
 !$agentLabel = "Coding agent session"
 !$targetLabel = "Owner's repositories"
@@ -23,7 +23,7 @@
 !$diagrammingLabel = "Agent Practice Diagramming"
 !$writingcodeLabel = "Agent Practice Writing Code"
 !$pluginsLabel = "agent-plugins marketplace"
-!$knowledgeLabel = "Agent Knowledge"
+!$knowledgeLabel = "Agent Practice Shared Knowledge"
 ' Participants of the sequence pictures.
 ' host | Agent host | Claude Code, Codex or Grok | participant
 ' runs | agent-runs hook | hooks/common/hook.py | participant

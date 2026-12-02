@@ -11,7 +11,7 @@ These pictures show how the Agent Practices products fit together and how work m
 
 | Picture | What it shows | Follows |
 | --- | --- | --- |
-| [Family context](context.svg) | The owner, a coding agent session, this research repository, the seven shipped products and Agent Knowledge. Each product box links to that product's own context picture. | Each product's README and `docs/diagrams/`, and the plugins enabled in `~/.claude/settings.json` on 2026-12-01 |
+| [Family context](context.svg) | The owner, a coding agent session, this research repository, the seven shipped products and Agent Practice Shared Knowledge. Each product box links to that product's own context picture. | Each product's README and `docs/diagrams/`, and the plugins enabled in `~/.claude/settings.json` on 2026-12-01 |
 | [Research to release](research-to-release.svg) | How a question becomes a report, a numbered decision, a plan, a gated build, a release and a pilot whose problems return as follow-up rows. | [decisions.md](../../superpowers/specs/growth-and-agent-runs/decisions.md), the plans, and the release-and-deploy and install steps |
 | [Turn-end hooks](turn-end-hooks.svg) | Every Stop hook that fires when a Claude Code turn ends, what each one checks, and which can block. | `hooks/hooks.json` of each enabled plugin; agent-runs `hook.py`, Agent Practice Docs `completion_gate.py`, both sprawl `stop_hook.py`, writing-python `coarse_typecheck.sh` |
 | [Agent run lifecycle](agent-runs-lifecycle.svg) | A declared run from `agent-runs start` through binding, progress, the stuck rules, a pause and resume, and the deadline. | agent-plugins `marketplace/plugins/agent-runs/scripts/agent_runs/hook.py`, `decide.py`, `progress.py` |

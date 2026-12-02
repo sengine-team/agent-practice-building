@@ -14,9 +14,9 @@
 
 | Decision | Needed by |
 | --- | --- |
-| Go-ahead to transfer the GitHub repository for phase 1 | start of phase 1 |
-| Whether to push Agent Knowledge's 53 unpushed commits, over its hygiene limit of 30 | start of phase 1 |
-| Answers to the five open questions of ADR 0002, the `agent_runs` split | 2026-12-15, to leave time before 2026-12-24 |
+| Go-ahead to transfer the GitHub repository for phase 1 | given and done on 2026-12-02 |
+| Whether to push Agent Knowledge's 53 unpushed commits, over its hygiene limit of 30 | pushed on 2026-12-02 |
+| Answers to the five open questions of ADR 0002, the `agent_runs` split | all approved on 2026-12-02 |
 | Accept, change or reject the enforce threshold proposed in the enforce readiness report | start of phase 4 |
 | Whether new rules go on probation, which changes "every proposal is approved automatically" | start of phase 5 |
 | Whether to move the `writing-docs` skills out of agent-plugins into `agent-practice-writing-docs` | any time; not part of this plan's order |
@@ -37,6 +37,8 @@ The move comes first because phase 5 and the prompt-gap half of phase 7 build in
 Phase 2 has a date, so it does not wait on phase 1. The two change different repositories. If phase 1 is still blocked on 2026-12-09, start phase 2 anyway. `agent_runs` passes its 4,000-line ceiling only under a sign-off that expires on 2026-12-24. It is at 22,644 of its 22,931-line budget, counting source and tests. Phases 3 and 4 add code to agent-runs, so they wait for the split.
 
 ## Phase 1: move Agent Knowledge into the family
+
+**Status on 2026-12-02: done.** The repository is `sengine-team/agent-practice-shared-knowledge`, checked out at `/mnt/work/projects/agent-practice-shared-knowledge`, with `main` pushed at `69b72e0`. `git worktree repair` relinked the 22 worktrees, including the installed runtimes under `~/.local/share/agent-knowledge/`. The other three machines hold full clones that never named the checkout path. `knowledge-remember search` works, and the three timers still run. The owner chose to share it read-only with andyjwest, as with the other family repositories.
 
 Today the repository is `ntwest/agent-knowledge` on GitHub, checked out at `/mnt/work/projects/agent-knowledge`. It already follows the family's conventions: commit `f69ec8e` moved it to Agent Practice Docs, Agent Practice Sprawl and a justfile.
 
