@@ -310,7 +310,6 @@ Our setup is one operator on one machine. The cases above are mostly teams of hu
 - [Attractor spec](https://github.com/strongdm/attractor): the most detailed open spec for a gated agent pipeline, with goal gates, checkpoints and per-node models.
 - [Symphony SPEC.md](https://raw.githubusercontent.com/openai/symphony/main/SPEC.md): a concrete design for tracker-driven runs, stall detection and hot-reloaded config.
 - [DoorDash agentic-orchestrator](https://github.com/doordash-oss/agentic-orchestrator): open code for loop caps, review axes and a decisions file we could copy.
-- [Spotify Honk Part 2, context engineering](https://engineering.atspotify.com/2025/11/context-engineering-background-coding-agents-part-2): not read here, and it covers prompt structure for background agents.
 - [Spotify's judge system prompt in Part 3](https://engineering.atspotify.com/2025/12/feedback-loops-background-coding-agents-part-3): a ready starting point for a scope judge.
 - [Meta ACH paper](https://arxiv.org/pdf/2501.12862) and [just-in-time catching](https://arxiv.org/pdf/2601.22832): mutation-guided tests aimed at risky diffs, a cheaper path than full mutation testing.
 - [Warp scorer docs](https://docs.warp.dev/factories/factory-as-code/) and [WarpBench](https://warp.dev/factories/benchmarks/warpbench): a scorer file format and a method for benchmarks built from past runs.
@@ -321,5 +320,45 @@ Our setup is one operator on one machine. The cases above are mostly teams of hu
 - [Vercel AI SDK factory](https://vercel.com/blog/building-a-software-factory-for-ai-sdk): the success, flawed, blocked, manual outcome labels and how each feeds back.
 - [Anthropic C compiler](https://www.anthropic.com/engineering/building-c-compiler): oracle testing, sampled fast test modes and lock-file task claims without an orchestrator.
 - [Shopify River](https://shopify.engineering/under-the-river): an append-only session log that outlives the sandbox.
-- [LaunchDarkly's factory on legacy React](https://launchdarkly.com/blog/building-a-software-factory-on-our-scariest-code/) and [madewithlove](https://madewithlove.com/blog/owning-the-software-factory/): not read here, and both report brownfield results.
 - [Pragmatic Engineer on OpenAI, Section 4](https://newsletter.pragmaticengineer.com/p/openai-software-factory): the paywalled part covers tooling and debugging practice.
+
+## Three more sources, read on 2026-12-02
+
+### Spotify Honk Part 2: context engineering
+
+- Spotify prefers large static prompts, because they can be versioned, tested and evaluated ([Part 2](https://engineering.atspotify.com/2025/11/context-engineering-background-coding-agents-part-2)).
+- A prompt should describe the end state, not the steps, and give a goal the agent can check, ideally as tests. "Make this code better" is its example of a poor prompt ([Part 2](https://engineering.atspotify.com/2025/11/context-engineering-background-coding-agents-part-2)).
+- Prompts reused across repos must say when the change does not apply, because agents act eagerly. One change per prompt, with a few code examples ([Part 2](https://engineering.atspotify.com/2025/11/context-engineering-background-coding-agents-part-2)).
+- The agent gets few tools on purpose: a verify tool over MCP that runs formatters, linters and tests and summarizes their logs; a git tool with no push and no way to change `origin`; and a Bash allowlist. Code search and documentation tools are not exposed. People put the context in the prompt instead ([Part 2](https://engineering.atspotify.com/2025/11/context-engineering-background-coding-agents-part-2)).
+- After a session, the agent is asked what the prompt lacked ([Part 2](https://engineering.atspotify.com/2025/11/context-engineering-background-coding-agents-part-2)).
+- Its earlier loop allowed 10 turns per session and 3 retries. It ran out of turns on edits across many files and forgot the task once its context filled ([Part 2](https://engineering.atspotify.com/2025/11/context-engineering-background-coding-agents-part-2)).
+- Open problems Spotify names: prompts still evolve by trial and error, no structured way to compare prompts or models, and no way to tell if a merged PR solved the original problem ([Part 2](https://engineering.atspotify.com/2025/11/context-engineering-background-coding-agents-part-2)).
+
+### LaunchDarkly: rewriting a legacy React UI
+
+- The target was about 66,000 lines of React in over 400 files. Two senior engineers, Claude Code, six weeks and a $10K inference budget, for full functional and visual parity ([LaunchDarkly](https://launchdarkly.com/blog/building-a-software-factory-on-our-scariest-code/)).
+- They prepared the repo first: context files, faster build, lint and type-check loops, agentic review, and Meticulous for visual regression tests ([LaunchDarkly](https://launchdarkly.com/blog/building-a-software-factory-on-our-scariest-code/)).
+- The old code was the spec. Agents were asked to extract what a view does, then asked again whether they got everything. Each pass found missed behavior ([LaunchDarkly](https://launchdarkly.com/blog/building-a-software-factory-on-our-scariest-code/)).
+- They planned 22 phases and ended with 34 after finding skipped features ([LaunchDarkly](https://launchdarkly.com/blog/building-a-software-factory-on-our-scariest-code/)).
+- Aiming for a fully autonomous dark factory led to "Rube Goldberg development": time went into orchestration instead of delivery. They switched to phase-by-phase work with a person steering, which gave better results ([LaunchDarkly](https://launchdarkly.com/blog/building-a-software-factory-on-our-scariest-code/)).
+- Everything merged behind feature flags, so code could merge quickly while exposure stayed controlled. Review then became the bottleneck ([LaunchDarkly](https://launchdarkly.com/blog/building-a-software-factory-on-our-scariest-code/)).
+- Specs and plans added overhead; next time the author would lean on the existing code as the spec ([LaunchDarkly](https://launchdarkly.com/blog/building-a-software-factory-on-our-scariest-code/)).
+- Result: about 39,000 lines of TypeScript and CSS in over 380 files, about $7K spent. The four-week estimate was not met in six weeks, and customer rollout was still pending ([LaunchDarkly](https://launchdarkly.com/blog/building-a-software-factory-on-our-scariest-code/)).
+
+### madewithlove: owning the factory
+
+- The factory only works when the team owns it. It becomes the written definition of what the team counts as good engineering ([madewithlove](https://madewithlove.com/blog/owning-the-software-factory/)).
+- Work starts from a GitHub issue and a planning step. Three agent sessions run in sequence, implement, review and fix, joined by GitHub Actions, and end in a pull request ([madewithlove](https://madewithlove.com/blog/owning-the-software-factory/)).
+- Existing CI is the baseline check. Evals are proposed for comparing models ([madewithlove](https://madewithlove.com/blog/owning-the-software-factory/)).
+- Each run posts progress to a Slack thread, so the issue, the PR and the thread record what happened ([madewithlove](https://madewithlove.com/blog/owning-the-software-factory/)).
+- Running the bot under the author's personal account made its work look like his and frustrated the team. A shared service account fixed that ([madewithlove](https://madewithlove.com/blog/owning-the-software-factory/)).
+- 59 pull requests so far, about half needing follow-up commits. About $2.50 per implementation run and $0.50 per review run ([madewithlove](https://madewithlove.com/blog/owning-the-software-factory/)).
+- Small pull requests were accepted; a 16-file one got "a shrug at best". Trust grows by starting with low-risk work ([madewithlove](https://madewithlove.com/blog/owning-the-software-factory/)).
+
+### What these three add for us
+
+- Both brownfield reports found agents miss behavior unless asked again, and both kept a person steering. LaunchDarkly found that chasing full autonomy spent time on orchestration. That is a caution for our own agent-runs and orchestrate-run work.
+- Spotify's verify tool, which summarizes check output, and its git tool without push, are small controls we could copy for unattended runs.
+- Asking the agent what the prompt lacked is a cheap source of proposals for the steering loop.
+- Feature flags let LaunchDarkly merge fast; we have no equivalent, as the coverage note already records.
+
