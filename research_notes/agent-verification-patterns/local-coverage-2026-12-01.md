@@ -6,7 +6,7 @@ last_verified: 2026-12-01
 
 # Which uncovered verification patterns the Agent Practices repositories already use
 
-Of the seven patterns that [the coverage gaps note](gaps-coverage.md) found missing from the research, the Agent Practices repositories use two: type checks as a grader, though only three main gates run one, and two of those cover part of the code, and evals of skills, in this repository's pilot tests. They use none of the other five. The largest gap is Agent Practice Writing Code, whose gate type-checks none of its 236 tracked Python files.
+Of the seven patterns that [the coverage gaps note](gaps-coverage.md) found missing from the research, the Agent Practices repositories use two. One is type checks as a grader, though only three main gates run one, and two of those cover part of the code. The other is evals of skills, in this repository's pilot tests. They use none of the other five. The largest gap is Agent Practice Writing Code, whose gate type-checks none of its 236 tracked Python files.
 
 Checked on 2026-12-01, read-only, in agent-plugins, agent-practice-sprawl, agent-practice-docs, agent-practice-builds, agent-practice-architecture, agent-practice-diagramming, agent-practice-writing-code and agent-knowledge under `/mnt/work/projects`. Each check searched the tracked files with `git grep`, or read the repository's `justfile` or `Makefile`.
 
