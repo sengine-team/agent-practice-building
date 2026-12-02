@@ -40,7 +40,7 @@ The ADR rejected renewing the sign-off, so a refreshed proposal is the only plan
 
 ## Split Agent Practice Docs' index and trial scripts
 
-The `index` module does two jobs, and its charter names both. It says it builds and keeps the document graph index, and it also does hybrid ranking and vectors. `hybrid.py`, at 616 lines, holds the vector build and the hybrid search with its fallback to BM25. Only `indexer.py` imports it.
+The `index` module does two jobs, and its charter names both. The charter says the module builds and keeps the document graph index, and also does hybrid ranking and vectors. `hybrid.py`, at 616 lines, holds the vector build and the hybrid search with its fallback to BM25. Only `indexer.py` imports it.
 
 **Proposal:** chart `hybrid.py` as its own `ranking` module. That leaves `index` at about 2,000 source lines and gives ranking a charter that names its one consumer. Confirm the import direction with `agent-practice-sprawl measure --json` before changing the charter.
 
@@ -57,11 +57,11 @@ Four smaller items in the same repository:
 
 ## Smaller module decisions in the other repositories
 
-- **Agent Practice Diagramming.** The `tests` budget was raised on 2026-11-29 and again on 2026-12-01. sprawl now reports `redesign-due`. Splitting the tests by the module they test, with each module's `tests` key, stops the shared limit from being raised each time. Only the owner can write the approval line instead.
+- **Agent Practice Diagramming.** The `tests` budget was raised on 2026-11-29 and again on 2026-12-01. sprawl now reports `redesign-due`. Splitting the tests by the module they test, with each module's `tests` key, stops the shared limit from being raised each time. The alternative is an approval line, which only the owner can write.
 - **Agent Knowledge.** 53 commits are unpushed, against a limit of 30. Pushing them clears the failure. Whether to push is the owner's call.
 - **Agent Practice Sprawl.** `smells` is at 1,248 of 1,297 lines. Its next feature should come with a plan that names where the code goes.
 
-## This research repository
+## What to split in this research repository
 
 There is little code here to split. sprawl sees only the benchmark and trial scripts under `research_notes/`, 485 lines against a budget of 558, and the test records. Two config items remain for the owner:
 
