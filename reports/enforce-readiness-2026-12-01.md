@@ -6,7 +6,7 @@ last_verified: 2026-12-01
 
 # What the observe-only logs say before the enforce decision
 
-No rule is ready to enforce. A check of all 110 agent-runs would-pause events found only 9 that would have been right pauses. Two flaws in agent-runs cause most of the false alarms. `gate-rate` counts every worktree of a repository against one limit, which accounts for 36 events. Progress detection reads only commits on `HEAD`, so commits in a run's other worktrees never count, which accounts for many of the 34 false `no-progress` events. The sprawl Stop hook timed out or failed on most turns in the two largest repositories, so it judged little there.
+No rule looks ready to enforce as it stands. A read-only check of all 110 agent-runs would-pause events, judging each against its run's commits and transcripts, found only 9 that would have been right pauses. That is one analysis's reading, not a rule-based result, and the owner should spot-check it. Two flaws in agent-runs cause most of the false alarms. `gate-rate` counts every worktree of a repository against one limit, which accounts for 36 events. Progress detection reads only commits on `HEAD`, so commits in a run's other worktrees never count, which accounts for many of the 34 false `no-progress` events. The sprawl Stop hook timed out or failed on most turns in the two largest repositories, so it judged little there.
 
 Decision 32, recorded on 2026-11-24 in commit `f8bac40`, keeps every agent-runs rule in observe mode for two weeks, then has the owner decide all of them together. No start date is recorded, so 2026-12-08 is an estimate. The code checks have their own two-week watch for false blocks, item 7 of step 2 in the [rollout plan](../docs/superpowers/specs/growth-and-agent-runs/rollout-plan.md), and its step 4 names which checks to enforce first. This report counts what each hook logged from 2026-11-25 to 2026-12-01, then checks each agent-runs event against the commits and transcripts of its run.
 
@@ -54,7 +54,7 @@ The log also holds 364 `state-reset` events, one for each of 364 different sessi
 
 ## Only 9 of the 110 would-pause events were right
 
-Each event was checked against the commits in its run's repositories, using author time and the reflogs, and against the session transcripts. The check was read-only, on 2026-12-01.
+Each event was judged by hand, read-only on 2026-12-01, against the commits in its run's repositories, using author time and the reflogs, and against the session transcripts. The counts below are that judgment, not the output of a rule.
 
 | Rule | Events | Right pause | False alarm | Recommendation |
 | --- | --- | --- | --- | --- |
@@ -68,20 +68,20 @@ Each event was checked against the commits in its run's repositories, using auth
 
 - `progress.py` `_newest_code_commit` logs only `HEAD`, plus `run/<id>/*` for a run with units. `hook.py` `_with_repo` skips a worktree that shares a git directory with a listed repository, because its docstring assumes "one `git log` over all branches covers every worktree". The two disagree, so commits in a run's other worktrees never count. Example: run `r-20261130-2245-c248` committed `b399acb` at 03:45 and `6177f58` at 05:28 in new se-llm worktrees, and fired at 03:58 and 05:28.
 - A session started outside a repository, such as `/mnt/work/projects`, gets an empty repository list, so none of its commits count. Run `r-20261127-1023-511e` is one example.
-- The progress check refreshes only after a shell or write call finishes, so a session woken after idle is judged on a stale check.
+- The progress check refreshes only after a shell or write call finishes, or on a Stop, and at most every 30 seconds, so a session woken after idle is judged on a stale check.
 - A coordinator's run never counts its workers' commits.
 
 In 9 more, the work was real but not yet committed, such as long test runs. In 12, workers waited 45 minutes or more on a shared CI lock, or a coordinator waited on its workers.
 
 **gate-rate fired 36 times on one healthy run.** All 36 came from `r-20261130-2226-0928`, a parallel run with 56 sessions. Its workers ran about 6 to 8 pytest runs each per hour, which is normal. The count is keyed to the main checkout, so all workers' worktrees shared one limit, and workers in other repositories were flagged too. Pausing would have stopped the whole run while it committed code. Key the count by worktree or session, count only real gate runs, and pause only the session involved.
 
-**repeat-call fired only on legitimate waiting.** 14 events were `wait` calls polling a job or a CI lock. One was a session waiting on its subagent. Four were one parallel command across seven repositories, whose identical nested calls looked like a loop. Leave wait and poll tools out of the rule.
+**repeat-call fired only on legitimate waiting.** 13 events were `wait` calls polling a job or a CI lock: 10 from one integrator and 3 from one worker. One was a session waiting on its subagent. Four were one parallel command across seven repositories, whose identical nested calls looked like a loop. Leave wait and poll tools out of the rule.
 
 **undeclared-idle fired mostly on sessions waking up.** Four sessions were woken by a WalkyTalky message after hours idle, two were resumed Codex sessions, and one was woken by a background monitor. In one more, an owner prompt at 12:59:08 did not reset the clock, and the rule fired six seconds later: that is a bug. Count only time the session was working, and make every owner prompt reset the clock.
 
 **deadline was right in 4 of the 5 runs still working at their deadline.** In the fifth, `51e1` in agent-practice-sprawl, a fix committed at 08:25 would have been cut by the 08:15 hard end. The other four false alarms were the owner's prompts the next morning, landing in sessions still bound to runs whose deadline had passed. Enforced, those runs would have ended and refused the owner's new work. An owner prompt after a run ends should unbind the session.
 
-Limits of this check: `docgraph-mcp`, `sprawl` and two worktrees no longer exist, so five events were judged from transcripts alone. The gate-rate count was rebuilt from transcripts, since `run.json` keeps only the last hour. Growth of progress files was not checked. The check scripts are in this session's scratch folder and were not kept.
+Limits of this check: `docgraph-mcp`, `sprawl` and two worktrees no longer exist, so five events were judged from transcripts alone. The gate-rate count was rebuilt from transcripts, since `run.json` keeps only the last hour. Growth of progress files was not checked. The check scripts and per-event notes exist only in this session's scratch folder, which may be cleared, so the per-event judgments are not preserved beyond the examples here.
 
 ## What to check before the enforce decision
 
