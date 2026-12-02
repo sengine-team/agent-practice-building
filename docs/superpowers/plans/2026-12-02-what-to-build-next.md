@@ -70,6 +70,8 @@ Renaming the plugin id and install path would change tool names on all four mach
 
 ## Phase 2: split agent_runs and fix the progress bugs
 
+**Status on 2026-12-02: the split is merged** on agent-plugins `master` at `42316f9`, not pushed. Each of the seven modules lists its `may_import`, and `agent-practice-sprawl check --strict` reports 0 failures. The five fixes below are not started.
+
 ADR 0002, on agent-plugins branch `agent-runs-redesign` at commit `915466e`, splits `agent_runs` into seven modules. The [modularization review](../../../reports/modularization-review-2026-12-01.md) found it still fits after a refresh:
 
 1. Rebase `agent-runs-redesign` onto master.
