@@ -1,5 +1,7 @@
 # Moves and Safety Nets Implementation Plan
 
+> **Before building (2026-12-01).** This plan predates three moves. The sprawl code now lives in `/mnt/work/projects/agent-practice-sprawl`, so build there, not off agent-plugins master, and read each `sprawl.toml` below as `agent-practice-sprawl.toml`. This repository moved to `/mnt/work/projects/agent-practice-building`, so pilot notes go under its `research_notes/growth-checks/`. The `skills/` folder here was removed on 2026-11-24. Edit the skills in whichever copy the owner names as canonical, agentic-design or Agent Practice Architecture, as the [open items review](../../../reports/open-items-2026-12-01.md) asks.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** `sprawl move <file>::<symbol> <dest>` moves a definition and fixes its importers in Python, TypeScript, Rust and shell. `sprawl prove` shows that behaviour, coverage, the mutation score and the public API didn't change.

@@ -1,5 +1,7 @@
 # Design and Repo Map Implementation Plan
 
+> **Before building (2026-12-01).** This plan predates three moves. The sprawl code now lives in `/mnt/work/projects/agent-practice-sprawl`, so build there, not off agent-plugins master, and read each `sprawl.toml` below as `agent-practice-sprawl.toml`. This repository moved to `/mnt/work/projects/agent-practice-building`, so pilot notes go under its `research_notes/growth-checks/`. The `skills/` folder here was removed on 2026-11-24. Edit the skills in whichever copy the owner names as canonical, agentic-design or Agent Practice Architecture, as the [open items review](../../../reports/open-items-2026-12-01.md) asks.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Every design step leaves a file a check verifies, and `sprawl map` generates a short `REPOMAP.md` for Python, TypeScript, Rust and shell that fails the check when it's stale.
