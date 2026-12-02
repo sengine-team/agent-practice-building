@@ -1,0 +1,72 @@
+@startuml
+!include <C4/C4_Component>
+title Agent Practice Docs: components by module charter (agent-practice-sprawl.toml, master e16953c)
+
+Person_Ext(agent, "Coding agent or person", "Runs the CLI or calls the MCP tools")
+ContainerDb_Ext(repo, "Repository Markdown", "Git working tree", "The documents being indexed and checked")
+ContainerDb_Ext(sqlite, "Index and state databases", "SQLite under .agent-practice-docs/", "FTS, chunks, vectors, memory tables")
+Container_Ext(daemon, "Shared embedding daemon", "Local process", "Serves the embedding model over a socket")
+
+Container_Boundary(pkg, "agent_practice_docs package") {
+  Boundary(ifc, "Interfaces") {
+    Component(cli, "interfaces-cli", "Typer", "Every capability as the agent-practice-docs command")
+    Component(mcp, "interfaces-mcp", "MCP server", "Every capability as MCP tools, resources and prompts")
+  }
+  Boundary(wf, "Workflows") {
+    Component(docsw, "workflows", "Python", "Check, scaffold, migrate and hand off governed documents")
+    Component(maint, "workflows-maintenance", "Python", "Cleanup, index health, plan identity")
+    Component(retire, "workflows-retire", "Python", "Plan and apply document retirement")
+    Component(promo, "workflows-promotion", "Python", "Promote memory into repository documents")
+  }
+  Boundary(wr, "Writing") {
+    Component(wedit, "writing-edit", "Python", "Prepare an edit session; verify and apply the edited copy")
+    Component(wcheck, "writing-check", "Python", "Check one document in its repository")
+    Component(wscan, "writing-scan", "Python", "Split prose from protected regions; flag readability")
+    Component(wstd, "writing", "Package data", "The writing standard and frozen regions")
+  }
+  Boundary(rd, "Search and memory") {
+    Component(retr, "retrieval", "Python", "Answer document search queries over the index")
+    Component(memsearch, "memory-search", "Python", "Sync, search and wake-up packet for agent memory")
+    Component(mem, "memory", "Python", "Memory configuration, identity, sources and state paths")
+  }
+  Boundary(ix, "Index") {
+    Component(index, "index", "Python", "Discover, parse and infer documents; build the graph")
+    Component(store, "index-store", "SQLite", "FTS backend, chunks, vectors, hybrid ranking")
+  }
+  Boundary(sem, "Semantic") {
+    Component(emb, "semantic-embedding", "Python", "Embed through the daemon or in-process")
+    Component(dclient, "semantic-daemon-client", "Python", "Reach, start and stop the daemon")
+    Component(semset, "semantic", "Python", "Settings, provider and daemon file layout")
+  }
+  Component(core, "core", "Python", "Config, documents, shared models, link and path resolution")
+}
+
+Rel(agent, cli, "Runs", "shell")
+Rel(agent, mcp, "Calls", "MCP")
+Rel(cli, docsw, "Uses")
+Rel(cli, wedit, "Uses")
+Rel(mcp, retr, "Uses")
+Rel(mcp, wcheck, "Uses")
+Rel(docsw, retr, "Uses")
+Rel(maint, index, "Uses")
+Rel(retire, maint, "Uses")
+Rel(promo, memsearch, "Uses")
+Rel(wedit, wcheck, "Uses")
+Rel(wcheck, wscan, "Uses")
+Rel(wcheck, wstd, "Uses")
+Rel(retr, store, "Queries")
+Rel(index, store, "Writes")
+Rel(memsearch, store, "Uses")
+Rel(memsearch, mem, "Uses")
+Rel(store, emb, "Embeds with")
+Rel(emb, dclient, "Asks")
+Rel(dclient, daemon, "Socket")
+Rel(index, repo, "Reads", "files, git")
+Rel(store, sqlite, "Reads and writes")
+note as N1
+  Most charters allow importing core; core's own may_import is empty.
+  Arrows follow may_import entries in each charter; not every allowed import is drawn.
+end note
+
+SHOW_LEGEND()
+@enduml
