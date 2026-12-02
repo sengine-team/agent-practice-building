@@ -32,7 +32,7 @@ This review read the decision table, the rollout plan, every plan, the handoffs,
 
 ### Sprawl and the code checks
 
-- **Finish re-targeting the plans for components 13 to 15.** Each plan now opens with a note, added on 2026-12-01 in commit `727926a`: build in `/mnt/work/projects/agent-practice-sprawl`, read `sprawl.toml` as `agent-practice-sprawl.toml`, and write pilot notes under this repository's path. Their skill-editing steps still name the removed `skills/` folder here, and wait on the owner's choice of canonical skill copy.
+- **Finish re-targeting the plans for components 13 to 15.** Each plan now opens with a note, added on 2026-12-01 in commit `727926a`. The note says to build in `/mnt/work/projects/agent-practice-sprawl`, read `sprawl.toml` as `agent-practice-sprawl.toml`, and write pilot notes under this repository's path. Their skill-editing steps still name the removed `skills/` folder here, and wait on the owner's choice of canonical skill copy.
 - **Move the parked sprawl issues to agent-practice-sprawl.** These are: knip failing on pdomain-ui (N12); a package imported under another name reported as unused, such as Pillow as `PIL` (N13); and component 12's parked items. Those items are stale exceptions that mix languages, the fast sources running without charters, `rules-stale` running only in `--full`, and Rust needing `Cargo.toml` in the globs. Check first whether agent-plugins `8071925`, which follows import aliases, already covers N13.
 - **Fix the weekly scan's drift and name-only noise (N14)** before anyone schedules it.
 - **Roll sprawl out to the four pdomain repos.** Start with a read-only trial on clones, then observe mode.
