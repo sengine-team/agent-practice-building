@@ -16,6 +16,16 @@ docs:
 agent-practice-sprawl *ARGS:
     @agent-practice-sprawl check --no-update "$@"
 
+# Render the family pictures to SVG and PNG after changing a .puml file.
+diagrams:
+    #!/bin/sh
+    set -eu
+    cd docs/diagrams/family
+    set -- context.puml research-to-release.puml turn-end-hooks.puml agent-runs-lifecycle.puml orchestrate-run.puml install-layout.puml agent-runs-progress.puml knowledge-proposals.puml docs-components.puml
+    plantuml -tsvg "$@"
+    plantuml -tpng "$@"
+    rm -f context.cmapx
+
 # Run both repository checks.
 check: docs agent-practice-sprawl
 
