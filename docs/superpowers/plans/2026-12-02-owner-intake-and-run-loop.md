@@ -45,7 +45,7 @@ A relative Markdown link that leaves its repository dangles, and Agent Practice 
 
 ## One repository or many: every interview sets its scope first
 
-Some wants concern one tool, such as "a paused run should say which rule fired". Others span several, such as "an overnight run should go from my request to a merged change and tell me what it cost", which touches Intake, agent-runs and Agent Practice Docs. The interview settles which kind it is before any other question.
+Some wants concern one tool, such as "a paused run should say which rule fired". Others span several, such as "an automatic run should go from my request to a merged change and tell me what it cost", which touches Intake, agent-runs and Agent Practice Docs. The interview settles which kind it is before any other question.
 
 1. **The agent proposes a scope.** From the want, it names the repositories whose behavior would change, using `family-repos.txt` and each repository's module charters in `agent-practice-sprawl.toml`.
 2. **The owner confirms or corrects it.** The agent never widens the scope later without asking.
@@ -53,7 +53,7 @@ Some wants concern one tool, such as "a paused run should say which rule fired".
    - **One repository:** each request goes in that repository's `docs/feature-requests/`.
    - **Several repositories:** one parent request goes in Agent Practice Intake's `docs/feature-requests/`. It holds the whole want, the acceptance criteria that only the combined change can meet, and the order the parts must land in. Each affected repository gets a child request with its own criteria. Each child names its parent in an Agent Index line, `Parent request: intake:<path>`. The parent lists its children in a `## Child requests` table with three columns: wave, a whole number; the child as `<repo>:<path>`; and the earlier waves it waits for, as a list of wave numbers or `-`. Waves start at 1 with no gaps, and several children may share a wave and run at the same time. A child waits for every child in each wave it names, and it may name only earlier waves. Each child's state is read from the child file, never copied into the table.
 
-Walking through a tool gives a one-repository scope. Walking through a workflow, such as an overnight run from request to merge, usually gives several. In the middle of a one-repository interview, a want that needs another repository becomes its own several-repository want, and the agent says so.
+Walking through a tool gives a one-repository scope. Walking through a workflow, such as an automatic run from request to merge, usually gives several. In the middle of a one-repository interview, a want that needs another repository becomes its own several-repository want, and the agent says so.
 
 Runs stay per repository, because orchestrate-run's units name modules from one repository's `agent-practice-sprawl.toml`. So a parent request never runs itself. Its children run separately, wave by wave. The parent is `Accepted` when the owner accepts it and all its children. It is `Shipped` when every child has shipped and the parent's own criteria pass. Each of those criteria names the repository it runs in. The orchestrating agent runs it in that repository's checkout from `family-repos.txt`, after `git pull --ff-only` on its main branch. A checkout with uncommitted changes makes the check fail, not pass.
 

@@ -4,11 +4,11 @@ status: active
 last_verified: 2026-12-03
 ---
 
-# What Yegge's Wheelhouse teaches our overnight runs
+# What Yegge's Wheelhouse teaches our automatic runs
 
-Steve Yegge's essay [The Shape of Things to Come](https://yegge.ai/essays/the-shape-of-things-to-come/), read on 2026-12-03, gives five lessons that fit our overnight runs. Each is a proposal here, not a decision:
+Steve Yegge's essay [The Shape of Things to Come](https://yegge.ai/essays/the-shape-of-things-to-come/), read on 2026-12-03, gives five lessons that fit our automatic runs. An automatic run is work an agent does while the owner is away, whether overnight, during the day or for a few hours. Each is a proposal here, not a decision:
 
-1. the owner approves a queue of work deeper than the night before going to bed;
+1. the owner approves a queue of work longer than the time away before stepping away;
 2. a different kind of agent reviews each unit before it merges;
 3. the number of workers follows how fast the build gate passes work;
 4. a run may not change agent-runs unless its goal names it;
@@ -32,17 +32,17 @@ Wheelhouse is Yegge's own closed-source orchestrator. It runs over 40 agents aro
 
 The [orchestration notes](../research_notes/software-factories/orchestration-and-operations.md) cover Gas Town, his earlier orchestrator, and Beads, his tracker.
 
-## Five lessons for our overnight runs
+## Five lessons for our automatic runs
 
-### 1. Approve a queue deeper than the night before going to bed
+### 1. Approve a queue longer than the time away before stepping away
 
 Wheelhouse's 700-bead backlog exists so the fleet never runs dry. Design happens in the day, with Yegge. Implementation runs at night.
 
-Our overnight runs start from one plan, usually written in the same session. No record shows how often a run finished its units before its deadline. The overnight-work skill's incident record, `agent-plugins:marketplace/plugins/agent-workflows/skills/overnight-work/references/incident.md`, shows a related failure. A run produced a partial result, 76 legacy panels and no evidenced scan-based panels, and the owner asked for help writing goals after it stopped quickly. The record does not say why it stopped.
+Our automatic runs start from one plan, usually written in the same session. No record shows how often a run finished its units before its deadline. The overnight-work skill's incident record, `agent-plugins:marketplace/plugins/agent-workflows/skills/overnight-work/references/incident.md`, shows a related failure. A run produced a partial result, 76 legacy panels and no evidenced scan-based panels, and the owner asked for help writing goals after it stopped quickly. The record does not say why it stopped.
 
-A run cannot simply pull more work while the owner sleeps. `agent-runs units init` treats the owner's request to run a plan as approval of its units, and a changed plan needs the owner's reply of `approve`. Step 5 of the [intake plan](../docs/superpowers/plans/2026-12-02-owner-intake-and-run-loop.md) also shows the owner the units table and its check commands first.
+A run cannot simply pull more work while the owner is away. `agent-runs units init` treats the owner's request to run a plan as approval of its units, and a changed plan needs the owner's reply of `approve`. Step 5 of the [intake plan](../docs/superpowers/plans/2026-12-02-owner-intake-and-run-loop.md) also shows the owner the units table and its check commands first.
 
-So the proposal keeps the approval and moves it earlier. Before an overnight run, the agent builds the units table from requests that pass `just ready`, and shows the owner how many there are. Requests carry `Size: one run`, not hours, so the owner judges whether the count fills the night. The owner approves the table before bed. No unit is added mid-run without an `approve`. The owner's daytime interviews then produce the work, and the overnight run consumes it.
+So the proposal keeps the approval and moves it earlier. Before an automatic run, the agent builds the units table from requests that pass `just ready`, and shows the owner how many there are. Requests carry `Size: one run`, not hours, so the owner judges whether the count fills the time away. The owner approves the table before stepping away. No unit is added mid-run without an `approve`. The owner's interviews then produce the work, and automatic runs consume it.
 
 ### 2. A different kind of agent reviews each unit before it merges
 
@@ -66,7 +66,7 @@ Gas Town broke down when Opus 4.7 kept saying "just two more things" and changed
 
 The proposal is a rule in orchestrate-run: a unit may not touch agent-runs or its hooks unless the run's goal names agent-runs. `agent-runs integrate` already blocks a unit that leaves its modules, so this can be enforced where agent-runs is a named module. File this as an agent-plugins feature request.
 
-### 5. Plan for quota running out while the owner is asleep
+### 5. Plan for quota running out while the owner is away
 
 Yegge runs out of Max accounts "increasingly often" and falls back to Codex. Our runs have two gaps here:
 
@@ -77,7 +77,7 @@ The proposals:
 
 - record a usage-limit stop as its own pause reason, with the reset time, not as no progress;
 - let orchestrate-run start the unit again with `agent-runs spawn <unit> --kind codex` or `--kind grok`, choosing the kind with `agent-quota pick`;
-- send pauses to the owner's phone through Collie, so the owner can answer at night as Yegge does through his concierge. The run's notify command is the place for it. The owner decides whether a pause may wake the phone.
+- send pauses to the owner's phone through Collie, so the owner can answer while away, as Yegge does through his concierge. The run's notify command is the place for it. The owner decides whether a pause may wake the phone.
 
 We do not copy his account rotation. He runs twelve extra Max accounts on Google Workspace users and says a multi-person company should use API billing instead.
 
@@ -101,7 +101,7 @@ Made on 2026-12-03, in the [roadmap](../docs/superpowers/plans/2026-12-02-what-t
 
 Still to make, each needing the owner's go-ahead:
 
-4. **Intake plan, step 5:** before an overnight run, show the owner the count of ready requests in the units table, approved before bed.
-5. **overnight-work skill:** add that count to the goal-writing steps. File as an agent-plugins feature request.
+4. **Intake plan, step 5:** before an automatic run, show the owner the count of ready requests in the units table, approved before the owner steps away.
+5. **overnight-work skill**, which covers any unattended run despite its name: add that count to the goal-writing steps. File as an agent-plugins feature request.
 6. **orchestrate-run:** units may not touch agent-runs unless the goal names it, and the worker count follows measured gate time. File both as agent-plugins feature requests.
-7. **Owner decision:** whether a pause may notify the owner's phone through Collie at night.
+7. **Owner decision:** whether a pause may notify the owner's phone through Collie, and at what hours.

@@ -110,7 +110,7 @@ Write the record when the run ends. For a run that crashed or was abandoned, wri
 
 The [intake plan](2026-12-02-owner-intake-and-run-loop.md), step 6, adds two fields: `requests`, linking the feature requests the run served, and each incident's origin, control gap and fix layer.
 
-The [overnight runs report](../../../reports/overnight-runs-lessons-from-wheelhouse.md) adds two more: how long each unit worked and waited for the gate and the merge queue, and each usage-limit stop as its own event.
+The [automatic runs report](../../../reports/automatic-runs-lessons-from-wheelhouse.md) adds two more: how long each unit worked and waited for the gate and the merge queue, and each usage-limit stop as its own event.
 
 **Done when:** every run started with `agent-runs start` has a record. A killed test run gets an outcome of `blocked` or `manual`. A weekly summary shows cost per merged change and the outcome mix.
 
@@ -120,7 +120,7 @@ Add fixed caps on repeated attempts, such as Stripe's limit of two CI rounds and
 
 Add a cost cap beside the attempt caps if phase 3 finds a cost source for every worker, including interactive herdr workers and Codex and Grok. See the [agent-runs comparison report](../../../reports/agent-runs-and-software-factory-research.md) and the [intake plan](2026-12-02-owner-intake-and-run-loop.md).
 
-Add a usage-limit pause reason that records the reset time, so a worker out of quota is not read as stuck. Let orchestrate-run restart its unit on another kind of agent chosen by `agent-quota pick`. The [overnight runs report](../../../reports/overnight-runs-lessons-from-wheelhouse.md) gives the reasons.
+Add a usage-limit pause reason that records the reset time, so a worker out of quota is not read as stuck. Let orchestrate-run restart its unit on another kind of agent chosen by `agent-quota pick`. The [automatic runs report](../../../reports/automatic-runs-lessons-from-wheelhouse.md) gives the reasons.
 
 **Done when:** the caps log would-pause events, and the owner has a two-week count to judge them by.
 
@@ -151,7 +151,7 @@ A grader separate from the agent under test judges the output. Hidden scenarios 
 
 ## Phase 7: two cheap checks
 
-- **Scope check:** a reviewer that sees only the original prompt and the diff, and flags work beyond what was asked. Spotify's judge vetoes about 25% of sessions this way. It fits as a lens in adversarial-review. When a run served a feature request, the reviewer also reads the request's acceptance criteria and non-goals, as the [intake plan](2026-12-02-owner-intake-and-run-loop.md) describes. Run it on each unit before it merges, with a reviewer of another kind than the worker, as the [overnight runs report](../../../reports/overnight-runs-lessons-from-wheelhouse.md) proposes.
+- **Scope check:** a reviewer that sees only the original prompt and the diff, and flags work beyond what was asked. Spotify's judge vetoes about 25% of sessions this way. It fits as a lens in adversarial-review. When a run served a feature request, the reviewer also reads the request's acceptance criteria and non-goals, as the [intake plan](2026-12-02-owner-intake-and-run-loop.md) describes. Run it on each unit before it merges, with a reviewer of another kind than the worker, as the [automatic runs report](../../../reports/automatic-runs-lessons-from-wheelhouse.md) proposes.
 - **Prompt gaps:** at the end of a run, ask the agent what its prompt lacked, and feed useful answers to `knowledge-remember propose`.
 
 **Done when:** both run on a declared run, and their findings show up in the run record.
