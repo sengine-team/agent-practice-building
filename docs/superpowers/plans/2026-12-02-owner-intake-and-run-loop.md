@@ -2,14 +2,14 @@
 
 **Goal:** Give the Agent Practices family a front end. An agent works with the owner on what a tool should do and writes each want as a feature request with acceptance criteria. Accepted requests become plan units or declared runs. When a run ends, its record names the request it served, and the owner closes the request. The [agent-runs comparison report](../../../reports/agent-runs-and-software-factory-research.md) found this front end missing. Most factories in the research that describe their intake start from a written request or seed.
 
-**What this plan is:** a plan of seven steps in order, in the roadmap style of [what to build next](2026-12-02-what-to-build-next.md). It adds intake as a new phase beside that roadmap's phase 2. This plan is the authority for the intake work and for the changes it makes to roadmap phases 3, 4 and 7; each of those phases links here. Each step that writes code gets its own implementation plan, in the repository it changes, when it starts.
+**What this plan is:** a plan of seven steps in order, in the roadmap style of [what to build next](2026-12-02-what-to-build-next.md). It adds intake as a new phase beside that roadmap's phase 2. This plan is the authority for the intake work and for the changes it makes to roadmap phases 3, 4 and 7; each of those phases links here. The new Agent Practice Intake repository owns the interview, the listing and the ready check; Agent Practice Docs keeps the request format. Each step that writes code gets its own implementation plan, in the repository it changes, when it starts.
 
 **Owner decisions this plan needs:**
 
 | Decision | Recommendation | Needed by |
 | --- | --- | --- |
 | Which tool the first interview covers | agent-runs, because phases 2 to 4 change it next and its rules wait on an enforce decision | step 1 |
-| Where the interview skill lives | Agent Practice Docs, which already owns the feature request format | step 2 |
+| Where the interview skill lives | Decided on 2026-12-02: a new repository, Agent Practice Intake | done |
 | Whether agents may file requests on their own | Yes, but only as `Proposed`, naming their source. Only the owner moves a request to `Accepted`. | step 6 |
 | How often the owner reviews new requests | Once a week, from `just requests --state Proposed` | step 6 |
 
@@ -19,13 +19,66 @@ The loop has five stages. Each has someone who acts and a record.
 
 | Stage | Who acts | Record |
 | --- | --- | --- |
-| Want | The owner says it, in their own words or while walking through a tool | The interview, in the session transcript |
-| Request | An agent drafts it, and the owner accepts, changes, defers or rejects it | `docs/feature-requests/<date>-<slug>.md` in the tool's repository |
+| Want | The owner says it, in their own words or while walking through a tool or a workflow | An interview record in Agent Practice Intake's `docs/interviews/` |
+| Request | An agent drafts it, and the owner accepts, changes, defers or rejects it | `docs/feature-requests/<date>-<slug>.md` in the tool's repository; for a want across several repositories, also a parent request in Agent Practice Intake |
 | Work | An agent runs it, alone or as plan units | A plan's `## Units` table, or one `agent-runs start` |
 | Outcome | agent-runs records it; the owner judges it | The run record from roadmap phase 3 |
 | Close | The owner marks the request `Shipped`, or sets it back to `Accepted` with what was missing | The request's `## Resolution` section, then retirement |
 
 The request is the one record the other four point to. Bugs keep using `docs/issues/`, which has its own format.
+
+## Which repository owns which part
+
+Intake works across the family, while Agent Practice Docs holds what belongs to one repository. So the work splits three ways:
+
+- **Agent Practice Docs keeps the request format.** Each request is a file in its own repository, and Docs indexes and checks it. Step 3's `feature-request` kind belongs there.
+- **Agent Practice Intake owns the rest of intake:** the interview skill, the list of family repositories, `just requests`, the ready check, the parent requests for wants that span several repositories, and turning accepted requests into a plan's units.
+- **agent-runs keeps the run side:** the `requests` field in the run record, and the Resolution line written after the owner merges.
+
+The repository is created at step 1 with documents only: the family repository list, the interview records and any parent requests. Records and links then never move. The skill and recipes come in steps 2 and 4.
+
+## Cross-repository references use `repo:path`, not links
+
+A relative Markdown link that leaves its repository dangles, and Agent Practice Docs' `check --strict` blocks on a new dangling link. So every reference from one family repository to another is plain text in the form `<repo>:<path>`, such as `agent-plugins:docs/feature-requests/2026-12-03-cost-cap.md`. `<repo>` is a name from `family-repos.txt` in Agent Practice Intake. Each line of that file holds a repository name and its checkout path. The recipes resolve each reference through that file and report one that points at no file. Links inside one repository stay normal links.
+
+## One repository or many: every interview sets its scope first
+
+Some wants concern one tool, such as "a paused run should say which rule fired". Others span several, such as "an overnight run should go from my request to a merged change and tell me what it cost", which touches Intake, agent-runs and Agent Practice Docs. The interview settles which kind it is before any other question.
+
+1. **The agent proposes a scope.** From the want, it names the repositories whose behavior would change, using `family-repos.txt` and each repository's module charters in `agent-practice-sprawl.toml`.
+2. **The owner confirms or corrects it.** The agent never widens the scope later without asking.
+3. **The scope decides where requests go:**
+   - **One repository:** each request goes in that repository's `docs/feature-requests/`.
+   - **Several repositories:** one parent request goes in Agent Practice Intake's `docs/feature-requests/`. It holds the whole want, the acceptance criteria that only the combined change can meet, and the order the parts must land in. Each affected repository gets a child request with its own criteria. Each child names its parent in an Agent Index line, `Parent request: intake:<path>`. The parent lists its children in a `## Child requests` table with three columns: wave, a whole number; the child as `<repo>:<path>`; and the earlier waves it waits for, as a list of wave numbers or `-`. Waves start at 1 with no gaps, and several children may share a wave and run at the same time. A child waits for every child in each wave it names, and it may name only earlier waves. Each child's state is read from the child file, never copied into the table.
+
+Walking through a tool gives a one-repository scope. Walking through a workflow, such as an overnight run from request to merge, usually gives several. In the middle of a one-repository interview, a want that needs another repository becomes its own several-repository want, and the agent says so.
+
+Runs stay per repository, because orchestrate-run's units name modules from one repository's `agent-practice-sprawl.toml`. So a parent request never runs itself. Its children run separately, wave by wave. The parent is `Accepted` when the owner accepts it and all its children. It is `Shipped` when every child has shipped and the parent's own criteria pass. Each of those criteria names the repository it runs in. The orchestrating agent runs it in that repository's checkout from `family-repos.txt`, after `git pull --ff-only` on its main branch. A checkout with uncommitted changes makes the check fail, not pass.
+
+## Every interview keeps a record, so it can stop and resume
+
+An interview can run over several sessions, stop at a context limit, or wait days for an owner answer. So the agent keeps one record per interview, `docs/interviews/<date>-<slug>.md` in Agent Practice Intake, and writes to it after each owner answer, not at the end.
+
+A record is a governed Agent Practice Docs document, an `issue` subtype like a feature request, with `Request type: Interview`. Agent Practice Intake's `agent-practice-docs.toml` sets `[checks].required_section_exclude` to both `docs/feature-requests/**` and `docs/interviews/**`, and its intent map links each record. A record keeps `Status: active` while open and after it closes, because it stays the true history of where its requests came from.
+
+Its Agent Index carries three lines the recipes read:
+
+- `Interview state:` `Open`, `Waiting on owner` or `Closed`;
+- `Scope:` the way in, then the repository names the owner confirmed, such as `tool walk-through: agent-plugins` or `workflow walk-through: intake, agent-plugins, agent-practice-docs`. The way in is `named want`, `tool walk-through` or `workflow walk-through`;
+- `Next step:` the one question or action the next session starts from.
+
+Its body has four sections:
+
+- `## Coverage`: for a walk-through, each area of the tool or workflow, marked keep, change, add, drop or not yet covered.
+- `## Wants`: each want heard, in the owner's words, with its request as `<repo>:<path>` or "not yet written". The request's state is read from the request file, so the record never holds a stale copy.
+- `## Open questions`: one bullet per question the owner has not answered, so nothing is asked twice and nothing is lost.
+- `## Log`: one dated line per session, with the questions asked, the answers given and the requests filed.
+
+The agent writes the record after each answer but runs `reindex` and `check --strict` once, at the end of each session.
+
+A new session starts by listing open interviews and reading the record it resumes. Until step 4 adds `just interviews`, it lists `docs/interviews/` by hand. An interview closes when every want has a request in a state the owner chose, no open questions remain, and every area of a walk-through is covered or marked out of scope by the owner. The record then stays as the history of where each request came from, and each request names it under `Evidence / Examples` as `intake:<path>`.
+
+The log also measures the interview itself: how many questions it took, how many wants it found, and how many requests the owner accepted unchanged. Step 2 uses those counts to drop questions that waste the owner's time.
 
 ## Why feature requests, and not a new tracker
 
@@ -40,19 +93,19 @@ The format also sets rules this plan must follow:
 
 The research names two outside backlogs. Backlog.md keeps one Markdown file per task in git, with three review points: the task, the plan and the code. That is the same shape as a feature request. Beads is a graph tracker stored in Dolt. It would add a store and a command for one owner who has none of its scale problems. GitHub Issues would bring issue text into agent sessions, which is the untrusted input the owner's security stance asks to avoid. So the format already in the family wins.
 
-None of the nine family repositories has filed a feature request yet, and only Agent Practice Docs has a `docs/feature-requests/` folder. `agent-practice-docs new` scaffolds an issue but not a feature request, so a request is copied from `docs/feature-requests/TEMPLATE.md` by hand today.
+None of the nine existing family repositories has filed a feature request yet, and only Agent Practice Docs has a `docs/feature-requests/` folder. `agent-practice-docs new` scaffolds an issue but not a feature request, so a request is copied from `docs/feature-requests/TEMPLATE.md` by hand today.
 
 ## Step 1: run the first interview by hand, on agent-runs
 
 Work with the owner for one session on what agent-runs should do. Write no code. This step finds the questions that work before any skill fixes them in place.
 
-First set up agent-plugins to hold requests:
+First set up the two repositories:
 
-1. Copy `docs/feature-requests/README.md` and `TEMPLATE.md` from Agent Practice Docs into agent-plugins' `docs/feature-requests/`.
-2. Confirm that agent-plugins' `agent-practice-docs.toml` does not override `[checks].required_section_exclude`. The default leaves `docs/feature-requests/**` out of required-section checks.
-3. Run `agent-practice-docs check --strict` there and confirm it passes.
+1. Create Agent Practice Intake, `sengine-team/agent-practice-intake`, checked out at `/mnt/work/projects/agent-practice-intake`, with Agent Practice Docs and an empty justfile. Add `family-repos.txt` with the nine existing family repositories and `intake` itself. Copy Agent Practice Docs' feature request README and template into its `docs/feature-requests/`. Add `docs/interviews/`, and set `required_section_exclude` to both folders.
+2. Copy the same README and template into agent-plugins' `docs/feature-requests/`. Confirm that agent-plugins' `agent-practice-docs.toml` does not override `[checks].required_section_exclude`. The default leaves `docs/feature-requests/**` out of required-section checks.
+3. Write one throwaway request in each repository with a `Parent request:` line, a `## Child requests` table and a `<repo>:<path>` reference, and one throwaway interview record in Agent Practice Intake. Run `agent-practice-docs check --strict` in both. If either fails, record what the format needs and add that change to step 3's Agent Practice Docs plan. Then delete the throwaway files.
 
-The interview has two ways in:
+Start the interview record before the first question. The interview first sets its scope, as described above. It has two ways in:
 
 - **The owner names a want**, such as "I want a run to stop when it costs too much." The agent asks one question at a time until the request can be written.
 - **The owner walks through a tool.** The agent shows what agent-runs does today, one area at a time, from its README and commands. For each area the owner says keep, change, add or drop. This is how the owner works with the agent on what the tool should do.
@@ -61,31 +114,34 @@ For each want, the agent gathers these, asking one question at a time:
 
 1. Who or what uses it, and what they do today.
 2. What should happen instead, in the owner's words.
-3. How the owner would know it works. Write each answer as an acceptance criterion a command or a reader can check, such as "a run over its cost cap logs `would-pause` with rule `cost`".
+3. How the owner would know it works. Write each answer as an acceptance criterion a command or a reader can check, such as "a run over its cost cap logs `would-pause` with rule `cost`". End each criterion a command can check with `Check:` and the command in backticks.
 4. What must not change. Kiro's bugfix files record unchanged behavior for the same reason.
-5. Which repository and modules it touches. When the agent cannot tell, it asks, as Ramp's intake answers "unknown".
+5. Which modules it touches, inside the scope already set, written in a `Modules:` Agent Index line. When the agent cannot tell, it asks, as Ramp's intake answers "unknown".
 
 Before writing a request, the agent searches the existing plans, reports and requests for the same want. It splits a want too big for one run into several requests, because Backlog.md found one task per session and per pull request works.
 
 The agent keeps each request to one screen. The research found that most people do not read long specs, and a median Spec Kit spec runs about 1,300 words.
 
-At the end the agent reads back a one-line summary of each request. The owner answers accept, change, defer or reject for each, and the agent sets `Request state` to match. It links each request from agent-plugins' intent map and runs `reindex` and `check --strict`.
+At the end the agent reads back a one-line summary of each request. The owner answers accept, change, defer or reject for each, and the agent sets `Request state` to match. For each accepted request the agent also asks whether it fits one run, and records `Size: one run` when the owner says yes. It links each request from agent-plugins' intent map and runs `reindex` and `check --strict`.
 
-**Done when:** agent-plugins has at least five agent-runs requests that the owner accepted, and `check --strict` passes there. A short note in this repository lists the questions that helped and the ones that wasted the owner's time.
+**Done when:** agent-plugins has at least five agent-runs requests that the owner accepted, and `check --strict` passes in agent-plugins and Agent Practice Intake. The interview record is closed, with every want naming its request. A short note in Agent Practice Intake lists the questions that helped and the ones that wasted the owner's time.
 
 ## Step 2: write the interview skill from the pilot
 
-Turn step 1's questions into a skill, with the working name `capture-requests`. It has the two ways in from step 1, the five questions, the duplicate search, the split rule, the read-back, the link and the check. It writes requests as `Proposed` and changes a state only on the owner's answer. It never writes plans or declares runs; step 5 does that.
+Add Agent Practice Sprawl to Agent Practice Intake, since it now gets code. Turn step 1's questions into a skill in that repository, with the working name `capture-requests`. It has the interview record, the scope step, the two ways in from step 1, the five questions, the duplicate search, the split rule, the read-back, the link and the check. It writes requests as `Proposed` and changes a state only on the owner's answer. It never writes plans or declares runs; step 5 does that.
 
-Follow the superpowers `writing-skills` process. Add a scenario in this repository's `tests/` folder, built from step 1's transcript, with these negative cases:
+Follow the superpowers `writing-skills` process. Add a scenario in Agent Practice Intake's tests, built from step 1's transcript, with these negative cases:
 
 - the owner gives no answer at the read-back, and every request stays `Proposed`;
 - a seeded request already covers the want, and the skill points to it instead of filing a duplicate;
-- a seeded want needs three runs, and the skill files three requests.
+- a seeded want needs three runs, and the skill files three requests;
+- a seeded want changes two repositories, and the skill files one parent in Agent Practice Intake and one child in each repository, linked both ways;
+- a want that needs a second repository comes up in a one-repository interview, and the skill stops to set a new scope instead of filing it in the first repository;
+- a seeded interview record is `Waiting on owner` with two open questions, and a fresh session resumes from its next step without asking an answered question again.
 
 Roadmap phase 6 can then run the scenario again when the skill changes.
 
-**Done when:** a fresh session with the skill passes the three negative cases. Given step 1's opening want, it produces requests the owner would accept with no more than one change each.
+**Done when:** a fresh session with the skill passes the six cases above. Given step 1's opening want, it produces requests the owner would accept with no more than one change each.
 
 ## Step 3: add a feature-request kind to agent-practice-docs new
 
@@ -95,7 +151,12 @@ Add a `feature-request` kind to `agent-practice-docs new`, so the skill scaffold
 
 ## Step 4: list every request across the family
 
-Add a file, `family-repos.txt`, to this repository, with one checkout path per line for each family repository. Add a `just requests` recipe that reads every `docs/feature-requests/*.md` in those repositories, skipping `README.md` and `TEMPLATE.md`. From each file it reads the title and the Agent Index lines `Request state` and `Status`. It prints one table grouped by state. `--state Accepted` lists only work ready to plan. Retired requests show only with `--all`.
+Add a `just requests` recipe to Agent Practice Intake. It reads every `docs/feature-requests/*.md` in those repositories, skipping `README.md` and `TEMPLATE.md`. From each file it reads the title and the Agent Index lines `Request state` and `Status`. It prints one table grouped by state. `--state Accepted` lists only work ready to plan. Retired requests show only with `--all`.
+
+Add `just interviews` beside it. It lists each interview record with its `Interview state`, `Scope`, `Next step`, and the number of bullets under `## Open questions`. Under each record it lists the wants, with each request's state read from the request file. `--open` hides closed ones. These are errors, as for requests:
+
+- a missing or unknown `Interview state`, or a `Scope:` line that does not parse;
+- a `Closed` record with open questions, a want marked "not yet written", or a want whose request file is missing.
 
 A file with a missing or unknown `Request state` is an error: the recipe names the file and exits non-zero. Agent Practice Docs' `list_issues` lists document check findings, not issue documents, so it does not cover this. Move the recipe into Agent Practice Docs only if a second user needs it.
 
@@ -103,17 +164,24 @@ A file with a missing or unknown `Request state` is an error: the recipe names t
 
 - `just requests` lists step 1's requests under `Accepted`;
 - a request moved to `Deferred` moves in the listing;
-- a seeded file with no `Request state` makes the recipe exit non-zero and name the file.
+- a seeded file with no `Request state` makes the recipe exit non-zero and name the file;
+- `just interviews --open` lists step 1's record while it is open and drops it once closed;
+- a seeded record with no `Interview state` makes `just interviews` exit non-zero and name the file, and so does a seeded `Closed` record with one open question;
+- a parent request shows its children under it in order, each with its own state;
+- a `<repo>:<path>` reference to a missing file, or a repository name not in `family-repos.txt`, is an error;
+- a `## Child requests` table is an error when a wave is not a whole number, waves do not start at 1 or have a gap, a child waits on its own or a later wave, or a child and its parent do not name each other.
 
 ## Step 5: send accepted requests to a run
 
 An accepted request is ready for an unattended run only when all of these hold:
 
-- each acceptance criterion names a command that checks it;
-- the request names its repository and its modules in `agent-practice-sprawl.toml`;
-- it fits one unit of an orchestrate-run plan, or one declared run.
+- each acceptance criterion ends with `Check:` and a command in backticks;
+- the request has a `Modules:` Agent Index line, and every module it names is in its repository's `agent-practice-sprawl.toml`;
+- it has no `## Child requests` section, so it is not a parent;
+- if it has a parent, every child it waits for in the parent's `## Child requests` table has shipped;
+- the owner confirmed at acceptance that it fits one unit or one declared run, recorded as `Size: one run` in its Agent Index.
 
-A request that misses one of these stays interactive: the owner and an agent work on it together. Nx uses a cheap classifier to ask whether an agent can do an issue alone. Here the three checks above do the same job without a model call. Diaz and colleagues describe autonomy as "a ladder rather than a switch", set per class of work. So the checks can loosen for a class of request once its run records show unattended runs succeed.
+Step 5 adds `just ready <repo>:<path>` to Agent Practice Intake. It runs these checks and prints `ready`, `waiting` with the children it waits for, or `interactive` with the check that failed. A request that misses one of these stays interactive: the owner and an agent work on it together. Nx uses a cheap classifier to ask whether an agent can do an issue alone. Here fixed markers and the owner's size answer do the same job without a model call. Diaz and colleagues describe autonomy as "a ladder rather than a switch", set per class of work. So the checks can loosen for a class of request once its run records show unattended runs succeed.
 
 The orchestrating agent, not the interview skill, writes ready requests into the `## Units` table of a new plan, `docs/plans/<date>-requests-<slug>.md` in the target repository. Each request becomes one unit, with its check commands in the `check` column. It shows the owner the table and the check commands before `agent-runs units init`. The owner's approval rules in `units init` stay as they are. For a single request, the agent declares a run whose goal names the request file.
 
@@ -122,7 +190,10 @@ The orchestrating agent, not the interview skill, writes ready requests into the
 **Done when:**
 
 - one accepted agent-runs request runs from its unit to `run/<id>/integration`, its checks pass there, and the owner merges it;
-- a request whose criterion names no check command is reported as interactive and gets no unit.
+- a request whose criterion names no check command is reported as interactive and gets no unit;
+- a child whose earlier sibling has not shipped is reported as waiting and gets no unit;
+- a child whose `Parent request:` names no file, or whose parent's table does not list it, is reported as an error and gets no unit;
+- a parent request, and a request naming a module its repository does not have, are each reported as interactive.
 
 ## Step 6: close the loop from runs back to requests
 
@@ -131,6 +202,7 @@ This step joins roadmap phase 3, so it waits for the `agent_runs` split and the 
 - The run record gets a `requests` field: read-only links to the request files the run served.
 - Right after the owner merges a run's work, the orchestrating agent commits one line to each request's `## Resolution` on the repository's main branch. The line holds the run id, its outcome and the merge commit. When no orchestrating session is left, `agent-runs end` prints the lines for the owner to commit. If the commit fails, the agent reports it and leaves the request unchanged.
 - The owner then marks the request `Shipped`, and `doc-retirer` retires it. Or the owner sets it back to `Accepted` with what was missing.
+- When a parent's last child ships, the agent runs the parent's own criteria and reports the result. The owner marks the parent `Shipped`, or files a new child for what is missing.
 - Agents may file `Proposed` requests from three places:
   - a paused run's `report.md`;
   - the prompt-gap answers from roadmap phase 7;
@@ -176,9 +248,9 @@ The owner also approves a run's checks before the first worker starts. File that
 | New external services or daemons | 0 | 0 | 0 | |
 | New protocols or wire formats | 0 | 0 | 0 | |
 | New abstraction layers or wrappers around a framework | 0 | 0 | 0 | |
-| New lines, estimated | unset | 900 | 0 | |
+| New lines, estimated | unset | 1100 | 0 | |
 
-The one module is the `capture-requests` skill. The estimate covers the skill and its scenario, about 300 lines; the `feature-request` kind, about 100; the `just requests` recipe and `family-repos.txt`, about 100; and step 6's agent-runs changes, about 400: the `requests` field, the Resolution line and agent-filed requests.
+The one new package is the Agent Practice Intake repository, holding the `capture-requests` skill, the interview records, `family-repos.txt`, `just requests`, `just interviews` and `just ready`. The estimate covers the skill and its scenario, about 300 lines; the `feature-request` kind, about 100; `just requests`, `just interviews` and `family-repos.txt`, about 200; `just ready`, about 100; and step 6's agent-runs changes, about 400: the `requests` field, the Resolution line and agent-filed requests.
 
 ## Library search
 
