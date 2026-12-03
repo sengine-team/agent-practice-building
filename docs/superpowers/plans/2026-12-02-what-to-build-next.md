@@ -32,6 +32,8 @@
 7. Add two cheap checks: scope and prompt gaps.
 8. Run `just ci` in CI for each repository.
 
+A new intake phase runs beside phase 2. The [intake plan](2026-12-02-owner-intake-and-run-loop.md) gives its steps, and the [agent-runs comparison report](../../../reports/agent-runs-and-software-factory-research.md) gives the reasons. Phase 2 keeps priority.
+
 The move comes first because phase 5 and the prompt-gap half of phase 7 build inside Agent Knowledge. Building them first would mean moving that new work as well. The move renames the repository, the product and the family documents. It changes no commands.
 
 Phase 2 has a date, so it does not wait on phase 1. The two change different repositories. If phase 1 is still blocked on 2026-12-09, start phase 2 anyway. `agent_runs` passes its 4,000-line ceiling only under a sign-off that expires on 2026-12-24. It is at 22,644 of its 22,931-line budget, counting source and tests. Phases 3 and 4 add code to agent-runs, so they wait for the split.
@@ -106,11 +108,15 @@ Take cost and tokens from the OpenTelemetry export that Claude Code and Codex al
 
 Write the record when the run ends. For a run that crashed or was abandoned, write it at the next sweep with outcome `blocked` or `manual`. Fill in reverts later, when a later commit reverts one of the run's commits.
 
+The [intake plan](2026-12-02-owner-intake-and-run-loop.md), step 6, adds two fields: `requests`, linking the feature requests the run served, and each incident's origin, control gap and fix layer.
+
 **Done when:** every run started with `agent-runs start` has a record. A killed test run gets an outcome of `blocked` or `manual`. A weekly summary shows cost per merged change and the outcome mix.
 
 ## Phase 4: loop caps that agent-runs can enforce
 
 Add fixed caps on repeated attempts, such as Stripe's limit of two CI rounds and DoorDash's stop after three rounds with no progress. Caps are simpler to trust than the judgment rules. Start them in observe mode. The [enforce readiness report](../../../reports/enforce-readiness-2026-12-01.md) proposes a threshold for enforcing a rule, which the owner has not yet accepted. Under decision 32 the owner judges the rules together after a two-week watch. Enforce a cap only under the threshold the owner accepts.
+
+Add a cost cap beside the attempt caps if phase 3 finds a cost source for every worker, including interactive herdr workers and Codex and Grok. See the [agent-runs comparison report](../../../reports/agent-runs-and-software-factory-research.md) and the [intake plan](2026-12-02-owner-intake-and-run-loop.md).
 
 **Done when:** the caps log would-pause events, and the owner has a two-week count to judge them by.
 
@@ -141,7 +147,7 @@ A grader separate from the agent under test judges the output. Hidden scenarios 
 
 ## Phase 7: two cheap checks
 
-- **Scope check:** a reviewer that sees only the original prompt and the diff, and flags work beyond what was asked. Spotify's judge vetoes about 25% of sessions this way. It fits as a lens in adversarial-review.
+- **Scope check:** a reviewer that sees only the original prompt and the diff, and flags work beyond what was asked. Spotify's judge vetoes about 25% of sessions this way. It fits as a lens in adversarial-review. When a run served a feature request, the reviewer also reads the request's acceptance criteria and non-goals, as the [intake plan](2026-12-02-owner-intake-and-run-loop.md) describes.
 - **Prompt gaps:** at the end of a run, ask the agent what its prompt lacked, and feed useful answers to `knowledge-remember propose`.
 
 **Done when:** both run on a declared run, and their findings show up in the run record.
@@ -155,7 +161,7 @@ Only Agent Practice Sprawl and Agent Practice Docs have GitHub workflows. Every 
 ## What this plan leaves out, and why
 
 - **Sandboxing unattended runs, and protecting secrets from them:** the owner accepts the risk for a single-person factory. Revisit it if a change lets an unattended run read issues or web pages, because that is how a run could be tricked into leaking keys.
-- **Intake from issues to pull requests:** LaunchDarkly found that chasing full autonomy spent time on orchestration instead of delivery. Steering by hand works better for now.
+- **Intake from issues to pull requests:** the [intake plan](2026-12-02-owner-intake-and-run-loop.md) replaces this with an owner interview that writes feature requests in git. It polls no tracker and reads no issue text. Polling an issue tracker stays left out: LaunchDarkly found that chasing full autonomy spent time on orchestration instead of delivery. Steering by hand works better for now.
 - **Merge policy, service accounts and staged rollout of plugin updates:** these matter for teams and for releases.
 - **Fakes of outside services, mutation tests and property tests:** useful, but they need phases 3 and 6 first to show whether they help.
 
