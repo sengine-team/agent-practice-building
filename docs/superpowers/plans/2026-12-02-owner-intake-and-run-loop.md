@@ -27,6 +27,8 @@ The loop has five stages. Each has someone who acts and a record.
 
 The request is the one record the other four point to. Bugs keep using `docs/issues/`, which has its own format.
 
+An interview is expected to produce many requests, not one. Each request is one small, checkable change, sized for one run, so a single want often becomes several requests and a walk-through can produce dozens. Many open requests are normal. Nothing caps how many are `Proposed`, `Accepted` or `Deferred`; `just requests` groups them by state and repository, and the weekly review works through the `Proposed` ones. Limits apply only to work in flight, through agent-runs' agent caps.
+
 ## Which repository owns which part
 
 Intake works across the family, while Agent Practice Docs holds what belongs to one repository. So the work splits three ways:
@@ -57,28 +59,57 @@ Runs stay per repository, because orchestrate-run's units name modules from one 
 
 ## Every interview keeps a record, so it can stop and resume
 
-An interview can run over several sessions, stop at a context limit, or wait days for an owner answer. So the agent keeps one record per interview, `docs/interviews/<date>-<slug>.md` in Agent Practice Intake, and writes to it after each owner answer, not at the end.
+An interview can run over several sessions, stop at a context limit, wait days for an owner answer, or end when the owner closes the session without warning. So the agent keeps one record per interview, `docs/interviews/<date>-<slug>.md` in Agent Practice Intake, and saves it after each owner answer, not at the end.
 
 A record is a governed Agent Practice Docs document, an `issue` subtype like a feature request, with `Request type: Interview`. Agent Practice Intake's `agent-practice-docs.toml` sets `[checks].required_section_exclude` to both `docs/feature-requests/**` and `docs/interviews/**`, and its intent map links each record. A record keeps `Status: active` while open and after it closes, because it stays the true history of where its requests came from.
 
-Its Agent Index carries three lines the recipes read:
+Its Agent Index carries four lines the recipes read:
 
 - `Interview state:` `Open`, `Waiting on owner` or `Closed`;
 - `Scope:` the way in, then the repository names the owner confirmed, such as `tool walk-through: agent-plugins` or `workflow walk-through: intake, agent-plugins, agent-practice-docs`. The way in is `named want`, `tool walk-through` or `workflow walk-through`;
-- `Next step:` the one question or action the next session starts from.
+- `Next step:` the one question or action the next session starts from;
+- `Session:` the session working on the record and the time of its last save, or `-` when none is. The next section defines it.
 
-Its body has four sections:
+Its body has five sections:
 
-- `## Coverage`: for a walk-through, each area of the tool or workflow, marked keep, change, add, drop or not yet covered.
-- `## Wants`: each want heard, in the owner's words, with its request as `<repo>:<path>` or "not yet written". The request's state is read from the request file, so the record never holds a stale copy.
+- `## Coverage`: for a walk-through, each area of the tool or workflow, marked keep, change, add, drop, out of scope or not yet covered.
+- `## Wants`: each want heard, in the owner's words, with one of three ends: its request as `<repo>:<path>`; the same want in another record, as `intake:<record>#<want>`, when another interview already holds it; or "not yet written". A want not yet written keeps the answers gathered so far to the five questions, so a half-finished want is never lost. Request states are read from the request files, so the record never holds a stale copy.
 - `## Open questions`: one bullet per question the owner has not answered, so nothing is asked twice and nothing is lost.
+- `## Related interviews`: other records that share a want with this one, as `intake:<record>`.
 - `## Log`: one dated line per session, with the questions asked, the answers given and the requests filed.
 
-The agent writes the record after each answer but runs `reindex` and `check --strict` once, at the end of each session.
+The agent commits the record after each answer, before it asks the next question. Closing the session at any point then loses at most the answer being typed, and nothing is ever left uncommitted for another session to sort out. Each save follows the Agent Practice Docs rule for a governed document: `reindex` and `check --strict` in the same turn, then a commit limited to the files this session wrote, after `git pull --rebase --autostash`. The index is in the ignored `.agent-practice-docs/` folder, so parallel `reindex` runs never conflict in git. When `check --strict` fails only on another session's file, the agent reports it and goes on; it fixes only its own files.
 
-A new session starts by listing open interviews and reading the record it resumes. Until step 4 adds `just interviews`, it lists `docs/interviews/` by hand. An interview closes when every want has a request in a state the owner chose, no open questions remain, and every area of a walk-through is covered or marked out of scope by the owner. The record then stays as the history of where each request came from, and each request names it under `Evidence / Examples` as `intake:<path>`.
+An interview closes when every want names a request in a state the owner chose, or a want in another record that does, when no open questions remain, and when every area of a walk-through is covered or marked out of scope. The record then stays as the history of where each request came from, and each request names it under `Evidence / Examples` as `intake:<path>`.
 
 The log also measures the interview itself: how many questions it took, how many wants it found, and how many requests the owner accepted unchanged. Step 2 uses those counts to drop questions that waste the owner's time.
+
+## Picking up an interview after a session closes
+
+A new session picks up a stopped interview in three steps:
+
+1. It lists open interviews and reads the record it resumes. Until step 4 adds `just interviews`, it lists `docs/interviews/` by hand.
+2. It takes the record if it may, under the rules in the next section, and writes its own `Session:` line.
+3. It reads back to the owner where the interview stopped: the scope, the half-finished want and its answers so far, and the open questions. Then it asks the `Next step` question. It never asks a question the record already answers.
+
+## Several interviews can run at the same time
+
+The owner may run several interviews at once, each in its own session, such as one walking through agent-runs and one on a workflow across the family. Each interview has its own record, so they do not share state. Four rules keep them from getting in each other's way.
+
+**One session per interview.** The `Session:` line holds the session's WalkyTalky address, as `collie walky who` prints it with its `#token`, and the time of its last save. The session finds its own address in the row `collie walky who` marks `(you)`. A session may take a record in four cases:
+
+- the line is `-`;
+- the address is not in `collie walky who`, so that session has ended;
+- `collie walky who` cannot run, and the time is over two hours old;
+- the owner says to.
+
+To take a record, the session writes its line, commits it, reads the committed line back, and goes on only if the line is still its own. If two sessions race, the one whose commit landed first keeps the record, and the other stops and says which session holds it. A session sets the line to `-` when it stops on purpose.
+
+**The duplicate search covers open interviews too.** Before writing a request, the agent reads the `## Wants` of every other open record as well as the filed requests. When another interview already holds the want, the agent points this want at it as `intake:<record>#<want>` and lists both records under each other's `## Related interviews`. It files no second request.
+
+**Each session commits only its own files**, as described above. Request filenames carry the date and a slug; when a slug is taken, the agent adds `-2`, `-3` and so on.
+
+**The owner sees every waiting question in one place.** `just interviews --waiting` lists the records waiting on the owner, with their open questions, so answers can go to the right session.
 
 ## Why feature requests, and not a new tracker
 
@@ -103,7 +134,7 @@ First set up the two repositories:
 
 1. Create Agent Practice Intake, `sengine-team/agent-practice-intake`, checked out at `/mnt/work/projects/agent-practice-intake`, with Agent Practice Docs and an empty justfile. Add `family-repos.txt` with the nine existing family repositories and `intake` itself. Copy Agent Practice Docs' feature request README and template into its `docs/feature-requests/`. Add `docs/interviews/`, and set `required_section_exclude` to both folders.
 2. Copy the same README and template into agent-plugins' `docs/feature-requests/`. Confirm that agent-plugins' `agent-practice-docs.toml` does not override `[checks].required_section_exclude`. The default leaves `docs/feature-requests/**` out of required-section checks.
-3. Write one throwaway request in each repository with a `Parent request:` line, a `## Child requests` table and a `<repo>:<path>` reference, and one throwaway interview record in Agent Practice Intake. Run `agent-practice-docs check --strict` in both. If either fails, record what the format needs and add that change to step 3's Agent Practice Docs plan. Then delete the throwaway files.
+3. Write one throwaway request in each repository with a `Parent request:` line, a `## Child requests` table and a `<repo>:<path>` reference, and one throwaway interview record in Agent Practice Intake with all four Agent Index lines and all five sections. Run `agent-practice-docs check --strict` in both. If either fails, record what the format needs and add that change to step 3's Agent Practice Docs plan. Then delete the throwaway files.
 
 Start the interview record before the first question. The interview first sets its scope, as described above. It has two ways in:
 
@@ -118,7 +149,7 @@ For each want, the agent gathers these, asking one question at a time:
 4. What must not change. Kiro's bugfix files record unchanged behavior for the same reason.
 5. Which modules it touches, inside the scope already set, written in a `Modules:` Agent Index line. When the agent cannot tell, it asks, as Ramp's intake answers "unknown".
 
-Before writing a request, the agent searches the existing plans, reports and requests for the same want. It splits a want too big for one run into several requests, because Backlog.md found one task per session and per pull request works.
+Before writing a request, the agent searches the existing plans, reports and requests, and the wants in other open interview records, for the same want. It splits a want too big for one run into several requests, because Backlog.md found one task per session and per pull request works.
 
 The agent keeps each request to one screen. The research found that most people do not read long specs, and a median Spec Kit spec runs about 1,300 words.
 
@@ -137,11 +168,20 @@ Follow the superpowers `writing-skills` process. Add a scenario in Agent Practic
 - a seeded want needs three runs, and the skill files three requests;
 - a seeded want changes two repositories, and the skill files one parent in Agent Practice Intake and one child in each repository, linked both ways;
 - a want that needs a second repository comes up in a one-repository interview, and the skill stops to set a new scope instead of filing it in the first repository;
+- two sessions run interviews at once, and a want heard in the second is already in the first's `## Wants`, so the skill links the records instead of filing a duplicate;
+- a session tries to resume a record whose `Session:` line names a live session, and the skill refuses and says which session holds it;
+- a session is closed in the middle of a want, after two of the five answers, and a fresh session takes the record at once, reads back the two answers and asks only the third question;
+- a record with `Session: -` is taken at once, and one whose session cannot be checked is taken only when its time is over two hours old or the owner says so;
+- two fresh sessions try to take the same record, and only one goes on;
+- a walk-through of a tool with at least four areas to change produces at least four requests, not one;
+- a slug already taken gets a `-2` suffix.
+
+The live-session cases fake `collie walky who` with a stub on `PATH` that prints fixed rows.
 - a seeded interview record is `Waiting on owner` with two open questions, and a fresh session resumes from its next step without asking an answered question again.
 
 Roadmap phase 6 can then run the scenario again when the skill changes.
 
-**Done when:** a fresh session with the skill passes the six cases above. Given step 1's opening want, it produces requests the owner would accept with no more than one change each.
+**Done when:** a fresh session with the skill passes the thirteen cases above. Given step 1's opening want, it produces requests the owner would accept with no more than one change each.
 
 ## Step 3: add a feature-request kind to agent-practice-docs new
 
@@ -151,12 +191,12 @@ Add a `feature-request` kind to `agent-practice-docs new`, so the skill scaffold
 
 ## Step 4: list every request across the family
 
-Add a `just requests` recipe to Agent Practice Intake. It reads every `docs/feature-requests/*.md` in those repositories, skipping `README.md` and `TEMPLATE.md`. From each file it reads the title and the Agent Index lines `Request state` and `Status`. It prints one table grouped by state. `--state Accepted` lists only work ready to plan. Retired requests show only with `--all`.
+Add a `just requests` recipe to Agent Practice Intake. It reads every `docs/feature-requests/*.md` in those repositories, skipping `README.md` and `TEMPLATE.md`. From each file it reads the title and the Agent Index lines `Request state` and `Status`. It prints one table grouped by state, then by repository. `--state Accepted` lists only work ready to plan. Retired requests show only with `--all`.
 
-Add `just interviews` beside it. It lists each interview record with its `Interview state`, `Scope`, `Next step`, and the number of bullets under `## Open questions`. Under each record it lists the wants, with each request's state read from the request file. `--open` hides closed ones. These are errors, as for requests:
+Add `just interviews` beside it. It lists each interview record with its `Interview state`, `Scope`, `Next step`, and the number of bullets under `## Open questions`. Under each record it lists the wants, with each request's state read from the request file. `--open` hides closed ones, and `--waiting` shows only records waiting on the owner, with their open questions. These are errors, as for requests:
 
 - a missing or unknown `Interview state`, or a `Scope:` line that does not parse;
-- a `Closed` record with open questions, a want marked "not yet written", or a want whose request file is missing.
+- a `Closed` record with open questions, a want marked "not yet written", or a want whose request file or linked want is missing.
 
 A file with a missing or unknown `Request state` is an error: the recipe names the file and exits non-zero. Agent Practice Docs' `list_issues` lists document check findings, not issue documents, so it does not cover this. Move the recipe into Agent Practice Docs only if a second user needs it.
 
@@ -166,6 +206,8 @@ A file with a missing or unknown `Request state` is an error: the recipe names t
 - a request moved to `Deferred` moves in the listing;
 - a seeded file with no `Request state` makes the recipe exit non-zero and name the file;
 - `just interviews --open` lists step 1's record while it is open and drops it once closed;
+- `just interviews --waiting` lists only records in `Waiting on owner`, each with its open questions;
+- each of these makes `just interviews` exit non-zero and name the file: a `Scope:` line that does not parse, a `Session:` line that is neither `-` nor an address and a time, a `Closed` record with a "not yet written" want, and a want whose request or linked want is missing;
 - a seeded record with no `Interview state` makes `just interviews` exit non-zero and name the file, and so does a seeded `Closed` record with one open question;
 - a parent request shows its children under it in order, each with its own state;
 - a `<repo>:<path>` reference to a missing file, or a repository name not in `family-repos.txt`, is an error;
