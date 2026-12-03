@@ -1,19 +1,21 @@
 ---
-kind: handoff
-status: "active"
-created: "2026-12-02T00:21:11Z"
+kind: archive
+status: retired
 created_at: "2026-12-02T00:21:11Z"
 owner: "ntwest"
 branch: "main"
 scope: "agent-practices-review"
 worktree: "/mnt/work/projects/agent-practice-building"
 base_commit: "ccc9e0dd70e31ec1154d7a5e8533bb0e2c92acdf"
-supersedes: ""
 handoff_reason: "stopping"
 host: "claude-code"
+created: "2026-12-02T00:21:11Z"
+last_verified: "2026-12-03"
 ---
 
 # Handoff: open items review, sprawl review, family pictures and enforce readiness
+
+> **Retired — superseded by `docs/handoff/2026-12-03-123917-agent-runs-move-to-agent-practice-runs.md`.**
 
 ## Goal
 
