@@ -34,6 +34,8 @@
 
 A new intake phase runs beside phase 2. The [intake plan](2026-12-02-owner-intake-and-run-loop.md) gives its steps, and the [agent-runs comparison report](../../../reports/agent-runs-and-software-factory-research.md) gives the reasons. Phase 2 keeps priority.
 
+After phase 2 moves `spawn`, automatic runs can also start workers on Legion and basement, and small GPU units on Legion. The [automatic runs report](../../../reports/automatic-runs-lessons-from-wheelhouse.md) explains why, and the agent-plugins feature request `agent-plugins:docs/feature-requests/2026-12-03-agent-runs-remote-workers.md` holds the details.
+
 The move comes first because phase 5 and the prompt-gap half of phase 7 build inside Agent Knowledge. Building them first would mean moving that new work as well. The move renames the repository, the product and the family documents. It changes no commands.
 
 Phase 2 has a date, so it does not wait on phase 1. The two change different repositories. If phase 1 is still blocked on 2026-12-09, start phase 2 anyway. `agent_runs` passes its 4,000-line ceiling only under a sign-off that expires on 2026-12-24. It is at 22,644 of its 22,931-line budget, counting source and tests. Phases 3 and 4 add code to agent-runs, so they wait for the split.

@@ -81,6 +81,16 @@ The proposals:
 
 We do not copy his account rotation. He runs twelve extra Max accounts on Google Workspace users and says a multi-person company should use API billing instead.
 
+## Using Legion and basement as well as main
+
+Wheelhouse spreads its standing agents over two machines: production and a Mac Mini. The owner wants the same here, on 2026-12-03: Legion and basement should take small, light units, and Legion's 8 GB GPU should take small GPU units.
+
+- **Legion** has 20 threads, 62 GB of RAM and an RTX 3070 Ti Laptop GPU with 8192 MiB, on driver 610.57.04. It was idle when checked, and the owner says it rarely runs on battery.
+- **Basement** has 6 cores and 15 GB of RAM. Jellyfin, Immich and the backup copy keep its load at about 1.15, so its workers need a CPU cap.
+- Both have Claude Code, Codex, Grok, herdr and collie. Neither has `just` or `agent-quota`.
+
+A remote worker adds CPU and GPU, not model quota, because every machine signs in to the same accounts. The proposal keeps claims and the run record on main and moves work through git. The agent-plugins request `agent-plugins:docs/feature-requests/2026-12-03-agent-runs-remote-workers.md` gives the behavior, the checks and the open questions.
+
 ## What we do not take from the essay
 
 - **Beads.** Yegge says keeping Beads synced, repaired and backed up costs tokens, and its database strains at about 12,000 git commits a day. That supports the intake plan's choice of feature requests in git.
@@ -105,3 +115,4 @@ Still to make, each needing the owner's go-ahead:
 5. **overnight-work skill**, which covers any unattended run despite its name: add that count to the goal-writing steps. File as an agent-plugins feature request.
 6. **orchestrate-run:** units may not touch agent-runs unless the goal names it, and the worker count follows measured gate time. File both as agent-plugins feature requests.
 7. **Owner decision:** whether a pause may notify the owner's phone through Collie, and at what hours.
+8. **agent-runs on other machines:** filed on 2026-12-03 as a Proposed agent-plugins feature request. Open questions: basement's CPU cap, the shared git remote, and how GPU units on Legion are admitted.
