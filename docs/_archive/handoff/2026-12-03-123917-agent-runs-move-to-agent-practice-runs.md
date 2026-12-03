@@ -1,7 +1,6 @@
 ---
-kind: handoff
-status: "active"
-created: "2026-12-03T12:39:17Z"
+kind: archive
+status: retired
 created_at: "2026-12-03T12:39:17Z"
 owner: "ntwest"
 branch: "main"
@@ -11,9 +10,13 @@ base_commit: "466817fb37bc60c79d50cd083b08bf9776e45119"
 supersedes: "2026-12-02-002111-open-items-review-and-family-pictures.md"
 handoff_reason: "agent_switch"
 host: "claude-code"
+created: "2026-12-03T12:39:17Z"
+last_verified: "2026-12-03"
 ---
 
 # Handoff: move agent-runs into its own repository, sengine-team/agent-practice-runs
+
+> **Retired — superseded by `docs/handoff/2026-12-03-130714-agent-runs-local-prep-awaits-switchover.md`.**
 
 ## Goal
 
