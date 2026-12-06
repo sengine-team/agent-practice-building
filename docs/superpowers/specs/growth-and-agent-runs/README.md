@@ -139,3 +139,21 @@ All notes are in `research_notes/growth-checks`.
 | [research_notes/growth-checks/architecture-smells.md](../../../../research_notes/growth-checks/architecture-smells.md) | architecture and design smells |
 | [research_notes/growth-checks/readability-and-performance.md](../../../../research_notes/growth-checks/readability-and-performance.md) | readability checks; performance budgets |
 | [research_notes/growth-checks/runs-lifecycles-parallel.md](../../../../research_notes/growth-checks/runs-lifecycles-parallel.md) | long runs; AI-DLC and similar; parallel agents; the owner's current setup |
+
+### Live proofs and build reports
+
+These record what the builds found when the plugins ran on real hosts.
+
+| Note | Covers |
+|---|---|
+| [research_notes/growth-checks/host-hook-probe.md](../../../../research_notes/growth-checks/host-hook-probe.md) | how Claude, Codex and Grok hooks behave for agent-runs |
+| [research_notes/growth-checks/agent-runs-proof.md](../../../../research_notes/growth-checks/agent-runs-proof.md) | agent-runs live proof on Claude, Codex and Grok |
+| [research_notes/growth-checks/agent-runs-parallel-proof.md](../../../../research_notes/growth-checks/agent-runs-parallel-proof.md) | parallel runs proof on Claude and Codex |
+| [research_notes/growth-checks/agent-runs-grok-proof.md](../../../../research_notes/growth-checks/agent-runs-grok-proof.md) | agent-runs in enforce mode on Grok |
+| [research_notes/growth-checks/dogfood-1.md](../../../../research_notes/growth-checks/dogfood-1.md) | first run of growth-check on its own code |
+| [research_notes/growth-checks/f6-stop-hooks.md](../../../../research_notes/growth-checks/f6-stop-hooks.md) | growth-checks' Stop hook on Codex and Grok |
+| [research_notes/growth-checks/lane-b-t1-f6-report.md](../../../../research_notes/growth-checks/lane-b-t1-f6-report.md) | lane B report on T1 and F6 |
+| [research_notes/growth-checks/overnight-2026-11-24-report.md](../../../../research_notes/growth-checks/overnight-2026-11-24-report.md) | build report for the run of 2026-11-23 to 24 |
+| [research_notes/growth-checks/config-proposals/README.md](../../../../research_notes/growth-checks/config-proposals/README.md) | proposed changes for main's config repo |
+
+The follow-up plans from those proofs are [coordinator markers](../../plans/2026-11-24-coordinator-markers.md) and [Grok proof gaps](../../plans/2026-11-24-grok-proof-gaps.md).

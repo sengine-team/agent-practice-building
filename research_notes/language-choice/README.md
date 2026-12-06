@@ -88,7 +88,7 @@ AGPL or GPL changes what you may ship. PyMuPDF, the `mupdf` crate, go-fitz and E
 - Six writers built four new notes and widened the per-language and agent-difficulty notes.
 - In the third round, 10 agents worked. Six covered runtime families: native code; compiled with garbage collection or automatic reference counting (ARC); the JVM and .NET; JavaScript and WebAssembly; dynamic interpreters; and the BEAM, Julia, R and shells. Three covered concurrency and safety, language design and published benchmarks. One measured every installed runtime on this machine.
 - One checker re-opened primary sources for 18 runtime claims and corrected 2.
-- Four outside reviews, two on the decisions and two on the runtime notes, then checked the notes against their sources. Their corrections were applied the same day: the decision guide now uses the round-robin start-up figures and carries the benchmark caveats from the long notes.
+- Four outside reviews, two on the decisions and two on the runtime notes, then checked the notes against their sources: Codex on [the decisions](reviews/codex-decisions.md) and [the runtimes](reviews/codex-runtimes.md), and Grok on [the decisions](reviews/grok-decisions.md) and [the runtimes](reviews/grok-runtimes.md). Their corrections were applied the same day: the decision guide now uses the round-robin start-up figures and carries the benchmark caveats from the long notes.
 - Three writers built the three new notes on runtimes, concurrency and design, and performance.
 
 The work built on the earlier growth-checks research in [../growth-checks/](../growth-checks/), especially `existing-tools-and-skills.md`, `tools-and-limits.md` and `design-and-refactoring-tools.md`. It does not repeat their tool lists.

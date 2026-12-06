@@ -16,7 +16,7 @@ docs:
 agent-practice-sprawl *ARGS:
     @agent-practice-sprawl check --no-update "$@"
 
-# Render the family pictures to SVG and PNG after changing a .puml file.
+# Render every diagram after changing a .puml file. Family pictures get SVG and PNG; the design examples get SVG only.
 diagrams:
     #!/bin/sh
     set -eu
@@ -25,6 +25,9 @@ diagrams:
     plantuml -tsvg "$@"
     plantuml -tpng "$@"
     rm -f context.cmapx
+    cd ..
+    # pgdp-prep-page-order.png is a separate full-screen capture, so it is not re-rendered here.
+    plantuml -tsvg sequence-triage-inspector.puml pgdp-prep-page-order.puml pgdp-prep/inspector.puml pgdp-prep/ledger.puml salt-patterns/*.puml
 
 # Run both repository checks.
 check: docs agent-practice-sprawl
