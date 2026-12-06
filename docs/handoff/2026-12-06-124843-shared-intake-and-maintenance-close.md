@@ -40,10 +40,10 @@ The owner requested all Agent Practice sessions write handoffs and close their H
 
 ## Pointers
 
-- 
-- 
--  in the local agent-runs state directory
-- Book Workbench run 
+- docs/superpowers/plans/2026-12-02-owner-intake-and-run-loop.md
+- agent-practice-intake:plugin/skills/
+- Local Agent Runs report r-20261206-0001-3f28/morning-summary.md
+- Book Workbench run r-20261205-2356-bc6c
 
 ## Resume steps
 
