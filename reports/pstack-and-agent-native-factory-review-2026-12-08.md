@@ -90,4 +90,7 @@ Ranked by impact per line of effort, keeping everything inside existing reposito
    - **Job:** Read-only code/git archaeology with file/line citations for `investigate`; baseline → hypothesis → isolated change → re-measure → keep/revert loop for `perf`.
 6. **Trace-to-guardrail gardening loop & alert triggers into `oversee-runs` — Medium impact, medium effort**
    - **Owner repo:** `agent-practice-runs`.
-   - **Job:** A periodic review of `events.jsonl` / `ledger.jsonl` stalls that proposes Layer 1–3 checks, plus an optional local hook/script that posts critical alerts (systemd unit failures, nightly review `REVERT` verdicts) into `oversee-runs` via WalkyTalky.
+   - **Job:** A periodic review of `events.jsonl` / `ledger.jsonl` stalls (`garden-guardrails`) that proposes Layer 1–3 checks, plus an optional local hook/script that posts critical alerts (systemd unit failures, nightly review `REVERT` verdicts) into `oversee-runs` via WalkyTalky.
+7. **Proactive prose audit & blinded A/B/C ablation eval (`prune-agent-prose`) — Medium-high impact, periodic effort**
+   - **Owner repo:** `agent-practice-runs`.
+   - **Job:** The subtractive counterpart to `garden-guardrails`: inventory all `AGENTS.md`, skills, and spec docs by byte size; delete claims that restate code/types; convert mechanically enforceable rules into Layer 1–3 lints/tests; and run 3-replicate blinded A/B/C ablation evals (full vs. domain-only vs. minimal) with transcript leak audits and a pre-registered prune rule so every remaining byte of prose proves it earns its context window.
