@@ -12,10 +12,18 @@ pytest_timeout = true
 max_unpushed_commits = 30
 
 [[module]]
+name = "tests-pilot-evidence"
+paths = ["tests/pilot-runs/**"]
+tests = ["tests/pilot-runs/**"]
+budget_lines = 5622
+reason = "Portion of the existing tests budget for recorded pilot evidence."
+owns = "Recorded pilot run evidence, including prompts, outputs, scoring, and checksums."
+
+[[module]]
 name = "tests"
 paths = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
-budget_lines = 8880
-reason = "Set by sprawl init 2026-12-01: current size plus 15%. Owner to review."
+budget_lines = 3258
+reason = "Remainder of the existing tests budget after assigning recorded pilot evidence."
 
 [[module]]
 name = "research_notes"
