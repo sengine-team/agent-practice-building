@@ -29,6 +29,9 @@
     "module-cluster": {
       "research_notes::clusters": {
         "value": 0
+      },
+      "tests-pilot-evidence::clusters": {
+        "value": 0
       }
     },
     "module-cochange": {},

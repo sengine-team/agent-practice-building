@@ -16,4 +16,4 @@ For new design work, use Agent Practice Architecture. For example, ask for `agen
 
 Use the [worked decision guide](reports/design-decisions-from-local-cases.md) to choose a refactoring slice, check a rejected feature, recover a failed export or migrate loan creation while preserving borrowing history.
 
-The [feature walkthroughs](docs/features/README.md) cover research, pilot evidence, and diagram rendering.
+The [feature walkthroughs](docs/features/README.md) cover research, pilot evidence, diagram rendering, the reference index, and the archived language benchmarks.

@@ -30,9 +30,14 @@ name = "research_notes"
 paths = ["research_notes/**"]
 budget_lines = 558
 reason = "Set by sprawl init 2026-12-01: current size plus 15%. Owner to review."
-owns = ""
+owns = "Notes for one research question, including the example programs those notes cite."
 capabilities = []
 consumers = []
+
+# Example programs cited by the notes. They are not an importable package.
+# Shell examples do not source other files in this repository.
+[graph]
+loose = ["research_notes/**/*.py"]
 
 [[module]]
 name = "unassigned"

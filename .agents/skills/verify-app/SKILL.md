@@ -1,6 +1,6 @@
 ---
 name: verify-app
-description: Verify the research collection, archived pilot evidence, and diagram renders in Agent Practice Building.
+description: Verify the research collection, archived pilot evidence, diagram renders, reference index, and benchmark archive in Agent Practice Building.
 ---
 
 # Verify the research repository
@@ -44,6 +44,8 @@ If Doctor reports a missing prerequisite, record Unrun for the affected check.
 | `feat.follow-research` | [Follow a research question](../../../docs/features/research-collection.md) |
 | `feat.check-pilot` | [Check a pilot claim](../../../docs/features/pilot-evidence.md) |
 | `feat.render-pictures` | [Render the diagrams](../../../docs/features/render-diagrams.md) |
+| `feat.choose-reference` | [Choose a reference](../../../docs/features/reference-index.md) |
+| `feat.lookup-benchmark` | [Look up a benchmark program](../../../docs/features/archived-benchmarks.md) |
 
 ## Evidence
 
@@ -71,3 +73,5 @@ Use the repository's `just diagrams` recipe and the archived pilot files directl
 | research-collection.md | README.md, research_notes/software-factories/, reports/agent-runs-and-software-factory-research.md |
 | pilot-evidence.md | README.md, reports/design-decisions-from-local-cases.md, tests/pilot-runs/2026-11-22/refactor/ |
 | render-diagrams.md | justfile, docs/diagrams/ |
+| reference-index.md | references/README.md, references/cli-design.md, references/checking-writing.md, references/ui-patterns.md |
+| archived-benchmarks.md | research_notes/language-choice/performance-evidence.md, research_notes/language-choice/runtime-bench/ |
