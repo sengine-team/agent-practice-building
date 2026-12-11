@@ -8,7 +8,7 @@ status: active
 
 Check prose the way the code checks work: bind every result to exact bytes, keep signals advisory until evidence promotes them, and let proposals wait for a person. Prose has one hard check, though. Protected text must survive an edit unchanged. Everything else a prose checker reports is evidence for the editor, not a verdict.
 
-This page is the pattern. The commands and their options live with the product, in agent-plugins' [checker workflow](/mnt/work/projects/agent-plugins/marketplace/plugins/writing-docs/skills/write-readably/references/checker-workflow.md). The design is [component 11](../docs/superpowers/specs/growth-and-agent-runs/11-evidence-guided-writing.md).
+For checker commands and options, open `skills/write-readably/references/checker-workflow.md` from the root of your `writing-docs` plugin. The design is [component 11](../docs/superpowers/specs/growth-and-agent-runs/11-evidence-guided-writing.md).
 
 ## Use the pattern in four steps
 
@@ -36,7 +36,7 @@ The code checks are described in [checks that keep agent-built code and agent ru
 
 ## Shell scripts follow the same habits
 
-The portable shell pattern declares a target, either POSIX sh or a minimum Bash version, and verifies real behaviour: ShellSpec on portable sh and Bats on Bash. Its source of truth is `/mnt/work/projects/shared-devtools/docs/architecture/portable-shell-scripts.md`. On 2026-11-23 that file was staged in shared-devtools but not yet committed.
+Declare the target shell and test the script on that target. Use ShellSpec for portable POSIX sh scripts and Bats for Bash scripts on the minimum supported Bash version.
 
 ## Load the writing skills
 

@@ -2,7 +2,7 @@
 
 **Job:** give an editor of existing prose reproducible evidence, and prove afterwards that protected text survived the edit, without letting a prose flag act as a gate. The prose checker records findings before the edit, freezes the protected bytes, and verifies the final copy against the exact source bytes it started from. Readers, not flag counts, decide whether an edit helped.
 
-**Plan:** [plan 11](../../plans/2026-11-23-evidence-guided-writing.md). **Plugin:** `writing-docs`, in `/mnt/work/projects/agent-plugins/marketplace/plugins/writing-docs/`, on branch `writing-checker` in `/mnt/work/projects/agent-plugins/.worktrees/writing-checker`. **Needs:** nothing from components 1–10. **Pattern:** [checking writing](../../../../references/checking-writing.md).
+**Plan:** [plan 11](../../plans/2026-11-23-evidence-guided-writing.md). **Plugin:** `writing-docs`, developed on branch `writing-checker`. **Needs:** nothing from components 1–10. **Pattern:** [checking writing](../../../../references/checking-writing.md).
 
 ## What already exists
 
@@ -72,4 +72,4 @@ Both sides share the same evidence habits: results bound to exact bytes, observe
 - Rollout, release, or a merge to `master`.
 - Edits to the live OCR docs.
 - Fixing the 14 unresolved Git-shaped strings, the corpus false positives, the 3 partly covered templates, or the optional NLP measures. These stay in the checker's backlog.
-- The portable shell pattern. It follows the same evidence habits, and its source of truth stays in shared-devtools.
+- The portable shell pattern, which shares the [shell testing guidance](../../../../references/checking-writing.md#shell-scripts-follow-the-same-habits).

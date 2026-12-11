@@ -10,7 +10,7 @@ Agent Practice Building is the research repository in the Agent Practices family
 
 The [diagram index](docs/diagrams/README.md) links the Agent Practices family pictures, the Salt wireframe recipes and the design examples. Run `just diagrams` to re-render them after editing a `.puml` file.
 
-The [UI design and verification reference index](references/README.md) covers interface patterns, command-line interfaces, keyboard behavior, and optional agent-readable sources. CLI design and the writing check live here. The other reference pages are pointers to the copies inside agent-plugins' `agentic-design` plugin.
+The [UI design and verification reference index](references/README.md) covers interface patterns, command-line interfaces, keyboard behavior, and optional agent-readable sources. CLI design and the writing check live here. Each other reference page gives a path relative to the root of your `agentic-design` plugin.
 
 For new design work, use Agent Practice Architecture. For example, ask for `agent-practice-architecture:decision-records` when deciding whether to preserve a design choice. Its skill honors a request to keep advice in chat and surfaces any project requirement for a written record. The older local trials used the skills developed here and later collected in `agentic-design`. That package has eight overlapping skill names and different recording rules. Use the archived inputs when reproducing a pilot. [Architecture skill list and installer instructions](https://github.com/sengine-team/agent-practice-architecture/blob/main/README.md#get-started) · [Installer](https://github.com/sengine-team/agent-practice-architecture/blob/main/install.sh) · [Pilot records](tests/skill-pilot.md)
 

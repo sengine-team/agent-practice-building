@@ -6,11 +6,7 @@ status: active
 
 # UI patterns and platform references
 
-Agents load this page from the agentic-design plugin. Edit that copy:
-
-`/mnt/work/projects/agent-plugins/marketplace/plugins/agentic-design/skills/design-a-user-flow/references/ui-patterns.md`
-
-The other design skills that ship the same page carry their own copy of that file. Edit those copies in the same change. This file is only the pointer.
+From the root of your `agentic-design` plugin, open `skills/design-a-user-flow/references/ui-patterns.md`. If you maintain the plugin, update each skill that ships a copy of this page in the same change.
 
 The command-line page stays in this repo: [CLI design](cli-design.md).
 
