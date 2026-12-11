@@ -1,0 +1,157 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  validate:
+    name: structure, docs, and links (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+          - windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Validate repository structure, docs, and links
+        shell: bash
+        run: |
+          python - << 'PY'
+          import re
+          import subprocess
+          import sys
+          from pathlib import Path
+          from urllib.parse import unquote
+
+          root = Path(".").resolve()
+          errors = []
+
+          required = (
+              "README.md",
+              "AGENTS.md",
+              "AGENT-PRACTICE-DOCS.md",
+              "justfile",
+              "agent-practice-sprawl.toml",
+              "docs/diagrams/README.md",
+              "docs/features/README.md",
+              "references/README.md",
+          )
+          for rel in required:
+              if not (root / rel).exists():
+                  errors.append(f"missing required path: {rel}")
+
+          sprawl_path = root / "agent-practice-sprawl.toml"
+          if sprawl_path.is_file():
+              sprawl = sprawl_path.read_text(encoding="utf-8")
+              if not re.search(r'(?m)^mode = "enforce"$', sprawl):
+                  errors.append(
+                      'agent-practice-sprawl.toml must set mode = "enforce"'
+                  )
+
+          kebab = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+          raw = subprocess.check_output(["git", "ls-files", "-z"])
+          tracked = [item.decode("utf-8") for item in raw.split(b"\0") if item]
+          for path in tracked:
+              if " " in path:
+                  errors.append(f"path contains a space: {path}")
+
+          note_dirs = set()
+          report_files = []
+          for path in tracked:
+              parts = path.split("/")
+              if parts[0] == "research_notes" and len(parts) > 1:
+                  note_dirs.add(parts[1])
+              elif (
+                  parts[0] == "reports"
+                  and len(parts) == 2
+                  and parts[1].endswith(".md")
+              ):
+                  report_files.append(parts[1])
+          if not note_dirs:
+              errors.append("research_notes has no topic folders")
+          for name in sorted(note_dirs):
+              if not kebab.fullmatch(name):
+                  errors.append(
+                      f"research note folder is not kebab-case: {name}"
+                  )
+          if not report_files:
+              errors.append("reports has no markdown files")
+          for name in sorted(report_files):
+              if not kebab.fullmatch(name[:-3]):
+                  errors.append(f"report file is not kebab-case: {name}")
+
+          # tests/ stores recorded runs. Those links point at other trees.
+          # Absolute paths are this machine's files, not repository links.
+          link_re = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)")
+          ref_re = re.compile(r"(?m)^\[[^\]]+\]:\s+(\S+)")
+          doc_paths = [
+              path
+              for path in tracked
+              if path.endswith(".md") and not path.startswith("tests/")
+          ]
+          relative_ok = 0
+          skipped_external = 0
+          skipped_machine = 0
+          for rel in doc_paths:
+              text = (root / rel).read_text(encoding="utf-8")
+              text = re.sub(r"(?s)```.*?```", "", text)
+              text = re.sub(r"`[^`\n]+`", "", text)
+              targets = [match.group(1) for match in link_re.finditer(text)]
+              targets.extend(match.group(1) for match in ref_re.finditer(text))
+              for target in targets:
+                  if target.startswith(("http://", "https://", "mailto:", "#")):
+                      skipped_external += 1
+                      continue
+                  path_part = unquote(target.split("#", 1)[0])
+                  if not path_part:
+                      skipped_external += 1
+                      continue
+                  if path_part.startswith("/") or re.match(r"^[A-Za-z]:", path_part):
+                      skipped_machine += 1
+                      continue
+                  dest = (root / rel).parent.joinpath(path_part).resolve()
+                  try:
+                      dest.relative_to(root)
+                  except ValueError:
+                      errors.append(
+                          f"{rel}: link leaves the repository: {target}"
+                      )
+                      continue
+                  if dest.exists():
+                      relative_ok += 1
+                  else:
+                      errors.append(f"{rel}: missing link target: {target}")
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print(
+              f"validated {len(doc_paths)} markdown files, "
+              f"{relative_ok} repository links, "
+              f"skipped {skipped_external} web or anchor links "
+              f"and {skipped_machine} machine paths"
+          )
+          PY
