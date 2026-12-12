@@ -29,8 +29,11 @@ diagrams:
     # pgdp-prep-page-order.png is a separate full-screen capture, so it is not re-rendered here.
     plantuml -tsvg sequence-triage-inspector.puml pgdp-prep-page-order.puml pgdp-prep/inspector.puml pgdp-prep/ledger.puml salt-patterns/*.puml
 
+_wait-cpu:
+    @if command -v wait-for-cpu >/dev/null 2>&1; then wait-for-cpu; fi
+
 # Run both repository checks.
-check: docs agent-practice-sprawl
+check: _wait-cpu docs agent-practice-sprawl
 
 # Full local and CI gate.
-ci: check
+ci: _wait-cpu check
