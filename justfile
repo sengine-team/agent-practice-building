@@ -37,3 +37,42 @@ check: _wait-cpu docs agent-practice-sprawl
 
 # Full local and CI gate.
 ci: _wait-cpu check
+
+# Remove local caches, bytecode, and Cargo target directories. Tracked files, .env.just, and .worktrees stay.
+clean:
+    #!/bin/sh
+    set -eu
+    tracked_under() {
+        files=$(git ls-files -- "$1")
+        [ -n "$files" ]
+    }
+    remove_untracked() {
+        path=$1
+        if [ ! -e "$path" ] && [ ! -L "$path" ]; then
+            return 0
+        fi
+        if tracked_under "$path"; then
+            printf 'clean: skipped tracked path: %s\n' "$path" >&2
+            return 0
+        fi
+        rm -rf -- "$path"
+    }
+    remove_untracked .agent-practice-docs
+    remove_untracked .complexipy_cache
+    remove_untracked .ruff_cache
+    remove_untracked .pytest_cache
+    find . \( -path './.git' -o -path './.worktrees' \) -prune -o \
+        -type d \( -name '__pycache__' -o -name '.pytest_cache' -o -name '.ruff_cache' -o -name '.complexipy_cache' -o -name 'target' \) \
+        -exec sh -eu -c '
+            tracked_under() {
+                files=$(git ls-files -- "$1")
+                [ -n "$files" ]
+            }
+            for path do
+                if tracked_under "$path"; then
+                    printf "clean: skipped tracked path: %s\n" "$path" >&2
+                    continue
+                fi
+                rm -rf -- "$path"
+            done
+        ' clean-find {} +
